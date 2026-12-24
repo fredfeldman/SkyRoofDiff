@@ -5,6 +5,7 @@ using System.Reflection;
 using System.Text.RegularExpressions;
 using System.Web;
 using Newtonsoft.Json;
+using SkyRoof;
 
 namespace VE3NEA
 {
@@ -14,7 +15,7 @@ namespace VE3NEA
 
     internal static string GetAppName()
     {
-      return Path.GetFileNameWithoutExtension(Application.ExecutablePath);
+      return Path.GetFileNameWithoutExtension(Environment.ProcessPath)!;
     }
 
     internal static string GetUserDataFolder()
@@ -33,12 +34,12 @@ namespace VE3NEA
       return path;
     }
 
-    internal static string SetCasing(string str, CharacterCasing casing)
+    internal static string SetCasing(string str, System.Windows.Controls.CharacterCasing casing)
     {
       switch (casing)
       {
-        case CharacterCasing.Upper: return str.ToUpper();
-        case CharacterCasing.Lower: return str.ToLower();
+        case System.Windows.Controls.CharacterCasing.Upper: return str.ToUpper();
+        case System.Windows.Controls.CharacterCasing.Lower: return str.ToLower();
         default: return str;
       }
     }
@@ -96,9 +97,14 @@ namespace VE3NEA
      return $"{version.Major}.{version.Minor}";
     }
 
+    internal static string GetProductName()
+    {
+      return typeof(Utils).Assembly.GetCustomAttribute<AssemblyProductAttribute>()!.Product;
+    }
+
     internal static string GetVersionString()
     {
-      return $"{Application.ProductName} {GetVersionNumber()}";
+      return $"{GetProductName()} {GetVersionNumber()}";
     }
 
     internal static string GetCopyrightString()
@@ -138,14 +144,6 @@ namespace VE3NEA
       return val;
     }
 
-    //https://stackoverflow.com/questions/818415
-    internal static void SetDoubleBuffered(Panel panel, bool value)
-    {
-      typeof(Panel).InvokeMember("DoubleBuffered",
-        BindingFlags.SetProperty | BindingFlags.Instance | BindingFlags.NonPublic, 
-        null, panel, [value]);
-    }
-
     public static Bitmap BitmapFromBytes(byte[] imageBytes)
     {
       using (MemoryStream ms = new MemoryStream(imageBytes))
@@ -163,9 +161,9 @@ namespace VE3NEA
     // moves the window bounds to the primary screen if they are not on any connected screen
     public static Rectangle EnsureVisible(Rectangle bounds)
     {
-      if (Screen.AllScreens.Any(s => s.WorkingArea.IntersectsWith(bounds))) return bounds;
+      if (ScreenInfo.All.Any(s => s.WorkingArea.IntersectsWith(bounds))) return bounds;
 
-      var primaryArea = Screen.PrimaryScreen!.WorkingArea;
+      var primaryArea = ScreenInfo.Primary.WorkingArea;
 
       int newWidth = Math.Min(bounds.Width, primaryArea.Width);
       int newHeight = Math.Min(bounds.Height, primaryArea.Height);
@@ -188,7 +186,7 @@ namespace VE3NEA
       }
       catch (Exception ex)
       {
-        MessageBox.Show($"Failed to open URL: {url}\n\n{ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+        MessageBox.Show($"Failed to open URL: {url}\n\n{ex.Message}", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
       }
     }
   }

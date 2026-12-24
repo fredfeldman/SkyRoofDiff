@@ -1,28 +1,19 @@
-﻿using System;
-using System.Collections.Generic;
-using System.ComponentModel;
-using System.Data;
-using System.Drawing;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using System.Windows.Forms;
 using VE3NEA;
 
 namespace SkyRoof
 {
-  public partial class Ft4AmplitudeBar : UserControl
+  // these namespaces have many names in common with System.Drawing, inside the braces they come first
+  using System.Windows;
+  using System.Windows.Media;
+  using System.Windows.Threading;
+
+  public class Ft4AmplitudeBar : FrameworkElement
   {
     private const float Alpha = 0.1f;
     private float Amplitude = 0.01f;
-    private readonly Brush RemainderBrush = new SolidBrush(Theme.BarRemainder);
+    private int Invalidating;
 
-    public Ft4AmplitudeBar()
-    {
-      InitializeComponent();
-      SetStyle(ControlStyles.OptimizedDoubleBuffer | ControlStyles.AllPaintingInWmPaint | ControlStyles.UserPaint, true);
-    }
-
+    // called on the audio thread
     public void UpdateAmplitude(DataEventArgs<float> e, float scale=1)
     {
       // an empty block has no amplitude to show. LINQ would throw on it, and this runs on the
@@ -38,7 +29,9 @@ namespace SkyRoof
       else
         Amplitude = Amplitude * (1 - Alpha) + max * Alpha;
 
-      Invalidate();
+      // no more than one request at a time
+      if (Interlocked.Exchange(ref Invalidating, 1) == 0)
+        Dispatcher.BeginInvoke(DispatcherPriority.Render, () => { Invalidating = 0; InvalidateVisual(); });
     }
 
     internal string GetTooltip()
@@ -46,18 +39,18 @@ namespace SkyRoof
       return $"RX Amplitude  {Dsp.ToDb2(Amplitude):F0} dBFS";
     }
 
-    private void Ft4AmplitudeBar_Paint(object sender, PaintEventArgs e)
+    protected override void OnRender(DrawingContext dc)
     {
       var fgBrush = Amplitude >= 0.1f ? Brushes.Red : Brushes.PaleGreen;
 
-      float w = ClientRectangle.Width;
-      float h = ClientRectangle.Height;
+      double w = ActualWidth;
+      double h = ActualHeight;
 
-      float y = -Dsp.ToDb2(Amplitude);
+      double y = -Dsp.ToDb2(Amplitude);
       y = Math.Max(0, Math.Min(h, y));
 
-      e.Graphics.FillRectangle(RemainderBrush, new RectangleF(0, 0, w, y));
-      e.Graphics.FillRectangle(fgBrush, new RectangleF(0, y, w, h-y));
+      dc.DrawRectangle(this.ThemeBrush("BorderSubtle"), null, new(0, 0, w, y));
+      dc.DrawRectangle(fgBrush, null, new(0, y, w, h - y));
     }
   }
 }

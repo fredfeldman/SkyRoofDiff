@@ -39,7 +39,7 @@ jobs:
       - name: Restore NuGet packages
         run: nuget restore SkyRoof.sln
 
-      - name: Build WinForms App
+      - name: Build App
         run: msbuild SkyRoof.sln /p:Configuration=Release /p:Platform=x64
 
       - name: Install Inno Setup

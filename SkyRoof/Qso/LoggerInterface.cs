@@ -107,7 +107,7 @@ namespace SkyRoof
         ctx.RecorderPanel?.RememberQsoSaved(qso.Call);
       }
       else
-        MessageBox.Show("Save QSO failed: " + result, "Save QSO", MessageBoxButtons.OK, MessageBoxIcon.Error);
+        MessageBox.Show("Save QSO failed: " + result, "Save QSO", MessageBoxButton.OK, MessageBoxImage.Error);
 
         ctx.MainWindow.BeginInvoke(() => { CheckSendAmsatStatus(qso.Utc); });
     }

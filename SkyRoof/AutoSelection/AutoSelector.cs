@@ -422,7 +422,7 @@ namespace SkyRoof
     {
       MessageBox.Show(ctx.MainWindow,
         "Auto-selection stopped because you changed the selection manually.",
-        "Auto Selection", MessageBoxButtons.OK, MessageBoxIcon.Information);
+        "Auto Selection", MessageBoxButton.OK, MessageBoxImage.Information);
     }
 
 

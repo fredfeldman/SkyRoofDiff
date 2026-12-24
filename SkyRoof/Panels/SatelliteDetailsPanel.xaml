@@ -1,0 +1,42 @@
+<local:WpfPanel x:Class="SkyRoof.SatelliteDetailsPanel"
+                xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                xmlns:local="clr-namespace:SkyRoof">
+  <local:WpfPanel.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="/SkyRoof;component/UiLibrary/PanelStyles.xaml" />
+      </ResourceDictionary.MergedDictionaries>
+    </ResourceDictionary>
+  </local:WpfPanel.Resources>
+
+  <DockPanel>
+    <TextBlock x:Name="SatNameLabel" DockPanel.Dock="Top" Style="{StaticResource Panel.Title}" />
+    <TextBlock x:Name="SatAkaLabel" DockPanel.Dock="Top" Margin="6,0,6,4" HorizontalAlignment="Center" TextTrimming="CharacterEllipsis" />
+
+    <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Margin="6,4">
+      <TextBlock x:Name="ImageLabel" Margin="0,0,14,0"><Hyperlink Click="ImageLabel_Click">Image</Hyperlink></TextBlock>
+      <TextBlock x:Name="WebsiteLabel" Margin="0,0,14,0"><Hyperlink Click="WebsiteLabel_Click">Website</Hyperlink></TextBlock>
+      <TextBlock><Hyperlink Click="SatnogsLabel_Click">SatNOGS</Hyperlink></TextBlock>
+    </StackPanel>
+
+    <local:PanelTable x:Name="Table" RowStyle="{StaticResource Panel.Table.Row}" CellStyle="{StaticResource Panel.Table.Cell}"
+                      ColumnHeaderStyle="{StaticResource Panel.Table.Header}">
+      <local:PanelTable.GroupStyle>
+        <GroupStyle ContainerStyle="{StaticResource Panel.Table.Group}" />
+      </local:PanelTable.GroupStyle>
+
+      <local:PanelTable.Columns>
+        <DataGridTextColumn x:Name="LabelColumn" Header="Property" Width="140" Binding="{Binding Name}" ElementStyle="{StaticResource Panel.Table.Text}" />
+        <!-- a text box, so that the value can be copied -->
+        <DataGridTemplateColumn Header="Value" Width="*" MinWidth="60">
+          <DataGridTemplateColumn.CellTemplate>
+            <DataTemplate>
+              <TextBox Style="{StaticResource Ui.TextBox.Bare}" Padding="0" VerticalAlignment="Center" IsReadOnly="True" Text="{Binding Value, Mode=OneWay}" />
+            </DataTemplate>
+          </DataGridTemplateColumn.CellTemplate>
+        </DataGridTemplateColumn>
+      </local:PanelTable.Columns>
+    </local:PanelTable>
+  </DockPanel>
+</local:WpfPanel>

@@ -1,17 +1,21 @@
-﻿using System.Data;
-using System.Drawing;
-using System.Drawing.Drawing2D;
-using System.Security.Policy;
-using Serilog;
+﻿using Serilog;
 using VE3NEA.Clock;
 
 namespace SkyRoof
 {
-  public partial class TimelinePanel : DockedPanel
+  // these namespaces have many names in common with System.Drawing, inside the braces they come first
+  using System.Windows;
+  using System.Windows.Automation;
+  using System.Windows.Input;
+  using System.Windows.Media;
+
+  // The panel has no controls, it draws everything in OnRender
+  public class TimelinePanel : WpfPanel
   {
-    private const double MaxPixelsPerMinute = 60; // at max zoom, 1 pixel = 1 second
-    private int ScaleHeight;
-    private int TopMargin;
+    private const double MaxPixelsPerMinute = 60; // at max zoom, 1 pixel = 1 second. The pixels here are those of WPF, 1/96 inch
+    private double ScaleHeight;
+    private double TopMargin;
+    private double DisplayScale;
 
     private static readonly TimeSpan HistoryTimeSpan = TimeSpan.FromMinutes(-30);
     private static readonly TimeSpan PredictionTimeSpan = TimeSpan.FromDays(2);
@@ -22,32 +26,33 @@ namespace SkyRoof
     private DateTime LastAdvanceTime;
     private TimeSpan LeftSpan = TimeSpan.FromMinutes(5); // Now minus time at leftmost pixel
     double Zoom = 16;
+    private readonly DrawingToolTip ToolTipOnLabel;
 
 
 
-    public TimelinePanel() { InitializeComponent(); UiStyle.Apply(this); } // for visual designer
 
     public TimelinePanel(Context ctx)
     {
       Log.Information("Creating TimelinePanel");
       this.ctx = ctx;
-      InitializeComponent();
-      UiStyle.Apply(this);
-      
-      ctx.TimelinePanel = this;
+      ClipToBounds = true;
+      AutomationProperties.SetName(this, "Timeline of satellite passes");
+      ToolTipOnLabel = new(this);
 
-      MouseWheel += SatelliteTimelineControl_MouseWheel;
+      ctx.TimelinePanel = this;
     }
 
-    private void TimelinePanel_FormClosing(object sender, FormClosingEventArgs e)
+    protected override void OnClosing()
     {
       Log.Information("Closing TimelinePanel");
+      ToolTipOnLabel.Hide();
       ctx.TimelinePanel = null;
     }
 
-    private void TimelinePanel_Resize(object sender, EventArgs e)
+    // UTC or local time
+    internal void RefreshTimes()
     {
-      Invalidate();
+      InvalidateVisual();
     }
 
     internal void Advance()
@@ -55,7 +60,7 @@ namespace SkyRoof
       if ((DateTime.UtcNow - LastAdvanceTime).TotalMinutes < 0.5 / PixelsPerMinute) return;
       LastAdvanceTime = DateTime.UtcNow;
 
-      Invalidate();
+      InvalidateVisual();
     }
 
 
@@ -65,44 +70,58 @@ namespace SkyRoof
     //----------------------------------------------------------------------------------------------
     //                                          draw
     //----------------------------------------------------------------------------------------------
-    private static readonly Brush ShadowBrush = new SolidBrush(Color.FromArgb(25, Color.Black));
+    private static readonly Brush ShadowBrush = WpfBrushes.Create(System.Drawing.Color.FromArgb(25, 0, 0, 0));
 
-    private void TimelinePanel_Paint(object sender, PaintEventArgs e)
+    private static readonly Brush SkyBrush = CreateSkyBrush();
+    private Brush TextBrush = null!;
+
+    private static Brush CreateSkyBrush()
     {
+      var brush = new LinearGradientBrush(WpfBrushes.Create(Theme.TimelineTop).Color, WpfBrushes.Create(Theme.TimelineBottom).Color, 90);
+      brush.Freeze();
+      return brush;
+    }
+
+    protected override void OnRender(DrawingContext dc)
+    {
+      TextBrush = this.ThemeBrush("Text");
+      DisplayScale = VisualTreeHelper.GetDpi(this).DpiScaleX;
+      TopMargin = this.CreateText("0", TextBrush).Height;
+      ScaleHeight = TopMargin * 2 + 7;
+
+      // no place for the chart
+      if (ActualWidth < 1 || ActualHeight <= ScaleHeight + TopMargin)
+      {
+        SatLabels.Clear();
+        return;
+      }
+
       ValidateZoom();
       ValidateLeftSpan();
       // the scale is drawn in the zone the clock widget is set to. DrawPasses converts back to
       // UTC, so the humps land on the same pixels in either mode
       var now = ClockWidget.Now;
 
-      DrawBg(e.Graphics, now);
-      DrawDateLabels(e.Graphics, now);
-      DrawtimeLabels(e.Graphics, now);
-      DrawElevationlabels(e.Graphics);
-      DrawPasses(e.Graphics, now);
+      DrawBg(dc, now);
+      DrawDateLabels(dc, now);
+      DrawtimeLabels(dc, now);
+      DrawElevationlabels(dc);
+      DrawPasses(dc, now);
     }
 
     // todo: bg brightness for day/night
-    private void DrawBg(Graphics g, DateTime now)
+    private void DrawBg(DrawingContext dc, DateTime now)
     {
       // chart
-      var rect = new RectangleF(0, 0, ClientSize.Width, Math.Max(1, ClientSize.Height - ScaleHeight));
-      // the gradient is themed; the black ticks and labels drawn on it are still step 4
-      LinearGradientBrush lgb = new LinearGradientBrush(rect, Theme.TimelineTop, Theme.TimelineBottom, LinearGradientMode.Vertical);
-      g.FillRectangle(lgb, rect);
+      double chartHeight = ActualHeight - ScaleHeight;
+      dc.DrawRectangle(SkyBrush, null, new(0, 0, ActualWidth, chartHeight));
 
       // time scale
-      int textHeight = TextRenderer.MeasureText("0", Font, Size, TextFormatFlags.NoPadding).Height;
-      ScaleHeight = textHeight * 2 + 7;
-      TopMargin = textHeight;
-      rect = new RectangleF(0, ClientSize.Height - ScaleHeight, ClientSize.Width, ScaleHeight);
-      g.FillRectangle(UiBrushes.Control, rect);
+      dc.DrawRectangle(this.ThemeBrush("Window"), null, new(0, chartHeight, ActualWidth, ScaleHeight));
 
       // past time shadow
-      float x = TimeToPixel(now, now);
-      rect = new RectangleF(0, 0, x, ClientSize.Height - ScaleHeight);
-      g.FillRectangle(ShadowBrush, rect);
-
+      double x = TimeToPixel(now, now);
+      if (x > 0) dc.DrawRectangle(ShadowBrush, null, new(0, 0, x, chartHeight));
     }
 
 
@@ -111,45 +130,36 @@ namespace SkyRoof
     //----------------------------------------------------------------------------------------------
     //                                    draw labels
     //----------------------------------------------------------------------------------------------
-    private void DrawDateLabels(Graphics g, DateTime now)
+    private void DrawDateLabels(DrawingContext dc, DateTime now)
     {
       var date1 = now.Date;
-      float x1 = -1;
-      float x2;
+      double x1 = -1;
+      double x2;
 
       do
       {
         var date2 = date1.AddDays(1);
-        x2 = Math.Min(ClientSize.Width, TimeToPixel(date2, now));
-        g.DrawLine(UiPens.ControlText, x2, ClientSize.Height - ScaleHeight, x2, ClientSize.Height);
+        x2 = Math.Min(ActualWidth, TimeToPixel(date2, now));
+        dc.DrawTick(TextBrush, x2, ActualHeight - ScaleHeight, ActualHeight, DisplayScale);
 
         // the date names the zone the whole scale is drawn in. Where the day is too narrow for
         // that, the date alone is shown rather than nothing
-        string label = $"{date1:MMM dd} ({ClockWidget.ModeName})";
-        var size = TextRenderer.MeasureText(label, Font, Size, TextFormatFlags.NoPadding);
-        size.Width += 3;
-
-        if (x2 - x1 <= size.Width + 15)
-        {
-          label = $"{date1:MMM dd}";
-          size = TextRenderer.MeasureText(label, Font, Size, TextFormatFlags.NoPadding);
-          size.Width += 3;
-        }
-
-        if (x2 - x1 > size.Width + 15)
-          g.DrawString(label, Font, UiBrushes.ControlText, (x1 + x2 - size.Width) / 2, ClientSize.Height - size.Height - 1);
+        var label = this.CreateText($"{date1:MMM dd} ({ClockWidget.ModeName})", TextBrush);
+        if (x2 - x1 <= label.Width + 18) label = this.CreateText($"{date1:MMM dd}", TextBrush);
+        if (x2 - x1 > label.Width + 18)
+          dc.DrawText(label, new((x1 + x2 - label.Width) / 2, ActualHeight - label.Height - 1));
 
         date1 = date2;
         x1 = Math.Max(-1, x2);
       }
-      while (x2 < ClientSize.Width);
+      while (x2 < ActualWidth);
     }
 
 
     double[] Steps = [1, 2, 5, 10, 20, 30, 60, 120, 240, 360, 720];
     double[] SmallSteps = [1 / 6d, 1 / 2d, 1, 2, 5, 5, 15, 30, 60, 60, 120];
 
-    private void DrawtimeLabels(Graphics g, DateTime now)
+    private void DrawtimeLabels(DrawingContext dc, DateTime now)
     {
       // compute steps
       TimeSpan step = TimeSpan.Zero;
@@ -167,9 +177,9 @@ namespace SkyRoof
       // draw ticks
       var time = TruncateTime(now.Add(HistoryTimeSpan), smallStep);
       var x = TimeToPixel(time, now);
-      while (x < ClientSize.Width)
+      while (x < ActualWidth)
       {
-        g.DrawLine(UiPens.ControlText, x, ClientSize.Height - ScaleHeight, x, ClientSize.Height - ScaleHeight + 5);
+        dc.DrawTick(TextBrush, x, ActualHeight - ScaleHeight, ActualHeight - ScaleHeight + 5, DisplayScale);
         time = time.Add(smallStep);
         x = TimeToPixel(time, now);
       }
@@ -177,27 +187,25 @@ namespace SkyRoof
       // draw labels
       time = TruncateTime(now.Add(HistoryTimeSpan), step);
       x = TimeToPixel(time, now);
-      while (x < ClientSize.Width)
+      while (x < ActualWidth)
       {
-        string label = $"{time:HH:mm}";
-        var size = TextRenderer.MeasureText(label, Font, Size, TextFormatFlags.NoPadding);
-        size.Width += 3;
-        g.DrawString(label, Font, UiBrushes.ControlText, x - size.Width / 2, ClientSize.Height - ScaleHeight + 7);
+        var label = this.CreateText($"{time:HH:mm}", TextBrush);
+        dc.DrawText(label, new(x - label.Width / 2, ActualHeight - ScaleHeight + 7));
 
-        g.DrawLine(UiPens.ControlText, x, ClientSize.Height - ScaleHeight, x, ClientSize.Height - ScaleHeight + 10);
+        dc.DrawTick(TextBrush, x, ActualHeight - ScaleHeight, ActualHeight - ScaleHeight + 10, DisplayScale);
         time = time.Add(step);
         x = TimeToPixel(time, now);
       }
     }
 
-    private void DrawElevationlabels(Graphics g)
+    private void DrawElevationlabels(DrawingContext dc)
     {
-      float y = ClientSize.Height - ScaleHeight;
-      float dy = (y - TopMargin) / 3;
+      double y = ActualHeight - ScaleHeight;
+      double dy = (y - TopMargin) / 3;
       for (int el = 0; el <= 90; el += 30)
       {
-        g.DrawLine(UiPens.WindowText, 0, y, 7, y);
-        g.DrawString($"{el:00}°", Font, UiBrushes.WindowText, 8, y - TopMargin);
+        dc.DrawRectangle(TextBrush, null, new(0, Math.Floor(y * DisplayScale) / DisplayScale, 7, 1 / DisplayScale));
+        dc.DrawText(this.CreateText($"{el:00}°", TextBrush), new(8, y - TopMargin));
         y -= dy;
       }
     }
@@ -213,11 +221,12 @@ namespace SkyRoof
     // hand-picked colors for the humps
     private const string ColorsString =
       "#FF0000,#FF8000,#FFBF00,#B2B200,#ACE600,#00E600,#00CC66,#00CCCC,#00ACE6,#1A8CFF,#9999FF,#B266FF,#FF33FF,#FF3399";
-    private static Color[] SatColors = ColorsString.Split([',']).Select(ColorTranslator.FromHtml).ToArray();
-    private static Pen[] SatPens = SatColors.Select(c => new Pen(c)).ToArray();
-    private static Brush[] SatBrushes = SatColors.Select(c => new SolidBrush(Color.FromArgb(50, c))).ToArray();
+    private static System.Drawing.Color[] SatColors = ColorsString.Split([',']).Select(System.Drawing.ColorTranslator.FromHtml).ToArray();
+    private static Pen[] SatPens = SatColors.Select(c => WpfDrawing.CreatePen(WpfBrushes.Create(c))).ToArray();
+    private static Brush[] SatBrushes = SatColors.Select(c => WpfBrushes.Create(System.Drawing.Color.FromArgb(50, c))).ToArray();
 
-    private Dictionary<RectangleF, SatellitePass> SatLabelRects = new();
+    // in the order of drawing, the last one is on top
+    private readonly List<(Rect Rect, SatellitePass Pass)> SatLabels = new();
 
     private int getColorIndex(SatnogsDbSatellite sat)
     {
@@ -226,18 +235,15 @@ namespace SkyRoof
       return SatColorIndices[sat];
     }
 
-    private void DrawPasses(Graphics g, DateTime now)
+    private void DrawPasses(DrawingContext dc, DateTime now)
     {
+      SatLabels.Clear();
       if (ctx.GroupPasses == null) return;
       var passes = ctx.GroupPasses.Passes.Where(p => !p.Geostationary);
 
-      SatLabelRects.Clear();
-
       now = now.ToUniversalTime();
-      float y0 = ClientSize.Height - ScaleHeight;
-      float scaleY = (y0 - TopMargin) / 90f;
-
-      g.SmoothingMode = SmoothingMode.AntiAlias;
+      double y0 = ActualHeight - ScaleHeight;
+      double scaleY = (y0 - TopMargin) / 90;
 
       foreach (var pass in passes)
       {
@@ -245,25 +251,22 @@ namespace SkyRoof
         var firstUtc = pass.StartTime;
         var firstX = TimeToPixel(firstUtc, now);
         var lastX = TimeToPixel(pass.EndTime, now);
-        if (lastX < 0 || firstX > ClientSize.Width) continue;
+        if (lastX < 0 || firstX > ActualWidth) continue;
 
         // hump
-        var points = pass.ComputeHump(firstX, y0, (float)PixelsPerMinute, scaleY);
+        var points = pass.ComputeHump((float)firstX, (float)y0, (float)PixelsPerMinute, (float)scaleY);
         int colorIndex = getColorIndex(pass.Satellite);
-        g.FillPolygon(SatBrushes[colorIndex], points);
-        g.DrawLines(SatPens[colorIndex], points);
+        dc.DrawPolyline(SatBrushes[colorIndex], SatPens[colorIndex], points.Select(p => new Point(p.X, p.Y)).ToArray());
 
         // label
-        string text = pass.Satellite.name;
-        var size = TextRenderer.MeasureText(text, Font, Size, TextFormatFlags.NoPadding);
-        size.Width += 3;
-        var rect = new RectangleF(
-          TimeToPixel(pass.CulminationTime, now) - size.Width / 2,
-          y0 - (float)pass.MaxElevation * scaleY - size.Height,
-          size.Width + 1, size.Height); // without +1 the last char is sometimes truncated
+        var text = this.CreateText(pass.Satellite.name, TextBrush);
+        var rect = new Rect(
+          TimeToPixel(pass.CulminationTime, now) - text.Width / 2,
+          y0 - pass.MaxElevation * scaleY - text.Height,
+          text.Width, text.Height);
 
-        g.DrawString(text, Font, UiBrushes.WindowText, rect.Left, rect.Top);
-        SatLabelRects[rect] = pass;
+        dc.DrawText(text, rect.TopLeft);
+        SatLabels.Add((rect, pass));
       }
     }
 
@@ -275,24 +278,25 @@ namespace SkyRoof
     //----------------------------------------------------------------------------------------------
     private void ValidateZoom()
     {
-      double minPixelsPerMinute = ClientRectangle.Width / TotalMinutes;
+      double minPixelsPerMinute = ActualWidth / TotalMinutes;
       double maxZoom = MaxPixelsPerMinute / minPixelsPerMinute;
       Zoom = Math.Max(1, Math.Min(maxZoom, Zoom));
       PixelsPerMinute = minPixelsPerMinute * Zoom;
     }
+
     private void ValidateLeftSpan()
     {
-      var maxLeftOffset = TimeSpan.FromMinutes(ClientRectangle.Width / PixelsPerMinute - TotalMinutes);
+      var maxLeftOffset = TimeSpan.FromMinutes(ActualWidth / PixelsPerMinute - TotalMinutes);
       if (LeftSpan > -HistoryTimeSpan) LeftSpan = -HistoryTimeSpan;
       if (LeftSpan < maxLeftOffset) LeftSpan = maxLeftOffset;
     }
 
-    private float TimeToPixel(DateTime time, DateTime now)
+    private double TimeToPixel(DateTime time, DateTime now)
     {
-      return (float)((time - (now - LeftSpan)).TotalMinutes * PixelsPerMinute);
+      return (time - (now - LeftSpan)).TotalMinutes * PixelsPerMinute;
     }
 
-    private DateTime PixelToTime(float x, DateTime now)
+    private DateTime PixelToTime(double x, DateTime now)
     {
       return now - LeftSpan + TimeSpan.FromMinutes(x / PixelsPerMinute);
     }
@@ -308,106 +312,111 @@ namespace SkyRoof
     //----------------------------------------------------------------------------------------------
     //                                        mouse
     //----------------------------------------------------------------------------------------------
-    private int MouseDownX;
+    private double MouseDownX;
     private TimeSpan MouseDownLeftSpan;
     private Point MouseMovePos;
     private bool Dragging;
 
-    private void SatelliteTimelineControl_MouseWheel(object? sender, MouseEventArgs e)
+    protected override void OnMouseWheel(MouseWheelEventArgs e)
     {
-      var now = ClockWidget.Now;
-      var timeUnderCursor = PixelToTime(e.X, now);
+      base.OnMouseWheel(e);
+      e.Handled = true;
+      if (PixelsPerMinute == 0) return;
 
-      int dZoom = e.Delta / 120;// WHEEL_DELTA;
+      double x = e.GetPosition(this).X;
+      var now = ClockWidget.Now;
+      var timeUnderCursor = PixelToTime(x, now);
+
+      double dZoom = e.Delta / 120d;// WHEEL_DELTA;
       Zoom *= Math.Pow(2, dZoom / 4d);
       ValidateZoom();
 
-      LeftSpan -= timeUnderCursor - PixelToTime(e.X, now);
+      LeftSpan -= timeUnderCursor - PixelToTime(x, now);
 
-      Invalidate();
+      // the label moves away from it
+      ToolTipOnLabel.Hide();
+      InvalidateVisual();
     }
 
-    private void SatelliteTimelineControl_MouseDown(object sender, MouseEventArgs e)
+    protected override void OnMouseLeftButtonDown(MouseButtonEventArgs e)
     {
-      MouseDownX = e.X;
-      MouseDownLeftSpan = LeftSpan;
+      base.OnMouseLeftButtonDown(e);
 
-      if (!Dragging)
+      var location = e.GetPosition(this);
+      MouseDownX = location.X;
+      MouseDownLeftSpan = LeftSpan;
+      CaptureMouse();
+
+      if (GetPassAt(location, out _) is SatellitePass pass)
       {
-        var rect = GetSatRectAt(new PointF(e.X, e.Y));
-        if (!rect.IsEmpty && e.Button == MouseButtons.Left)
-          {
-            var pass = SatLabelRects[rect];
-            var sat = pass.Satellite;
-            ctx.SatelliteSelector.SetSelectedSatellite(sat);
-            ctx.SatelliteSelector.SetSelectedPass(pass);
-          }
+        ctx.SatelliteSelector.SetSelectedSatellite(pass.Satellite);
+        ctx.SatelliteSelector.SetSelectedPass(pass);
       }
     }
 
-    private void SatelliteTimelineControl_MouseMove(object sender, MouseEventArgs e)
+    protected override void OnMouseMove(MouseEventArgs e)
     {
-      if (e.X == MouseMovePos.X) return;
-      MouseMovePos = new Point(e.X, e.Y);
+      base.OnMouseMove(e);
+
+      var location = e.GetPosition(this);
+      if (location == MouseMovePos) return;
+      MouseMovePos = location;
+
+      // moving with button pressed: switch to dragging
+      if (IsMouseCaptured && !Dragging && Math.Abs(location.X - MouseDownX) > 2)
+      {
+        Dragging = true;
+        Cursor = Cursors.ScrollWE;
+        ToolTipOnLabel.Hide();
+      }
 
       // dragging: scroll
       if (Dragging)
       {
-        Cursor = Cursors.NoMoveHoriz;
-        LeftSpan = MouseDownLeftSpan - TimeSpan.FromMinutes((MouseDownX - MouseMovePos.X) / PixelsPerMinute);
-        Invalidate();
-        Update();
-      }
-
-      // moving with button pressed: switch to dragging
-      else if (e.Button == MouseButtons.Left && Math.Abs(e.X - MouseDownX) > 2)
-      {
-        Dragging = true;
-        //Cursor = Cursors.NoMoveHoriz;
-        Cursor = Cursors.SizeWE;
-        toolTip1.Hide(this);
+        LeftSpan = MouseDownLeftSpan - TimeSpan.FromMinutes((MouseDownX - location.X) / PixelsPerMinute);
+        ValidateLeftSpan();
+        InvalidateVisual();
       }
 
       // moving over label: show tooltip
+      else if (GetPassAt(location, out var rect) is SatellitePass pass)
+      {
+        Cursor = Cursors.Hand;
+        ToolTipOnLabel.Show(pass.Satellite.name, pass.Satellite.GetTooltipText() + "\n\n" + string.Join("\n", pass.GetTooltipText(false)), rect);
+      }
+
+      // hide tooltip
       else
       {
-        var rect = GetSatRectAt(new PointF(e.X, e.Y));
-        if (!rect.IsEmpty)
-        {
-          Cursor = Cursors.Hand;
-
-          var pass = SatLabelRects[rect];
-          string tooltip = pass.Satellite.GetTooltipText() + "\n\n" + string.Join("\n", pass.GetTooltipText(false));
-          if (tooltip != toolTip1.GetToolTip(this))
-          {
-            toolTip1.ToolTipTitle = pass.Satellite.name;
-            toolTip1.Show(tooltip, this, (int)rect.Right, (int)rect.Top);
-          }
-        }
-
-        // hide tooltip
-        else
-        {
-          Cursor = Cursors.Default;
-          toolTip1.Hide(this);
-        }
+        Cursor = null;
+        ToolTipOnLabel.Hide();
       }
     }
 
-    private void SatelliteTimelineControl_MouseUp(object sender, MouseEventArgs e)
+    protected override void OnMouseLeftButtonUp(MouseButtonEventArgs e)
     {
+      base.OnMouseLeftButtonUp(e);
+      ReleaseMouseCapture();
+    }
+
+    // the button is released, or another window has taken the mouse
+    protected override void OnLostMouseCapture(MouseEventArgs e)
+    {
+      base.OnLostMouseCapture(e);
       Dragging = false;
-      Cursor = Cursors.Default;
+      Cursor = null;
     }
 
-    private RectangleF GetSatRectAt(PointF point)
+    protected override void OnMouseLeave(MouseEventArgs e)
     {
-      return SatLabelRects.Keys.FirstOrDefault(rect => rect.Contains(point));
+      base.OnMouseLeave(e);
+      ToolTipOnLabel.Hide();
     }
 
-    private void TimelinePanel_MouseLeave(object sender, EventArgs e)
+    private SatellitePass? GetPassAt(Point point, out Rect rect)
     {
-      toolTip1.Hide(this);
+      (rect, var pass) = SatLabels.LastOrDefault(label => label.Rect.Contains(point));
+      return pass;
     }
   }
 }

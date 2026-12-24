@@ -1,9 +1,6 @@
 ﻿using System.Diagnostics;
 using System.Drawing.Imaging;
 using SharpGL;
-using SharpGL.SceneGraph.Assets;
-using SharpGL.SceneGraph;
-using System.Runtime.InteropServices;
 using Serilog;
 using VE3NEA;
 
@@ -55,7 +52,7 @@ namespace SkyRoof
 
       // framebuffer to clear the texture
 
-      gl.GenBuffers(1, fraameBufferIds);
+      gl.GenFramebuffersEXT(1, fraameBufferIds);
       CheckError(gl);
 
       gl.BindFramebufferEXT(OpenGL.GL_FRAMEBUFFER_EXT, fraameBufferIds[0]);

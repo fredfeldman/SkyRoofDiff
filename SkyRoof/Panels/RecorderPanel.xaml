@@ -1,0 +1,42 @@
+<local:WpfPanel x:Class="SkyRoof.RecorderPanel"
+                xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                xmlns:ui="urn:uilibrary:wpf"
+                xmlns:local="clr-namespace:SkyRoof">
+  <local:WpfPanel.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="/SkyRoof;component/UiLibrary/PanelStyles.xaml" />
+      </ResourceDictionary.MergedDictionaries>
+    </ResourceDictionary>
+  </local:WpfPanel.Resources>
+
+  <DockPanel>
+    <DockPanel DockPanel.Dock="Bottom" Margin="4,4,4,2">
+      <ui:UiMenuButton x:Name="RecordBtn" Content="Record" IsSplit="True" Margin="0,0,6,0" ToolTip="Record Audio" Click="RecordBtn_Click">
+        <ui:UiMenuButton.Menu>
+          <ContextMenu>
+            <MenuItem x:Name="RecordAudioMNU" Header="Record Audio" Click="RecordAudioMNU_Click" />
+            <MenuItem x:Name="RecordIqMNU" Header="Record I/Q" Click="RecordIqMNU_Click" />
+          </ContextMenu>
+        </ui:UiMenuButton.Menu>
+      </ui:UiMenuButton>
+      <ui:UiMenuButton x:Name="SaveBtn" Content="Save" IsSplit="True" IsEnabled="False" Margin="0,0,6,0" ToolTip="Save Recording" Click="SaveBtn_Click">
+        <ui:UiMenuButton.Menu>
+          <ContextMenu Opened="SaveMenu_Opened">
+            <MenuItem x:Name="SaveMp3MNU" Header="Save .mp3" Click="SaveMp3MNU_Click" />
+            <MenuItem x:Name="SaveWavMNU" Header="Save .wav" Click="SaveWavMNU_Click" />
+          </ContextMenu>
+        </ui:UiMenuButton.Menu>
+      </ui:UiMenuButton>
+      <Button x:Name="LoadBtn" Content="Load" Margin="0,0,6,0" ToolTip="Load Recording" Click="LoadBtn_Click" />
+      <Button x:Name="PlaybackBtn" Content="Play Back" IsEnabled="False" Margin="0,0,10,0" ToolTip="Play Back" Click="PlaybackBtn_Click" />
+      <TextBlock x:Name="StatusLabel" Text="Ready" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+    </DockPanel>
+
+    <Slider x:Name="GainSlider" DockPanel.Dock="Right" Orientation="Vertical" Margin="4,2,2,2" Maximum="40" SmallChange="1" LargeChange="1"
+            TickFrequency="1" IsSnapToTickEnabled="True" ToolTip="Gain 0 dB" ValueChanged="GainSlider_ValueChanged" />
+
+    <local:WaveformWidget x:Name="WaveformWidget" SeekRequested="WaveformWidget_SeekRequested" />
+  </DockPanel>
+</local:WpfPanel>

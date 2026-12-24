@@ -55,7 +55,7 @@ MultimediaTimer 1.0.1       Copyright (c) 2020 Mike James
                             https://github.com/MikeCodesDotNET/Multimedia-Timer
 
 NAudio 2.3.0                Copyright (c) Mark Heath
- (NAudio, .Asio, .Core, .Midi, .Wasapi, .WinForms, .WinMM)
+ (NAudio, .Asio, .Core, .Midi, .Wasapi, .WinMM)
                             MIT ..................................... MIT.txt
                             https://github.com/naudio/NAudio
 
@@ -72,7 +72,6 @@ SGP.NET 1.4.0               Copyright 2025, parzivail
                             https://github.com/parzivail/SGP.NET
 
 SharpGL 3.1.1               Copyright (c) 2014 Dave Kerr
- (SharpGL, .SceneGraph, .WinForms)
                             MIT ..................................... MIT.txt
                             https://github.com/dwmkerr/sharpgl
 

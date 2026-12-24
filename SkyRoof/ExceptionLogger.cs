@@ -46,10 +46,6 @@ namespace VE3NEA
            ).CreateLogger();
 
 
-      // handle exceptions in UI thread
-      Application.SetUnhandledExceptionMode(UnhandledExceptionMode.CatchException);
-      Application.ThreadException += new ThreadExceptionEventHandler(Application_ThreadException);
-
       // handle exceptions in non-UI threads
       MainThreadId = Environment.CurrentManagedThreadId;
       AppDomain.CurrentDomain.UnhandledException += new UnhandledExceptionEventHandler(CurrentDomain_UnhandledException);
@@ -73,18 +69,12 @@ namespace VE3NEA
       if (Environment.CurrentManagedThreadId == MainThreadId) ShowDialog(exception, false);
     }
 
-    private static void Application_ThreadException(object sender, ThreadExceptionEventArgs e)
-    {
-      Log.Error(e.Exception, "UI thread exception occurred:");
-      if (ShowDialog(e.Exception) == DialogResult.Abort) System.Windows.Application.Current?.Shutdown();
-    }
-
-    // exceptions in the WPF event handlers
+    // exceptions in the UI thread
     internal static void Dispatcher_UnhandledException(object sender, System.Windows.Threading.DispatcherUnhandledExceptionEventArgs e)
     {
       e.Handled = true;
       Log.Error(e.Exception, "UI thread exception occurred:");
-      if (ShowDialog(e.Exception) == DialogResult.Abort) System.Windows.Application.Current?.Shutdown();
+      if (ShowDialog(e.Exception) == MessageBoxResult.Abort) System.Windows.Application.Current?.Shutdown();
     }
 
     private static void TaskScheduler_UnobservedTaskException(object? sender, UnobservedTaskExceptionEventArgs e)
@@ -93,16 +83,16 @@ namespace VE3NEA
         e.SetObserved(); // Prevents the process from terminating
     }
 
-    private static DialogResult ShowDialog(Exception? e, bool allowContinue = true)
+    private static MessageBoxResult ShowDialog(Exception? e, bool allowContinue = true)
     {
       string errorMessage = $"Exception: {e?.Message ?? e?.ToString()}\nModule: {e.Source} \nFunction: {e.TargetSite}";
 
       if (allowContinue)
-        return MessageBox.Show(errorMessage, AppDomain.CurrentDomain.FriendlyName, MessageBoxButtons.AbortRetryIgnore,
-          MessageBoxIcon.Stop);
+        return MessageBox.Show(errorMessage, AppDomain.CurrentDomain.FriendlyName, MessageBoxButton.AbortRetryIgnore,
+          MessageBoxImage.Stop);
 
-      MessageBox.Show(errorMessage, AppDomain.CurrentDomain.FriendlyName, MessageBoxButtons.OK, MessageBoxIcon.Stop);
-      return DialogResult.OK;
+      MessageBox.Show(errorMessage, AppDomain.CurrentDomain.FriendlyName, MessageBoxButton.OK, MessageBoxImage.Stop);
+      return MessageBoxResult.OK;
     }
 
     internal static void CheckOpenglError(OpenGL gl, bool log = true)

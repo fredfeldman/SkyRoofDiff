@@ -1,0 +1,40 @@
+<local:WpfPanel x:Class="SkyRoof.AutoSelectionPanel"
+                xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                xmlns:local="clr-namespace:SkyRoof">
+  <local:WpfPanel.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="/SkyRoof;component/UiLibrary/PanelStyles.xaml" />
+      </ResourceDictionary.MergedDictionaries>
+
+      <!-- lime while auto-selection is running. It is deliberately the same in both themes, so its text must
+           be black: the text of the dark theme is white, and white on lime is unreadable -->
+      <Style x:Key="EnableButton" TargetType="ToggleButton" BasedOn="{StaticResource {x:Type ToggleButton}}">
+        <Style.Triggers>
+          <Trigger Property="IsChecked" Value="True">
+            <Setter Property="Background" Value="Lime" />
+            <Setter Property="Foreground" Value="Black" />
+          </Trigger>
+        </Style.Triggers>
+      </Style>
+
+      <Style x:Key="StatusText" TargetType="TextBlock">
+        <Setter Property="Margin" Value="0,3,16,3" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+      </Style>
+    </ResourceDictionary>
+  </local:WpfPanel.Resources>
+
+  <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
+    <WrapPanel Margin="6,4">
+      <Button x:Name="EditBtn" Content="Edit" MinWidth="75" Margin="0,3,8,3" Click="EditBtn_Click"
+              ToolTip="Edit the schedule of passes for the current group" />
+      <ToggleButton x:Name="EnableCheck" MinWidth="150" Margin="0,3,16,3" Style="{StaticResource EnableButton}" Click="EnableCheck_Click"
+                    ToolTip="Turn automatic satellite selection on or off for the current group" />
+      <TextBlock x:Name="ActiveLabel" Style="{StaticResource StatusText}" />
+      <TextBlock x:Name="NextLabel" Style="{StaticResource StatusText}" />
+      <TextBlock x:Name="RecLabel" Style="{StaticResource StatusText}" />
+    </WrapPanel>
+  </ScrollViewer>
+</local:WpfPanel>

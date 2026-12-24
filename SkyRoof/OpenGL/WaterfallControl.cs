@@ -5,16 +5,14 @@ using VE3NEA;
 using SharpGL.Shaders;
 using System.Buffers;
 using Serilog;
-using System.Windows.Forms;
 using System.Diagnostics;
-using System.Threading;
 
 namespace SkyRoof
 {
   // OpenGL Extensions Viewer: https://geeks3d.com/dl/show/10097
 
 
-  public partial class WaterfallControl : UserControl
+  public class WaterfallControl : OpenglView
   {
     static bool OpenglInfoNeeded = true;
 
@@ -61,24 +59,12 @@ namespace SkyRoof
     //----------------------------------------------------------------------------------------------
     public WaterfallControl()
     {
-      InitializeComponent();
-    }
-
-    protected override void OnPaintBackground(PaintEventArgs e)
-    {
-      // Avoid WinForms background erase between OpenGL frames (visible as flicker on slow GPUs).
-    }
-
-    private void OpenglControl_OpenGLInitialized(object sender, EventArgs e)
-    {
-      OpenGL gl = OpenglControl.OpenGL;
-
       CheckError(gl, false);
 
       LogOpenglInformation();
       ChooseTextureSize();
 
-    gl.Disable(OpenGL.GL_DEPTH_TEST);
+      gl.Disable(OpenGL.GL_DEPTH_TEST);
       CheckError(gl);
 
       ShaderProgram = new ShaderProgram();
@@ -110,7 +96,7 @@ namespace SkyRoof
       gl.Uniform1(ShaderProgram.GetUniformLocation(gl, "paletteTexture"), 1);
       CheckError(gl);
 
-      IndexedTexture = new(OpenglControl.OpenGL, TextureWidth, TextureHeight);
+      IndexedTexture = new(gl, TextureWidth, TextureHeight);
       SetPalette(Palette);
 
       // Set constant uniforms once (they only change when texture geometry changes).
@@ -124,10 +110,17 @@ namespace SkyRoof
       CreateVba(gl);
     }
 
+    public override void Dispose()
+    {
+      if (IsDisposed) return;
+      DiscardPendingSpectrum();
+      base.Dispose();
+    }
+
     public bool RecreateTexturesIfNeeded()
     {
-      if (!IsHandleCreated) return false;
-      if (IndexedTexture == null || ShaderProgram == null) return false;
+      if (IsDisposed) return false;
+      gl.MakeCurrent();
 
       int oldTexW = TextureWidth;
       int oldTexH = TextureHeight;
@@ -146,12 +139,11 @@ namespace SkyRoof
       if (!changed) return false;
 
       DiscardPendingSpectrum();
-      IndexedTexture?.Dispose();
-      IndexedTexture = new(OpenglControl.OpenGL, TextureWidth, TextureHeight);
+      IndexedTexture.Dispose();
+      IndexedTexture = new(gl, TextureWidth, TextureHeight);
       SetPalette(Palette);
 
       // Update constant uniforms for new geometry.
-      var gl = OpenglControl.OpenGL;
       ShaderProgram.Bind(gl);
       gl.Uniform1(locTextureFold, TextureFold);
       gl.Uniform1(locTextureWidth, TextureWidth);
@@ -161,7 +153,7 @@ namespace SkyRoof
       // Reset scroll state to avoid stale wrap assumptions.
       Row = 0;
       ScrollPos = 0;
-      OpenglControl.Invalidate();
+      InvalidateVisual();
       return true;
     }
 
@@ -169,8 +161,6 @@ namespace SkyRoof
     {
       if (!OpenglInfoNeeded) return;
       OpenglInfoNeeded = false;
-
-      OpenGL gl = OpenglControl.OpenGL;
 
       string str = gl.GetString(OpenGL.GL_VERSION);
       if (gl.GetError() != OpenGL.GL_NO_ERROR) str = "<Error>";
@@ -199,7 +189,7 @@ namespace SkyRoof
       Size maxTextureSize = GetMaxTextureSize();
 
       // screen hight
-      int screenHeight = Screen.AllScreens.Max(s => s.Bounds.Height);
+      int screenHeight = ScreenInfo.All.Max(s => s.Bounds.Height);
 
       // set texture size
       int requestedWidth = Quality switch
@@ -226,7 +216,7 @@ namespace SkyRoof
     private Size GetMaxTextureSize()
     {
       int[] intArray = new int[1];
-      OpenglControl.OpenGL.GetInteger(OpenGL.GL_MAX_TEXTURE_SIZE, intArray);
+      gl.GetInteger(OpenGL.GL_MAX_TEXTURE_SIZE, intArray);
       Size size = new Size(intArray[0], intArray[0]);
 
       while (size.Height > 64 && !TryAllocateTexture(size))
@@ -237,8 +227,6 @@ namespace SkyRoof
 
     private bool TryAllocateTexture(Size size)
     {
-      OpenGL gl = OpenglControl.OpenGL;
-
       uint[] texture = new uint[1];
       gl.GenTextures(1, texture);
       gl.BindTexture(OpenGL.GL_TEXTURE_2D, texture[0]);
@@ -257,7 +245,15 @@ namespace SkyRoof
     internal void SetPalette(Palette palette)
     {
       Palette = palette;
+      gl.MakeCurrent();
       IndexedTexture.SetPalette(Palette.Colors);
+    }
+
+    internal void ClearBitmap()
+    {
+      gl.MakeCurrent();
+      IndexedTexture.ClearBitmap();
+      InvalidateVisual();
     }
 
     private void CreateVba(OpenGL gl)
@@ -307,16 +303,17 @@ namespace SkyRoof
     //----------------------------------------------------------------------------------------------
     //                                      draw
     //----------------------------------------------------------------------------------------------
-    private void OpenglControl_OpenGLDraw(object sender, SharpGL.RenderEventArgs args)
+    protected override void DrawScene()
     {
-      var gl = OpenglControl.OpenGL;
-
       long t0 = 0;
       if (PerfCountersEnabled)
       {
         Interlocked.Increment(ref drawCalls);
         t0 = Stopwatch.GetTimestamp();
       }
+      gl.ClearColor(0, 0, 0, 1);
+      gl.Clear(OpenGL.GL_COLOR_BUFFER_BIT);
+
       ShaderProgram.Bind(gl);
       CheckError(gl);
       IndexedTexture.Bind(gl);
@@ -325,10 +322,10 @@ namespace SkyRoof
       CheckError(gl);
 
       //UpdateScrollPosOnDraw();
-      float scrollHeight = OpenglControl.Size.Height / (float)SpectraHeight;
+      float scrollHeight = PixelHeight / (float)SpectraHeight;
 
       // a bug in SharpGL prevents ShaderProgram.SetUniform1 from setting int 
-      gl.Uniform1(locScreenWidth, OpenglControl.Size.Width);
+      gl.Uniform1(locScreenWidth, PixelWidth);
       CheckError(gl);
 
       gl.Uniform1(locZoom, (float)Zoom);
@@ -364,7 +361,7 @@ namespace SkyRoof
     // where the slope and intercept are functions of the scrolling speed
     private float computeBrightness()
     {
-      double pixPerHz = OpenglControl.Size.Width / VisibleBandwidth;
+      double pixPerHz = PixelWidth / VisibleBandwidth;
       double a = 0.21821866 * ScrollSpeed + 1.96776626;
       double b = -1.19227144 * ScrollSpeed + 55.37794533;
       double brightness = a * Math.Log(pixPerHz) + b;    // 0..100
@@ -453,7 +450,7 @@ namespace SkyRoof
 
     internal void AppendSpectrum(float[] spectrum)
     {
-      if (!IsHandleCreated || !Enabled) return;
+      if (IsDisposed) return;
 
       // spectrum may be overwritten after this function returns, make a copy
       float[] spectrumCopy = ArrayPool.Rent(spectrum.Length);
@@ -481,8 +478,10 @@ namespace SkyRoof
 
       if (!needQueue) return;
 
-      BeginInvoke(() =>
+      Dispatcher.BeginInvoke(() =>
       {
+        if (IsDisposed) DiscardPendingSpectrum();
+
         float[]? local;
         int localCount;
         lock (uploadGate)
@@ -504,13 +503,14 @@ namespace SkyRoof
             Interlocked.Increment(ref uploadCalls);
             t0 = Stopwatch.GetTimestamp();
           }
+          gl.MakeCurrent();
           IndexedTexture.SetRows(Row * TextureFold, TextureFold, local, localCount);
           if (PerfCountersEnabled)
             Interlocked.Add(ref uploadTimeTicks, Stopwatch.GetTimestamp() - t0);
 
           if (++Row == SpectraHeight) Row = 0;
           ScrollPos = Row / (float)SpectraHeight;
-          OpenglControl.Invalidate();
+          InvalidateVisual();
         }
         finally
         {

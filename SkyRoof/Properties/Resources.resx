@@ -121,12 +121,6 @@
   <data name="EarthVertexShader" type="System.Resources.ResXFileRef, System.Windows.Forms">
     <value>..\Resources\glsl\EarthVertexShader.glsl;System.Byte[], mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </data>
-  <data name="arrow-down_16" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\Resources\arrow-down_16.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
-  </data>
-  <data name="radio_button_off" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\Resources\radiobutton\radio_button_off.png;System.Byte[], mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
-  </data>
   <data name="S" type="System.Resources.ResXFileRef, System.Windows.Forms">
     <value>..\Resources\img\S.png;System.Byte[], mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </data>
@@ -141,9 +135,6 @@
   </data>
   <data name="EarthFragmentShader" type="System.Resources.ResXFileRef, System.Windows.Forms">
     <value>..\Resources\glsl\EarthFragmentShader.glsl;System.Byte[], mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
-  </data>
-  <data name="radio_button_on" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\Resources\radiobutton\radio_button_on.png;System.Byte[], mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </data>
   <data name="WaterfallFragmentShader" type="System.Resources.ResXFileRef, System.Windows.Forms">
     <value>..\Resources\glsl\WaterfallFragmentShader.glsl;System.Byte[], mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
@@ -190,19 +181,10 @@
   <data name="dxcc" type="System.Resources.ResXFileRef, System.Windows.Forms">
     <value>..\Resources\map\dxcc.png;System.Byte[], mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </data>
-  <data name="qrz" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\Resources\qrz.ico;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
-  </data>
   <data name="bullet-yellow" type="System.Resources.ResXFileRef, System.Windows.Forms">
     <value>..\Resources\bullet-yellow.png;System.Byte[], mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </data>
   <data name="database-plus-48" type="System.Resources.ResXFileRef, System.Windows.Forms">
     <value>..\Resources\database-plus-48.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
-  </data>
-  <data name="gear(1)" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\Resources\gear(1).png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
-  </data>
-  <data name="checkbox-3state" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\Resources\img\checkbox-3state.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
 </root>

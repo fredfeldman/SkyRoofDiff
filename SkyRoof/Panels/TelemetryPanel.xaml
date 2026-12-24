@@ -1,0 +1,117 @@
+<local:WpfPanel x:Class="SkyRoof.TelemetryPanel"
+                xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                xmlns:ui="urn:uilibrary:wpf"
+                xmlns:local="clr-namespace:SkyRoof"
+                SizeChanged="Panel_SizeChanged">
+  <local:WpfPanel.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="/SkyRoof;component/UiLibrary/PanelStyles.xaml" />
+      </ResourceDictionary.MergedDictionaries>
+
+      <Style x:Key="TreeRow" TargetType="ListBoxItem" BasedOn="{StaticResource Panel.List.Row}">
+        <Setter Property="Focusable" Value="True" />
+        <Setter Property="AutomationProperties.Name" Value="{Binding Text}" />
+        <EventSetter Event="MouseDoubleClick" Handler="TreeRow_MouseDoubleClick" />
+      </Style>
+
+      <DataTemplate x:Key="TreeRowTemplate">
+        <DockPanel MinHeight="20">
+          <Border DockPanel.Dock="Left" Width="{Binding Indent}" />
+          <ToggleButton x:Name="Chevron" DockPanel.Dock="Left" Style="{StaticResource Ui.Disclosure}" IsChecked="{Binding IsExpanded, Mode=OneWay}"
+                        Margin="-2,0" Visibility="Hidden" AutomationProperties.Name="Expand" Click="Chevron_Click" />
+          <TextBlock x:Name="Label" Text="{Binding Text}" Margin="0,0,4,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+                     ToolTip="{Binding Text}" ToolTipOpening="Label_ToolTipOpening" />
+        </DockPanel>
+        <DataTemplate.Triggers>
+          <DataTrigger Binding="{Binding HasChildren}" Value="True">
+            <Setter TargetName="Chevron" Property="Visibility" Value="Visible" />
+          </DataTrigger>
+          <DataTrigger Binding="{Binding IsGrayed}" Value="True">
+            <Setter TargetName="Label" Property="Foreground" Value="{DynamicResource Ui.Brush.TextMuted}" />
+          </DataTrigger>
+        </DataTemplate.Triggers>
+      </DataTemplate>
+    </ResourceDictionary>
+  </local:WpfPanel.Resources>
+
+  <DockPanel>
+    <Grid x:Name="Header" DockPanel.Dock="Top" MinHeight="44">
+      <StackPanel Margin="36,3" VerticalAlignment="Center">
+        <TextBlock x:Name="SatNameLabel" Style="{StaticResource Panel.Title}" Margin="0,1" />
+        <TextBlock x:Name="StatusLabel" Style="{StaticResource Panel.Title}" Margin="0,1" />
+      </StackPanel>
+      <Button x:Name="SettingsButton" Style="{StaticResource Ui.Button.Icon}" ui:UiIcon.Glyph="{x:Static ui:Glyphs.Settings}" FontSize="18"
+              Width="32" Height="32" Margin="2" HorizontalAlignment="Right" VerticalAlignment="Top" ToolTip="Signal Parameters"
+              AutomationProperties.Name="Signal Parameters" Click="SettingsButton_Click" />
+    </Grid>
+
+    <Border BorderThickness="0,1,0,0" BorderBrush="{DynamicResource Ui.Brush.Border}" Background="{DynamicResource Ui.Brush.Surface}">
+      <Grid>
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition x:Name="TreeColumn" MinWidth="40" />
+          <ColumnDefinition Width="Auto" />
+          <ColumnDefinition MinWidth="60" />
+        </Grid.ColumnDefinitions>
+
+        <ListBox x:Name="TreeList" Style="{StaticResource Panel.List}" ItemContainerStyle="{StaticResource TreeRow}"
+                 ItemTemplate="{StaticResource TreeRowTemplate}" AutomationProperties.Name="Received data"
+                 SelectionChanged="TreeList_SelectionChanged" PreviewKeyDown="TreeList_PreviewKeyDown"
+                 PreviewMouseRightButtonDown="TreeList_PreviewMouseRightButtonDown">
+          <ListBox.ContextMenu>
+            <ContextMenu x:Name="TreeMenu">
+              <MenuItem x:Name="ClearAllMNU" Header="Clear All" Click="ClearAllMNU_Click" />
+            </ContextMenu>
+          </ListBox.ContextMenu>
+        </ListBox>
+
+        <GridSplitter x:Name="TreeSplitter" Grid.Column="1" Width="5" HorizontalAlignment="Center" ResizeBehavior="PreviousAndNext"
+                      AutomationProperties.Name="List width" />
+
+        <Grid Grid.Column="2">
+          <Grid.RowDefinitions>
+            <RowDefinition x:Name="ImageRow" Height="0" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition x:Name="TextRow" />
+          </Grid.RowDefinitions>
+
+          <Border x:Name="ImagePane" Background="{DynamicResource Ui.Brush.Desk}" Visibility="Collapsed">
+            <Border.ContextMenu>
+              <ContextMenu x:Name="ImageMenu" Opened="ImageMenu_Opened">
+                <MenuItem x:Name="SaveImageMNU" Header="Save As..." Click="SaveImageMNU_Click" />
+                <MenuItem x:Name="CopyImageMNU" Header="Copy" Click="CopyImageMNU_Click" />
+                <MenuItem x:Name="OpenImageMNU" Header="Open in Viewer" Click="OpenImageMNU_Click" />
+                <Separator />
+                <MenuItem x:Name="CombineImageMNU" Header="Combine with Previous Passes" Click="CombineImageMNU_Click" />
+                <MenuItem x:Name="RepairImageMNU" Header="Repair Damaged Image" Click="RepairImageMNU_Click" />
+                <MenuItem x:Name="DenoiseImageMNU" Header="Denoise Image..." Click="DenoiseImageMNU_Click" />
+              </ContextMenu>
+            </Border.ContextMenu>
+            <Image x:Name="ImageBox" Stretch="Uniform" AutomationProperties.Name="Received image" />
+          </Border>
+
+          <GridSplitter x:Name="ImageSplitter" Grid.Row="1" Height="5" HorizontalAlignment="Stretch" ResizeBehavior="PreviousAndNext"
+                        Visibility="Collapsed" AutomationProperties.Name="Image height" DragCompleted="ImageSplitter_DragCompleted"
+                        KeyUp="ImageSplitter_KeyUp" />
+
+          <!-- the voice menu belongs to a row of the tree, it is here only to have a place -->
+          <Border Grid.Row="2" x:Name="TextPane">
+            <Border.ContextMenu>
+              <ContextMenu x:Name="VoiceMenu" Opened="VoiceMenu_Opened">
+                <MenuItem x:Name="PlayVoiceMNU" Header="Play" Click="PlayVoiceMNU_Click" />
+                <MenuItem x:Name="SaveVoiceMNU" Header="Save As..." Click="SaveVoiceMNU_Click" />
+                <MenuItem x:Name="OpenVoiceMNU" Header="Open in Player" Click="OpenVoiceMNU_Click" />
+              </ContextMenu>
+            </Border.ContextMenu>
+            <TextBox x:Name="DetailsBox" IsReadOnly="True" IsUndoEnabled="False" AcceptsReturn="True" TextWrapping="Wrap" BorderThickness="0"
+                     Background="Transparent" Padding="4,2" FontFamily="Courier New" FontSize="15" VerticalContentAlignment="Top"
+                     HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto" ForceCursor="True"
+                     AutomationProperties.Name="Details" PreviewMouseLeftButtonDown="DetailsBox_MouseDown"
+                     PreviewMouseLeftButtonUp="DetailsBox_MouseUp" PreviewMouseMove="DetailsBox_MouseMove" />
+          </Border>
+        </Grid>
+      </Grid>
+    </Border>
+  </DockPanel>
+</local:WpfPanel>

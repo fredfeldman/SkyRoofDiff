@@ -1,0 +1,13 @@
+<local:DialogWindow x:Class="SkyRoof.DownloadDialog"
+                    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:local="clr-namespace:SkyRoof"
+                    Title="Satellite Data" Width="380" SizeToContent="Height" ResizeMode="NoResize" ContentRendered="DownloadDialog_Shown">
+  <StackPanel Margin="16,8,16,16">
+    <TextBlock Text="Downloading Satellite Data..." />
+    <ProgressBar x:Name="DownloadProgressBar" Margin="0,12" AutomationProperties.Name="Downloading satellite data" />
+    <!-- the space takes a line even if there is no error -->
+    <TextBlock x:Name="ErrorLabel" Style="{StaticResource Dialog.Error}" Text=" " AutomationProperties.LiveSetting="Assertive" />
+    <Button x:Name="CloseBtn" Style="{StaticResource Dialog.DefaultButton}" Margin="0,8,0,0" HorizontalAlignment="Center" Content="Cancel" IsCancel="True" />
+  </StackPanel>
+</local:DialogWindow>

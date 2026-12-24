@@ -47,7 +47,7 @@ namespace SkyRoof
     //----------------------------------------------------------------------------------------------
     //                                      submit
     //----------------------------------------------------------------------------------------------
-    // called on the decode thread (via TelemetryPanel.FrameDecodedHandler); enqueues and returns
+    // called on the decode thread (via TelemetrySession.FrameDecodedHandler); enqueues and returns
     public void Submit(Frame frame, int noradId)
     {
       // gate: skip frames that explicitly failed the integrity check; keep CRC-valid and CRC-less (null)

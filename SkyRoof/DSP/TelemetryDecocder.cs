@@ -17,7 +17,7 @@ namespace SkyRoof
     public SkySpeechDecoder? Fm;
     // the image assembler for this transmitter's frames (SSDV packets or raw-JPEG byte ranges), or null
     // when the satellite sends no images we can reconstruct. Unlike the branches above it consumes FRAMES,
-    // not samples, so nothing feeds it here — the panel's frame handler does (see TelemetryPanel).
+    // not samples, so nothing feeds it here — the session's frame handler does (see TelemetrySession).
     public IImageAssembler? Images;
     // the voice assembler for this transmitter's frames (codec2 sub-frames), or null when the satellite
     // sends no audio. Fed from the same frame handler as Images, and for the same reason: voice rides the

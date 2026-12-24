@@ -1,21 +1,39 @@
-﻿using MathNet.Numerics;
-using System.ComponentModel;
+using System.Globalization;
 using VE3NEA;
 
 namespace SkyRoof
 {
-  public class WaveformWidget : UserControl
+  // these namespaces have many names in common with System.Drawing, inside the braces they come first
+  using System.Windows;
+  using System.Windows.Controls;
+  using System.Windows.Controls.Primitives;
+  using System.Windows.Input;
+  using System.Windows.Media;
+
+  public class WaveformWidget : FrameworkElement
   {
-    private static readonly Color waveformForegroundColor = Color.Aqua;
-    private static readonly Color waveformAxisColor = Color.Teal;
+    private const double FONT_SIZE = 12;
+    private const double TEXT_HEIGHT = 16;
+    private const double SCALE_HEIGHT = TEXT_HEIGHT * 2;
+    private const double MARKER_SIZE = 13;
+    private const double LARGE_MARKER_SIZE = 15;
+
+    private static readonly Typeface LabelTypeface = new("Segoe UI");
+    private static readonly Brush AxisBrush = Brushes.Teal;
+    private static readonly Pen AxisPen = CreatePen(AxisBrush);
+    private static readonly Pen WaveformPen = CreatePen(Brushes.Aqua);
+    private static readonly Pen MarkerPen = CreatePen(Brushes.Black); // fixed: on the black display
+    private static readonly Pen PlaybackPen = CreatePen(Brushes.Red);
+    private static readonly Pen StoppedPen = CreatePen(Brushes.Red, DashStyles.Dot);
 
     private readonly List<MarkerInfo> waveformMarkers = [];
-    private readonly VE3NEA.ToolTipEx toolTip = new();
-    private string? hoveredMarkerTooltip;
+    private readonly ToolTip toolTip = new() { Placement = PlacementMode.Mouse };
     private RecordingManager? recordingManager;
 
-    [Browsable(false)]
-    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+    // the waveform is computed from up to 86 million samples, do it only when something changes
+    private Geometry? waveformGeometry;
+    private object? waveformKey;
+
     public RecordingManager? RecordingManager
     {
       get => recordingManager;
@@ -24,23 +42,17 @@ namespace SkyRoof
         if (recordingManager != null) recordingManager.Changed -= RecordingManager_Changed;
         recordingManager = value;
         if (recordingManager != null) recordingManager.Changed += RecordingManager_Changed;
-        Invalidate();
+        InvalidateVisual();
       }
     }
 
-    [Browsable(false)]
-    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public int GainDb { get; set; }
 
     public event EventHandler<SeekRequestedEventArgs>? SeekRequested;
 
     private enum MarkerShape { Circle, Triangle, Square }
 
-    private sealed class MarkerInfo(RecordingEvents.RecordingEvent recordingEvent, Rectangle bounds)
-    {
-      public RecordingEvents.RecordingEvent RecordingEvent { get; } = recordingEvent;
-      public Rectangle Bounds { get; } = bounds;
-    }
+    private sealed record MarkerInfo(RecordingEvents.RecordingEvent RecordingEvent, Rect Bounds);
 
     public sealed class SeekRequestedEventArgs(int position) : EventArgs
     {
@@ -49,31 +61,32 @@ namespace SkyRoof
 
     public WaveformWidget()
     {
-      DoubleBuffered = true;
-      BackColor = Color.Black; // fixed: instrument display
-      toolTip.ShowAlways = true;
+      ClipToBounds = true;
+      RenderOptions.SetEdgeMode(this, EdgeMode.Aliased);
+      toolTip.PlacementTarget = this;
+      Unloaded += (s, e) => toolTip.IsOpen = false;
     }
 
-    protected override void OnPaint(PaintEventArgs e)
+    private static Pen CreatePen(Brush brush, DashStyle? dashStyle = null)
     {
-      base.OnPaint(e);
-
-      if (RecordingManager == null) return;
-
-      var waveformRect = DrawWaveformBackground(e.Graphics, ClientRectangle);
-      DrawWaveformSamples(e.Graphics, waveformRect);
-      DrawRecordingMarkers(e.Graphics, waveformRect);
-      DrawTimeScale(e.Graphics, waveformRect, ClientRectangle);
-      DrawPlaybackPosition(e.Graphics, waveformRect, ClientRectangle);
+      var pen = new Pen(brush, 1) { DashStyle = dashStyle ?? DashStyles.Solid };
+      pen.Freeze();
+      return pen;
     }
 
-    protected override void OnMouseDown(MouseEventArgs e)
+
+
+
+    //----------------------------------------------------------------------------------------------
+    //                                        mouse
+    //----------------------------------------------------------------------------------------------
+    protected override void OnMouseDown(MouseButtonEventArgs e)
     {
       base.OnMouseDown(e);
 
-      if (RecordingManager == null || !RecordingManager.IsPlayingBack || RecordingManager.SamplesInBuffer <= 0 || ClientRectangle.Width <= 0) return;
+      if (RecordingManager == null || !RecordingManager.IsPlayingBack || RecordingManager.SamplesInBuffer <= 0 || ActualWidth <= 0) return;
 
-      int position = (int)Math.Round(e.X * (double)RecordingManager.SamplesInBuffer / ClientRectangle.Width);
+      int position = (int)Math.Round(e.GetPosition(this).X * RecordingManager.SamplesInBuffer / ActualWidth);
       SeekRequested?.Invoke(this, new(position));
     }
 
@@ -81,260 +94,239 @@ namespace SkyRoof
     {
       base.OnMouseMove(e);
 
-      string? tooltip = GetMarkerInfo(e.Location)?.RecordingEvent.GetTooltipText();
-      if (tooltip == hoveredMarkerTooltip) return;
+      string? text = GetMarkerInfo(e.GetPosition(this))?.RecordingEvent.GetTooltipText();
+      if (toolTip.IsOpen && text == (string?)toolTip.Content) return;
 
-      hoveredMarkerTooltip = tooltip;
-      toolTip.SetToolTip(this, tooltip ?? string.Empty);
+      // closed first, so that it opens at the new position
+      toolTip.IsOpen = false;
+      toolTip.Content = text;
+      toolTip.IsOpen = !string.IsNullOrEmpty(text);
     }
 
-    protected override void OnMouseLeave(EventArgs e)
+    protected override void OnMouseLeave(MouseEventArgs e)
     {
       base.OnMouseLeave(e);
-
-      if (hoveredMarkerTooltip == null) return;
-
-      hoveredMarkerTooltip = null;
-      toolTip.SetToolTip(this, string.Empty);
+      toolTip.IsOpen = false;
     }
 
-    protected override void OnResize(EventArgs e)
+    private MarkerInfo? GetMarkerInfo(Point location)
     {
-      base.OnResize(e);
-      Invalidate();
+      return waveformMarkers.LastOrDefault(m => m.Bounds.Contains(location));
     }
 
-    private void DrawPlaybackPosition(Graphics g, Rectangle waveformRect, Rectangle bounds)
+
+
+
+    //----------------------------------------------------------------------------------------------
+    //                                        draw
+    //----------------------------------------------------------------------------------------------
+    protected override void OnRender(DrawingContext dc)
     {
-      if (RecordingManager == null || RecordingManager.SamplesInBuffer <= 0 || waveformRect.Width <= 0) return;
+      var bounds = new Rect(0, 0, ActualWidth, ActualHeight);
+      dc.DrawRectangle(Brushes.Black, null, bounds); // fixed: instrument display
+
+      if (RecordingManager == null || ActualWidth < 1) return;
+
+      var waveformRect = new Rect(0, LARGE_MARKER_SIZE, Math.Floor(ActualWidth),
+        Math.Max(1, Math.Floor(ActualHeight - SCALE_HEIGHT - LARGE_MARKER_SIZE)));
+
+      DrawAxes(dc, waveformRect);
+      DrawWaveformSamples(dc, waveformRect);
+      DrawRecordingMarkers(dc, waveformRect);
+      DrawTimeScale(dc, waveformRect);
+      DrawPlaybackPosition(dc, waveformRect, bounds);
+    }
+
+    // the middle of a pixel, where a thin line is sharp
+    private static double Snap(double value) => Math.Floor(value) + 0.5;
+
+    private static void DrawVerticalLine(DrawingContext dc, Pen pen, double x, double top, double bottom)
+    {
+      dc.DrawLine(pen, new(Snap(x), top), new(Snap(x), bottom));
+    }
+
+    private static void DrawHorizontalLine(DrawingContext dc, Pen pen, double y, double left, double right)
+    {
+      dc.DrawLine(pen, new(left, Snap(y)), new(right, Snap(y)));
+    }
+
+    private static void DrawAxes(DrawingContext dc, Rect rect)
+    {
+      DrawHorizontalLine(dc, AxisPen, rect.Top + rect.Height / 2, rect.Left, rect.Right);
+      DrawVerticalLine(dc, AxisPen, rect.Left, rect.Top, rect.Bottom);
+    }
+
+    private void DrawPlaybackPosition(DrawingContext dc, Rect rect, Rect bounds)
+    {
+      if (RecordingManager!.SamplesInBuffer <= 0) return;
       if (!RecordingManager.IsPlayingBack && RecordingManager.PlaybackPosition <= 0) return;
 
-      int x = waveformRect.Left + (int)Math.Round(((double)waveformRect.Width - 1) * RecordingManager.PlaybackPosition / RecordingManager.SamplesInBuffer);
-      x = Math.Clamp(x, waveformRect.Left, waveformRect.Right - 1);
+      double x = rect.Left + (rect.Width - 1) * RecordingManager.PlaybackPosition / RecordingManager.SamplesInBuffer;
+      x = Math.Clamp(x, rect.Left, rect.Right - 1);
 
-      using var pen = new Pen(Color.Red);
-      if (!RecordingManager.IsPlayingBack) pen.DashStyle = System.Drawing.Drawing2D.DashStyle.Dot;
-      int lineTop = Math.Max(bounds.Top, waveformRect.Top - GetMaxMarkerSize());
-      int lineBottom = Math.Min(bounds.Bottom - 1, waveformRect.Bottom + 2 + 8);
-      g.DrawLine(pen, x, lineTop, x, lineBottom);
+      var pen = RecordingManager.IsPlayingBack ? PlaybackPen : StoppedPen;
+      DrawVerticalLine(dc, pen, x, bounds.Top, Math.Min(bounds.Bottom, rect.Bottom + 10));
     }
 
-    private Rectangle DrawWaveformBackground(Graphics g, Rectangle bounds)
+    private void DrawTimeScale(DrawingContext dc, Rect rect)
     {
-      int textHeight = TextRenderer.MeasureText("0", Font, Size, TextFormatFlags.NoPadding).Height;
-      int scaleHeight = textHeight * 2;
-      int markerHeight = GetMaxMarkerSize();
-      Rectangle waveformRect = new(bounds.Left, bounds.Top + markerHeight, bounds.Width, Math.Max(1, bounds.Height - scaleHeight - markerHeight));
-
-      int midY = waveformRect.Top + waveformRect.Height / 2;
-      using var axisPen = new Pen(waveformAxisColor);
-      g.DrawLine(axisPen, waveformRect.Left, midY, waveformRect.Right - 1, midY);
-      g.DrawLine(axisPen, waveformRect.Left, waveformRect.Top, waveformRect.Left, waveformRect.Bottom - 1);
-
-      return waveformRect;
-    }
-
-    private void DrawTimeScale(Graphics g, Rectangle waveformRect, Rectangle bounds)
-    {
-      double totalSeconds = RecordingManager?.GetVisibleDurationSeconds() ?? 0;
-
-      if (totalSeconds <= 0 || waveformRect.Width <= 10) return;
+      double totalSeconds = RecordingManager!.GetVisibleDurationSeconds();
+      if (totalSeconds <= 0 || rect.Width <= 10) return;
 
       double[] stepsSec = { 1, 2, 5, 10, 20, 30, 60, 120, 300, 600, 1200, 1800, 3600 };
       double[] smallStepsSec = { 1.0 / 6.0, 0.5, 1, 2, 5, 10, 30, 60, 150, 300, 600, 900, 1800 };
 
-      double pixelsPerSecond = waveformRect.Width / Math.Max(1.0, totalSeconds);
+      double pixelsPerSecond = rect.Width / Math.Max(1.0, totalSeconds);
 
-      double step = 0;
-      double smallStep = 0;
-      for (int i = 0; i < stepsSec.Length; i++)
-        if (stepsSec[i] * pixelsPerSecond > 59)
-        {
-          step = stepsSec[i];
-          smallStep = smallStepsSec[i];
-          break;
-        }
-      if (step == 0) return;
+      int index = Array.FindIndex(stepsSec, s => s * pixelsPerSecond > 59);
+      if (index < 0) return;
+      double step = stepsSec[index];
+      double smallStep = smallStepsSec[index];
 
-      g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.None;
-      int scaleTopY = Math.Min(bounds.Bottom - 1, waveformRect.Bottom + 2);
+      double top = rect.Bottom + 2;
+      DrawHorizontalLine(dc, AxisPen, top, rect.Left, rect.Right);
 
-      using var scalePen = new Pen(waveformAxisColor);
-      g.DrawLine(scalePen, waveformRect.Left, scaleTopY, waveformRect.Right - 1, scaleTopY);
+      const int smallLen = 4;
+      for (double t = 0; t <= totalSeconds; t += smallStep)
+        DrawVerticalLine(dc, AxisPen, rect.Left + t * pixelsPerSecond, top, top + smallLen);
 
-      double t = 0;
-      int smallLen = 4;
-      while (t <= totalSeconds)
+      const int majorLen = 8;
+      double pixelsPerDip = VisualTreeHelper.GetDpi(this).PixelsPerDip;
+      for (double t = 0; t <= totalSeconds; t += step)
       {
-        int x = waveformRect.Left + (int)Math.Round(t * pixelsPerSecond);
-        g.DrawLine(scalePen, x, scaleTopY, x, scaleTopY + smallLen);
-        t += smallStep;
-      }
-
-      t = 0;
-      int majorLen = 8;
-      using var labelBrush = new SolidBrush(waveformAxisColor);
-      while (t <= totalSeconds)
-      {
-        int x = waveformRect.Left + (int)Math.Round(t * pixelsPerSecond);
-        g.DrawLine(scalePen, x, scaleTopY, x, scaleTopY + majorLen);
+        double x = rect.Left + t * pixelsPerSecond;
+        DrawVerticalLine(dc, AxisPen, x, top, top + majorLen);
 
         TimeSpan ts = TimeSpan.FromSeconds(t);
         string label = ts.TotalHours >= 1 ? $"{(int)ts.TotalHours:D2}:{ts:mm\\:ss}" : $"{ts:mm\\:ss}";
-        var size = TextRenderer.MeasureText(label, Font, Size, TextFormatFlags.NoPadding);
-        g.DrawString(label, Font, labelBrush, x - size.Width / 2, scaleTopY + majorLen + 2);
-
-        t += step;
+        var text = new FormattedText(label, CultureInfo.InvariantCulture, FlowDirection.LeftToRight, LabelTypeface, FONT_SIZE, AxisBrush, pixelsPerDip);
+        dc.DrawText(text, new(x - text.Width / 2, top + majorLen + 1));
       }
     }
 
-    private void DrawWaveformSamples(Graphics g, Rectangle waveformRect)
+    private void DrawWaveformSamples(DrawingContext dc, Rect rect)
     {
-      if (RecordingManager == null) return;
-
-      int recordedSamples = Math.Max(RecordingManager.SamplesInBuffer, 0);
+      var manager = RecordingManager!;
+      int recordedSamples = Math.Max(manager.SamplesInBuffer, 0);
       if (recordedSamples == 0) return;
 
-      int visibleSamples = RecordingManager.IsRecording ? RecordingManager.AudioBuffer?.Length ?? RecordingManager.IqBuffer?.Length ?? 0 : recordedSamples;
+      int visibleSamples = manager.IsRecording ? manager.AudioBuffer?.Length ?? manager.IqBuffer?.Length ?? 0 : recordedSamples;
       if (visibleSamples <= 0) return;
 
-      float halfHeight = Math.Max(1, (waveformRect.Height - 2) / 2f);
-      double gain = 0.1 * Dsp.FromDb2((float)GainDb);
-
-      using var waveformPen = new Pen(waveformForegroundColor);
-      int pixelWidth = Math.Max(1, waveformRect.Width);
-
-      for (int x = 0; x < pixelWidth; x++)
+      var key = ((object?)manager.AudioBuffer ?? manager.IqBuffer, recordedSamples, visibleSamples, rect, GainDb);
+      if (!key.Equals(waveformKey))
       {
-        int start = (int)((long)x * visibleSamples / pixelWidth);
-        int end = (int)((long)(x + 1) * visibleSamples / pixelWidth);
-        if (end <= start) end = Math.Min(visibleSamples, start + 1);
-        if (start >= recordedSamples) break;
-        if (end > recordedSamples) end = recordedSamples;
-
-        float maxMagnitude = 0;
-        if (RecordingManager.AudioBuffer != null)
-          for (int i = start; i < end; i++)
-            maxMagnitude = Math.Max(maxMagnitude, Math.Abs(RecordingManager.AudioBuffer[i]));
-        else if (RecordingManager.IqBuffer != null)
-          for (int i = start; i < end; i++)
-            maxMagnitude = Math.Max(maxMagnitude, RecordingManager.IqBuffer[i].Magnitude);
-
-        int amplitude = Math.Min((int)Math.Round(maxMagnitude * gain * halfHeight), (int)halfHeight);
-        if (amplitude <= 0) continue;
-
-        int pixelX = waveformRect.Left + x;
-        g.DrawLine(waveformPen, pixelX, waveformRect.Top + waveformRect.Height / 2 - amplitude, pixelX, waveformRect.Top + waveformRect.Height / 2 + amplitude);
+        waveformGeometry = CreateWaveformGeometry(rect, recordedSamples, visibleSamples);
+        waveformKey = key;
       }
+
+      dc.DrawGeometry(null, WaveformPen, waveformGeometry);
     }
 
-    private void DrawRecordingMarkers(Graphics g, Rectangle waveformRect)
+    private Geometry CreateWaveformGeometry(Rect rect, int recordedSamples, int visibleSamples)
+    {
+      double halfHeight = Math.Max(1, (rect.Height - 2) / 2);
+      double middle = Snap(rect.Top + rect.Height / 2);
+      double gain = 0.1 * Dsp.FromDb2((float)GainDb);
+      int pixelWidth = Math.Max(1, (int)rect.Width);
+
+      var audioBuffer = RecordingManager!.AudioBuffer;
+      var iqBuffer = RecordingManager.IqBuffer;
+
+      var geometry = new StreamGeometry();
+      using (var context = geometry.Open())
+        for (int x = 0; x < pixelWidth; x++)
+        {
+          int start = (int)((long)x * visibleSamples / pixelWidth);
+          int end = (int)((long)(x + 1) * visibleSamples / pixelWidth);
+          if (end <= start) end = Math.Min(visibleSamples, start + 1);
+          if (start >= recordedSamples) break;
+          if (end > recordedSamples) end = recordedSamples;
+
+          float maxMagnitude = 0;
+          if (audioBuffer != null)
+            for (int i = start; i < end; i++)
+              maxMagnitude = Math.Max(maxMagnitude, Math.Abs(audioBuffer[i]));
+          else if (iqBuffer != null)
+            for (int i = start; i < end; i++)
+              maxMagnitude = Math.Max(maxMagnitude, iqBuffer[i].Magnitude);
+
+          double amplitude = Math.Min(Math.Round(maxMagnitude * gain * halfHeight), halfHeight);
+          if (!(amplitude > 0)) continue;
+
+          context.BeginFigure(new(rect.Left + x + 0.5, middle - amplitude), false, false);
+          context.LineTo(new(rect.Left + x + 0.5, middle + amplitude), true, false);
+        }
+
+      geometry.Freeze();
+      return geometry;
+    }
+
+    private void DrawRecordingMarkers(DrawingContext dc, Rect rect)
     {
       waveformMarkers.Clear();
 
-      if (RecordingManager == null) return;
-
-      double totalSeconds = RecordingManager.GetVisibleDurationSeconds();
-      if (totalSeconds <= 0 || waveformRect.Width <= 0 || RecordingManager.RecordingEvents.Events.Count == 0) return;
-
-      int markerTop = waveformRect.Top;
+      double totalSeconds = RecordingManager!.GetVisibleDurationSeconds();
+      if (totalSeconds <= 0 || RecordingManager.RecordingEvents.Events.Count == 0) return;
 
       foreach (var recordingEvent in RecordingManager.RecordingEvents.Events.OrderBy(e => e.Utc))
       {
         double eventSeconds = RecordingManager.RecordingEvents.GetRelativeSeconds(recordingEvent);
         if (eventSeconds < 0 || eventSeconds > totalSeconds) continue;
 
-        int x = waveformRect.Left + (int)Math.Round((waveformRect.Width - 1) * eventSeconds / totalSeconds);
-        int markerSize = GetMarkerSize(recordingEvent.EventType);
+        double x = rect.Left + Math.Round((rect.Width - 1) * eventSeconds / totalSeconds);
+        double size = recordingEvent.EventType is "transmitter" or "mode" ? LARGE_MARKER_SIZE : MARKER_SIZE;
+        var bounds = new Rect(x - size / 2, rect.Top - size, size, size);
 
-        Rectangle bounds = new(
-          x - markerSize / 2,
-          markerTop - markerSize,
-          markerSize,
-          markerSize);
-
-        DrawMarker(g, bounds, recordingEvent.EventType);
+        DrawMarker(dc, bounds, recordingEvent.EventType);
         waveformMarkers.Add(new(recordingEvent, bounds));
       }
     }
 
-    private void DrawMarker(Graphics g, Rectangle bounds, string eventType)
+    private static void DrawMarker(DrawingContext dc, Rect bounds, string eventType)
     {
-      var (color, shape) = GetMarkerStyle(eventType);
-
-      using var brush = new SolidBrush(color);
-      using var pen = new Pen(Color.Black); // fixed: on the black display
+      var (brush, shape) = GetMarkerStyle(eventType);
 
       switch (shape)
       {
         case MarkerShape.Circle:
-          g.FillEllipse(brush, bounds);
-          g.DrawEllipse(pen, bounds);
+          var center = new Point(bounds.Left + bounds.Width / 2, bounds.Top + bounds.Height / 2);
+          dc.DrawEllipse(brush, MarkerPen, center, bounds.Width / 2, bounds.Height / 2);
           break;
 
         case MarkerShape.Triangle:
-          g.FillPolygon(brush,
-          [
-            new Point(bounds.Left, bounds.Top),
-            new Point(bounds.Right - 1, bounds.Top + bounds.Height / 2),
-            new Point(bounds.Left, bounds.Bottom - 1),
-          ]);
-          g.DrawPolygon(pen,
-          [
-            new Point(bounds.Left, bounds.Top),
-            new Point(bounds.Right - 1, bounds.Top + bounds.Height / 2),
-            new Point(bounds.Left, bounds.Bottom - 1),
-          ]);
+          var geometry = new StreamGeometry();
+          using (var context = geometry.Open())
+          {
+            context.BeginFigure(bounds.TopLeft, true, true);
+            context.LineTo(new(bounds.Right, bounds.Top + bounds.Height / 2), true, false);
+            context.LineTo(bounds.BottomLeft, true, false);
+          }
+          dc.DrawGeometry(brush, MarkerPen, geometry);
           break;
 
         case MarkerShape.Square:
-          g.FillRectangle(brush, bounds);
-          g.DrawRectangle(pen, bounds);
+          dc.DrawRectangle(brush, MarkerPen, bounds);
           break;
       }
     }
 
-    private (Color color, MarkerShape shape) GetMarkerStyle(string eventType)
+    private static (Brush brush, MarkerShape shape) GetMarkerStyle(string eventType)
     {
       return eventType switch
       {
-        "satellite" => (Color.Lime, MarkerShape.Circle),
-        "transmitter" => (Color.Fuchsia, MarkerShape.Triangle),
-        "mode" => (Color.Yellow, MarkerShape.Triangle),
-        "qso" => (Color.Aqua, MarkerShape.Square),
-        _ => (Color.White, MarkerShape.Circle), // fixed: on the black display
+        "satellite" => (Brushes.Lime, MarkerShape.Circle),
+        "transmitter" => (Brushes.Fuchsia, MarkerShape.Triangle),
+        "mode" => (Brushes.Yellow, MarkerShape.Triangle),
+        "qso" => (Brushes.Aqua, MarkerShape.Square),
+        _ => (Brushes.White, MarkerShape.Circle), // fixed: on the black display
       };
-    }
-
-    private int GetMarkerSize(string? eventType = null)
-    {
-      int textHeight = TextRenderer.MeasureText("0", Font, Size, TextFormatFlags.NoPadding).Height;
-      int markerSize = Math.Max(10, (int)Math.Round(textHeight * 0.8));
-      if (eventType is "transmitter" or "mode")
-        markerSize = Math.Max(markerSize, (int)Math.Round(markerSize * 1.15));
-
-      return markerSize;
-    }
-
-    private int GetMaxMarkerSize()
-    {
-      return Math.Max(GetMarkerSize(), GetMarkerSize("transmitter"));
-    }
-
-    private MarkerInfo? GetMarkerInfo(Point location)
-    {
-      for (int i = waveformMarkers.Count - 1; i >= 0; i--)
-        if (waveformMarkers[i].Bounds.Contains(location))
-          return waveformMarkers[i];
-
-      return null;
     }
 
     private void RecordingManager_Changed(object? sender, EventArgs e)
     {
-      if (IsDisposed) return;
-      if (InvokeRequired) BeginInvoke(Invalidate);
-      else Invalidate();
+      if (CheckAccess()) InvalidateVisual();
+      else Dispatcher.BeginInvoke(InvalidateVisual);
     }
   }
 }

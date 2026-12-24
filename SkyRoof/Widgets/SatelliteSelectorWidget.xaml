@@ -1,0 +1,76 @@
+<UserControl x:Class="SkyRoof.SatelliteSelectorWidget"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <UserControl.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="/SkyRoof;component/UiLibrary/ToolbarStyles.xaml" />
+      </ResourceDictionary.MergedDictionaries>
+
+      <DataTemplate x:Key="ItemTemplate">
+        <TextBlock x:Name="ItemText" Text="{Binding Text}" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource Ui.Brush.Text}" />
+        <DataTemplate.Triggers>
+          <DataTrigger Binding="{Binding IsBold}" Value="True">
+            <Setter TargetName="ItemText" Property="FontWeight" Value="Bold" />
+          </DataTrigger>
+          <DataTrigger Binding="{Binding IsStruckOut}" Value="True">
+            <Setter TargetName="ItemText" Property="TextDecorations" Value="Strikethrough" />
+          </DataTrigger>
+          <DataTrigger Binding="{Binding IsInactive}" Value="True">
+            <Setter TargetName="ItemText" Property="Foreground" Value="{DynamicResource Ui.Brush.TextMuted}" />
+          </DataTrigger>
+        </DataTemplate.Triggers>
+      </DataTemplate>
+
+      <!-- as in UILibrary, but the color of the band stays visible under the highlight -->
+      <Style x:Key="ItemStyle" TargetType="ComboBoxItem" BasedOn="{StaticResource {x:Type ComboBoxItem}}">
+        <Setter Property="ToolTip" Value="{Binding ToolTipText}" />
+        <Setter Property="Template">
+          <Setter.Value>
+            <ControlTemplate TargetType="ComboBoxItem">
+              <Border Background="{Binding Tint}">
+                <Border x:Name="Highlight" Background="Transparent" BorderThickness="1" BorderBrush="Transparent" Padding="6,3">
+                  <ContentPresenter />
+                </Border>
+              </Border>
+              <ControlTemplate.Triggers>
+                <Trigger Property="IsSelected" Value="True">
+                  <Setter TargetName="Highlight" Property="Background" Value="{DynamicResource Ui.Brush.Selected}" />
+                </Trigger>
+                <Trigger Property="IsHighlighted" Value="True">
+                  <Setter TargetName="Highlight" Property="BorderBrush" Value="{DynamicResource Ui.Brush.AccentText}" />
+                </Trigger>
+              </ControlTemplate.Triggers>
+            </ControlTemplate>
+          </Setter.Value>
+        </Setter>
+      </Style>
+    </ResourceDictionary>
+  </UserControl.Resources>
+
+  <Border Style="{StaticResource Toolbar.Box}" Padding="8,4">
+    <Grid>
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="112" />
+        <ColumnDefinition Width="Auto" />
+        <ColumnDefinition />
+      </Grid.ColumnDefinitions>
+      <Grid.RowDefinitions>
+        <RowDefinition />
+        <RowDefinition />
+      </Grid.RowDefinitions>
+
+      <TextBlock Style="{StaticResource Toolbar.Label}" Text="Group" />
+      <ComboBox x:Name="GroupComboBox" Grid.Row="1" ItemTemplate="{StaticResource ItemTemplate}" ItemContainerStyle="{StaticResource ItemStyle}"
+                SelectionChanged="GroupComboBox_SelectionChanged" />
+
+      <TextBlock Grid.Column="1" Style="{StaticResource Toolbar.Label}" HorizontalAlignment="Right" Margin="10,0,6,0" Text="Satellite" />
+      <ComboBox x:Name="SatelliteComboBox" Grid.Column="2" ItemTemplate="{StaticResource ItemTemplate}" ItemContainerStyle="{StaticResource ItemStyle}"
+                SelectionChanged="SatelliteComboBox_SelectionChanged" />
+
+      <TextBlock Grid.Row="1" Grid.Column="1" Style="{StaticResource Toolbar.Label}" HorizontalAlignment="Right" Margin="10,0,6,0" Text="Transmitter" />
+      <ComboBox x:Name="TransmitterComboBox" Grid.Row="1" Grid.Column="2" ItemTemplate="{StaticResource ItemTemplate}" ItemContainerStyle="{StaticResource ItemStyle}"
+                SelectionChanged="TransmitterComboBox_SelectionChanged" />
+    </Grid>
+  </Border>
+</UserControl>

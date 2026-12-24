@@ -9,7 +9,7 @@
 
     /// <summary>
     /// Ensures CAT engines match settings and link topology. Does not restart engines
-    /// when only frequency/mode changed — <see cref="FrequencyWidget"/> pushes those via
+    /// when only frequency/mode changed — <see cref="FrequencyControl"/> pushes those via
     /// SetRxFrequency / SetRxMode / SetTxFrequency on the live engines.
     /// </summary>
     internal void ApplyTune()

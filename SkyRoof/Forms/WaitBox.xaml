@@ -1,0 +1,14 @@
+<Window x:Class="VE3NEA.WaitBox"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Please Wait" Width="330" Height="90" WindowStyle="None" ResizeMode="NoResize" ShowInTaskbar="False" Topmost="True"
+        WindowStartupLocation="CenterScreen" UseLayoutRounding="True" TextOptions.TextFormattingMode="Display"
+        FontFamily="{DynamicResource Ui.FontFamily}" FontSize="{DynamicResource Ui.FontSize}"
+        Background="{DynamicResource Ui.Brush.Window}" Foreground="{DynamicResource Ui.Brush.Text}">
+  <Border BorderBrush="{DynamicResource Ui.Brush.BorderStrong}" BorderThickness="1">
+    <StackPanel VerticalAlignment="Center">
+      <TextBlock HorizontalAlignment="Center" FontWeight="SemiBold" Text="Please Wait" />
+      <TextBlock Margin="0,8,0,0" HorizontalAlignment="Center" Text="Setting Up FFT..." />
+    </StackPanel>
+  </Border>
+</Window>

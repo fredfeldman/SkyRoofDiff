@@ -1,0 +1,50 @@
+<local:WpfPanel x:Class="SkyRoof.WaterfallPanel"
+                xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                xmlns:ui="urn:uilibrary:wpf"
+                xmlns:local="clr-namespace:SkyRoof">
+  <Grid>
+    <Grid.RowDefinitions>
+      <RowDefinition x:Name="ScaleRow" Height="80" MinHeight="25" />
+      <RowDefinition Height="Auto" />
+      <RowDefinition MinHeight="25" />
+    </Grid.RowDefinitions>
+
+    <local:FrequencyScale x:Name="ScaleControl" AutomationProperties.Name="Frequency scale"
+                          MouseMove="ScaleControl_MouseMove" MouseDown="ScaleControl_MouseDown" MouseUp="ScaleControl_MouseUp"
+                          MouseLeave="ScaleControl_MouseLeave" MouseWheel="ScaleControl_MouseWheel" LostMouseCapture="Control_LostMouseCapture"
+                          ContextMenuOpening="ScaleControl_ContextMenuOpening">
+      <local:FrequencyScale.ContextMenu>
+        <ContextMenu>
+          <MenuItem x:Name="SelectTransmitterMNU" Header="Select Transmitter" />
+          <MenuItem x:Name="AddToGroupMNU" Header="Add to Group" />
+          <MenuItem x:Name="ReportToAmsatMNU" Header="Report to AMSAT..." Click="ReportToAmsatMNU_Click" />
+          <MenuItem x:Name="SatelliteDetailsMNU" Header="Satellite Details..." Click="SatelliteDetailsMNU_Click" />
+        </ContextMenu>
+      </local:FrequencyScale.ContextMenu>
+    </local:FrequencyScale>
+
+    <Button x:Name="SlidersBtn" Style="{DynamicResource Ui.Button.Icon}" ui:UiIcon.Glyph="&#xE9E9;" Width="30" Height="28" Margin="3" FontSize="14"
+            HorizontalAlignment="Left" VerticalAlignment="Top" Background="{DynamicResource Ui.Brush.Surface}"
+            ToolTip="Waterfall sliders" AutomationProperties.Name="Waterfall sliders" Click="SlidersBtn_Click"
+            PreviewMouseLeftButtonUp="SlidersBtn_PreviewMouseLeftButtonUp" MouseLeave="SlidersBtn_MouseLeave" />
+
+    <TextBlock x:Name="ResolutionLabel" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,6,4,0" Padding="4,0" IsHitTestVisible="False"
+               Background="{DynamicResource Ui.Brush.Window}" Foreground="{DynamicResource Ui.Brush.TextSecondary}" />
+
+    <GridSplitter x:Name="Splitter" Grid.Row="1" Height="4" HorizontalAlignment="Stretch" ResizeBehavior="PreviousAndNext"
+                  AutomationProperties.Name="Frequency scale height" />
+
+    <local:WaterfallControl x:Name="WaterfallControl" Grid.Row="2" Cursor="Cross" AutomationProperties.Name="Waterfall"
+                            MouseMove="WaterfallControl_MouseMove" MouseDown="WaterfallControl_MouseDown" MouseUp="WaterfallControl_MouseUp"
+                            MouseWheel="WaterfallControl_MouseWheel" LostMouseCapture="Control_LostMouseCapture" SizeChanged="WaterfallControl_SizeChanged" />
+
+    <!-- closes when the user clicks somewhere else -->
+    <Popup x:Name="SlidersPopup" PlacementTarget="{Binding ElementName=WaterfallControl}" Placement="Relative" AllowsTransparency="True"
+           StaysOpen="False" Opened="SlidersPopup_Opened" Closed="SlidersPopup_Closed">
+      <ContentControl Style="{DynamicResource Ui.PopupFrame}" Padding="10,8">
+        <local:WaterfallSlidersWidget x:Name="Sliders" CloseRequested="Sliders_CloseRequested" />
+      </ContentControl>
+    </Popup>
+  </Grid>
+</local:WpfPanel>

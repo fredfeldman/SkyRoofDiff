@@ -1,63 +1,68 @@
-﻿using System.Drawing.Drawing2D;
-using System.Drawing.Imaging;
 using VE3NEA;
 
 namespace SkyRoof
 {
-  public partial class AudioWaterfallWidget : UserControl
+  // these namespaces have many names in common with System.Drawing, inside the braces they come first
+  using System.Windows;
+  using System.Windows.Input;
+  using System.Windows.Media;
+  using System.Windows.Media.Imaging;
+
+  public class AudioWaterfallWidget : FrameworkElement
   {
     public const int TOP_BAR_HEIGHT = 31;
     public const int LEFT_BAR_WIDTH = 15;
+    public const int MIN_FREQUENCY = 50;
+    public const int MAX_FREQUENCY = 5000;
     private const int SPECTRUM_SIZE = 8192;
     private const int SPECTRA_PER_SECOND = 4;
     private const int BMP_HEIGHT = 1024;
+    private const double SCALE_FONT_SIZE = 13;
+    private const double CALLSIGN_FONT_SIZE = 18.7;
 
+    private static readonly Typeface CallsignTypeface = new("Courier New");
+    private static readonly Pen TrianglePen = WpfDrawing.CreatePen(Brushes.Green);
+    private static readonly int SeparatorColor = System.Drawing.Color.Lime.ToArgb();
+
+    // both bitmaps are ring buffers, WriteRow is the newest row. A row is one pixel of the display
     private readonly Palette Palette = new Palette();
-    private Bitmap WaterfallBmp;
-    private readonly Bitmap LeftBmp = new Bitmap(2, BMP_HEIGHT, PixelFormat.Format32bppRgb);
+    private WriteableBitmap? WaterfallBmp;
+    private readonly WriteableBitmap LeftBmp = new(2, BMP_HEIGHT, 96, 96, PixelFormats.Bgr32, null);
     private readonly long[] leftBarSlots = new long[BMP_HEIGHT];
+    private int[] RowPixels = [];
     private DecodedItem? HotItem;
     private int BmpWidth;
     private int WriteRow;
     private long LastSlot;
-    private Font CallsignFont = new("Courier New", 14);
+    private readonly DrawingToolTip LeftBarToolTip;
+    private int rxAudioFrequency = NativeFT4Coder.DEFAULT_AUDIO_FREQUENCY;
+    private int txAudioFrequency = NativeFT4Coder.DEFAULT_AUDIO_FREQUENCY;
 
-    public SpectrumAnalyzer<float> SpectrumAnalyzer;
-    public int RxAudioFrequency = NativeFT4Coder.DEFAULT_AUDIO_FREQUENCY;
-    public int TxAudioFrequency = NativeFT4Coder.DEFAULT_AUDIO_FREQUENCY;
+    public SpectrumAnalyzer<float>? SpectrumAnalyzer;
+    public int RxAudioFrequency { get => rxAudioFrequency; set { rxAudioFrequency = value; InvalidateVisual(); } }
+    public int TxAudioFrequency { get => txAudioFrequency; set { txAudioFrequency = value; InvalidateVisual(); } }
     public int Bandwidth = 0;
-    public bool CanProcess = false;
-    public Ft4Decoder? Ft4Decoder;
+    public volatile bool CanProcess = false;
     public int Brightness = 50;
     public int Contrast = 50;
 
     public AudioWaterfallWidget()
     {
-      InitializeComponent();
-    }
-
-    // SpeftrumAnalyzer cannot be created in the design mode, otherwise
-    // user control is silently deleted from the form.
-    // Design mode can be detected only in OnHandleCreated
-    protected override void OnHandleCreated(EventArgs e)
-    {
-      base.OnHandleCreated(e);
-
-      if (!IsInDesignMode()) SetBandwidth();
+      ClipToBounds = true;
+      Cursor = Cursors.Cross;
+      LeftBarToolTip = new(this, 500);
     }
 
     public void SetBandwidth()
     {
-      if (Handle == IntPtr.Zero) return;
-
       var newBmpWidth = SPECTRUM_SIZE * Bandwidth / (SdrConst.AUDIO_SAMPLING_RATE / 2);
       if (newBmpWidth == BmpWidth) return;
       BmpWidth = newBmpWidth;
 
       CanProcess = false;
 
-      WaterfallBmp?.Dispose();
-      WaterfallBmp = new Bitmap(BmpWidth, BMP_HEIGHT, PixelFormat.Format32bppRgb);
+      WaterfallBmp = new(BmpWidth, BMP_HEIGHT, 96, 96, PixelFormats.Bgr32, null);
+      RowPixels = new int[BmpWidth];
 
       SpectrumAnalyzer?.Dispose();
 
@@ -66,149 +71,129 @@ namespace SkyRoof
       WaitBox.Run(() =>
         SpectrumAnalyzer = new SpectrumAnalyzer<float>(SPECTRUM_SIZE, SdrConst.AUDIO_SAMPLING_RATE / SPECTRA_PER_SECOND, BmpWidth));
 
-      SpectrumAnalyzer.SpectrumAvailable += (s, e) => BeginInvoke(() => AppendSpectrum(e));
+      SpectrumAnalyzer!.SpectrumAvailable += (s, e) => Dispatcher.BeginInvoke(() => AppendSpectrum(e));
 
       CanProcess = true;
+      InvalidateVisual();
     }
 
-    private bool IsInDesignMode()
+    public void Close()
     {
-      Control? c = this;
-      while (c != null)
-        if (c.Site?.DesignMode == true) return true; 
-        else c = c.Parent;
-      return false;
+      CanProcess = false;
+      LeftBarToolTip.Hide();
+      SpectrumAnalyzer?.Dispose();
+      SpectrumAnalyzer = null;
     }
+
+
+
 
     //----------------------------------------------------------------------------------------------
     //                                      paint
     //----------------------------------------------------------------------------------------------
-    protected override void OnPaintBackground(PaintEventArgs e)
+    private double DisplayScale => VisualTreeHelper.GetDpi(this).DpiScaleY;
+
+    // whole pixels, otherwise the rows of the waterfall are blurred
+    private double TopBarHeight => Math.Round(TOP_BAR_HEIGHT * DisplayScale) / DisplayScale;
+
+    protected override void OnRender(DrawingContext dc)
     {
-      // do not paint background
-    }
-
-    private void AudioWaterfallWidget_Resize(object sender, EventArgs e)
-    {
-      Invalidate();
-    }
-
-    protected override void OnPaint(PaintEventArgs e)
-    {
-      base.OnPaint(e);
-
-      int WaterfallHeight = ClientRectangle.Height - TOP_BAR_HEIGHT;
-      int WaterfallWidth = ClientRectangle.Width - LEFT_BAR_WIDTH;
-      float pixelsPerHz = WaterfallWidth / (float)Bandwidth;
-
-      if (WaterfallBmp == null)
-      {
-        e.Graphics.FillRectangle(UiBrushes.Control, ClientRectangle);
-        return;
-      }
+      double waterfallWidth = ActualWidth - LEFT_BAR_WIDTH;
+      double top = TopBarHeight;
 
       // top bar bg
-      var rect = new Rectangle(0, 0, ClientRectangle.Width, TOP_BAR_HEIGHT);
-      e.Graphics.FillRectangle(UiBrushes.Control, rect);
+      dc.DrawRectangle(this.ThemeBrush("Window"), null, new(0, 0, ActualWidth, ActualHeight));
 
+      if (WaterfallBmp == null || waterfallWidth <= 0 || ActualHeight <= top) return;
+
+      double pixelsPerHz = waterfallWidth / Bandwidth;
+      DrawTopBar(dc, pixelsPerHz);
+
+      // waterfall and left bar
+      double rowHeight = 1 / DisplayScale;
+      double bitmapHeight = BMP_HEIGHT * rowHeight;
+      dc.PushClip(new RectangleGeometry(new(0, top, ActualWidth, ActualHeight - top)));
+      dc.DrawRectangle(Brushes.Black, null, new(0, top, ActualWidth, ActualHeight - top)); // fixed: no signal
+
+      // from the newest row to the end of the ring buffer, then from its beginning
+      double y = top - WriteRow * rowHeight;
+      dc.DrawImage(WaterfallBmp, new(LEFT_BAR_WIDTH, y, waterfallWidth, bitmapHeight));
+      dc.DrawImage(LeftBmp, new(0, y, LEFT_BAR_WIDTH, bitmapHeight));
+
+      dc.DrawImage(WaterfallBmp, new(LEFT_BAR_WIDTH, y + bitmapHeight, waterfallWidth, bitmapHeight));
+      dc.DrawImage(LeftBmp, new(0, y + bitmapHeight, LEFT_BAR_WIDTH, bitmapHeight));
+      dc.Pop();
+    }
+
+    private void DrawTopBar(DrawingContext dc, double pixelsPerHz)
+    {
       // rx and tx marks
-      float dx = Ft4Decoder.FT4_SIGNAL_BANDWIDTH * pixelsPerHz;
+      double dx = Ft4Decoder.FT4_SIGNAL_BANDWIDTH * pixelsPerHz;
 
-      float x = LEFT_BAR_WIDTH + TxAudioFrequency * pixelsPerHz;
-      rect = new Rectangle((int)x, 0, (int)dx, TOP_BAR_HEIGHT / 2 - 1);
-      e.Graphics.FillRectangle(Brushes.LightCoral, rect);
+      double x = LEFT_BAR_WIDTH + TxAudioFrequency * pixelsPerHz;
+      dc.DrawRectangle(Brushes.LightCoral, null, new(x, 0, dx, TOP_BAR_HEIGHT / 2 - 1));
 
       x = LEFT_BAR_WIDTH + RxAudioFrequency * pixelsPerHz;
-      rect = new Rectangle((int)x, TOP_BAR_HEIGHT / 2 + 1, (int)dx, TOP_BAR_HEIGHT - 1);
-      e.Graphics.FillRectangle(Brushes.LightGreen, rect);
+      dc.DrawRectangle(Brushes.LightGreen, null, new(x, TOP_BAR_HEIGHT / 2 + 1, dx, TOP_BAR_HEIGHT / 2));
 
       // scale
-      for (float f = 0; f <= Bandwidth; f += 100)
+      var textBrush = this.ThemeBrush("Text");
+      for (int f = 0; f <= Bandwidth; f += 100)
       {
         x = LEFT_BAR_WIDTH + f * pixelsPerHz;
+        bool major = f % 500 == 0;
+        dc.DrawTick(textBrush, x, TOP_BAR_HEIGHT - (major ? 12 : 7), TOP_BAR_HEIGHT, DisplayScale);
+        if (!major) continue;
 
-        if (f % 500 == 0)
-        {
-          e.Graphics.DrawLine(UiPens.ControlText, x, TOP_BAR_HEIGHT - 12, x, TOP_BAR_HEIGHT);
-          string freqText = f.ToString();
-          x -= e.Graphics.MeasureString(freqText, Font).Width / 2;
-          e.Graphics.DrawString(freqText, Font, UiBrushes.ControlText, x, 0);
-        }
-        else
-          e.Graphics.DrawLine(UiPens.ControlText, x, TOP_BAR_HEIGHT - 7, x, TOP_BAR_HEIGHT);
+        // the last label must not be cut off
+        var text = this.CreateText(f.ToString(), textBrush, SCALE_FONT_SIZE);
+        dc.DrawText(text, new(Math.Min(x - text.Width / 2, ActualWidth - text.Width - 2), 0));
       }
 
       // callsign
-      if (HotItem?.Type == DecodedItemType.RxMessage)
+      if (HotItem?.Type == DecodedItemType.RxMessage) DrawCallsign(dc, pixelsPerHz, HotItem);
+    }
+
+    private void DrawCallsign(DrawingContext dc, double pixelsPerHz, DecodedItem item)
+    {
+      double x = LEFT_BAR_WIDTH + pixelsPerHz * item.Decode.OffsetFrequencyHz;
+      DrawTriangle(dc, x);
+      if (string.IsNullOrEmpty(item.Parse.DECallsign)) return;
+
+      Brush fgBrush = this.ThemeBrush("Text");
+      Brush bgBrush = this.ThemeBrush("Surface");
+
+      if (item.FromMe)
       {
-        x = LEFT_BAR_WIDTH + pixelsPerHz * HotItem.Decode.OffsetFrequencyHz;
-        DrawTriangle(e.Graphics, (int)x, Pens.Green, Brushes.Lime);
-
-        Brush fgBrush = UiBrushes.WindowText;
-        Brush bgBrush = UiBrushes.Window;
-
-        if (HotItem.FromMe)
+        fgBrush = Brushes.White; // fixed: white on the red 'from me' chip
+        bgBrush = Brushes.Red;
+      }
+      else
+      {
+        var token = item.Tokens.FirstOrDefault(t => t.text == item.Parse.DECallsign);
+        if (token?.bgBrush != null)
         {
-          fgBrush = Brushes.White; // fixed: white on the red 'from me' chip
-          bgBrush = Brushes.Red;
+          bgBrush = token.bgBrush;
+          fgBrush = Brushes.Black; // fixed: a token background is a light user color in both themes
         }
-        else
-        {
-          var token = HotItem.Tokens.FirstOrDefault(t => t.text == HotItem.Parse.DECallsign);
-          if (token != null)
-          {
-            if ((token.bgBrush as SolidBrush)?.Color != Color.Transparent)
-            {
-              bgBrush = token.bgBrush;
-              fgBrush = Brushes.Black; // fixed: a token background is a light user color in both themes
-            }
-            if (token.fgBrush != null && (token.fgBrush as SolidBrush)?.Color != Color.Silver) // fixed: sentinel, not painted
-              fgBrush = token.fgBrush;
-          }
-        }
-
-        var size = e.Graphics.MeasureString(HotItem.Parse.DECallsign, CallsignFont);
-        var textRect = new RectangleF(x + 13, 5, size.Width, size.Height - 4);
-        var borderRect = textRect; borderRect.Inflate(1, 1);
-        e.Graphics.FillRectangle(Brushes.Green, borderRect);
-        e.Graphics.FillRectangle(bgBrush, textRect);
-        e.Graphics.DrawString(HotItem.Parse.DECallsign, CallsignFont, fgBrush, textRect.Left, textRect.Top);
+        if (token?.fgBrush != null && (token.fgBrush as SolidColorBrush)?.Color != Colors.Silver) // fixed: sentinel, not painted
+          fgBrush = token.fgBrush;
       }
 
-      // waterfall
-      e.Graphics.CompositingMode = CompositingMode.SourceCopy;
-      e.Graphics.InterpolationMode = InterpolationMode.NearestNeighbor;
-
-      int segmentHeight = Math.Min(WaterfallHeight, WaterfallBmp.Height - WriteRow);
-      var SrcRect = new Rectangle(0, WriteRow, WaterfallBmp.Width, segmentHeight);
-      var DstRect = new Rectangle(LEFT_BAR_WIDTH, TOP_BAR_HEIGHT, WaterfallWidth, segmentHeight);
-      e.Graphics.InterpolationMode = InterpolationMode.HighQualityBicubic;
-      e.Graphics.DrawImage(WaterfallBmp, DstRect, SrcRect, GraphicsUnit.Pixel);
-
-      // left bar bg
-      SrcRect = new Rectangle(0, WriteRow, 1, segmentHeight);
-      DstRect = new Rectangle(0, TOP_BAR_HEIGHT, LEFT_BAR_WIDTH, segmentHeight);
-      e.Graphics.DrawImage(LeftBmp, DstRect, SrcRect, GraphicsUnit.Pixel);
-
-      if (segmentHeight < WaterfallHeight)
-      {
-        SrcRect = new Rectangle(0, 0, WaterfallBmp.Width, WaterfallHeight - segmentHeight);
-        DstRect = new Rectangle(LEFT_BAR_WIDTH, TOP_BAR_HEIGHT + segmentHeight, WaterfallWidth, WaterfallHeight - segmentHeight);
-        e.Graphics.DrawImage(WaterfallBmp, DstRect, SrcRect, GraphicsUnit.Pixel);
-
-        SrcRect = new Rectangle(0, 0, 1, WaterfallHeight - segmentHeight);
-        DstRect = new Rectangle(0, TOP_BAR_HEIGHT + segmentHeight, LEFT_BAR_WIDTH, WaterfallHeight - segmentHeight);
-        e.Graphics.DrawImage(LeftBmp, DstRect, SrcRect, GraphicsUnit.Pixel);
-      }
+      // to the right of the triangle, or to the left if there is no place
+      var text = this.CreateText(item.Parse.DECallsign, fgBrush, CALLSIGN_FONT_SIZE, CallsignTypeface);
+      var textRect = new Rect(x + 13, 4, text.Width + 6, text.Height);
+      if (textRect.Right > ActualWidth) textRect.X = x - 13 - textRect.Width;
+      dc.DrawRectangle(Brushes.Green, null, Rect.Inflate(textRect, 1, 1));
+      dc.DrawRectangle(bgBrush, null, textRect);
+      dc.DrawText(text, new(textRect.Left + 3, textRect.Top));
     }
 
     const int TRI_SIZE = 7;
-    private void DrawTriangle(Graphics g, int x, Pen pen, Brush brush)
+    private static void DrawTriangle(DrawingContext dc, double x)
     {
       var p = new Point(x, TOP_BAR_HEIGHT - 2);
-      Point[] points = { p, new Point(p.X - TRI_SIZE, p.Y - TRI_SIZE), new Point(p.X + TRI_SIZE, p.Y - TRI_SIZE), p };
-      g.FillPolygon(brush, points);
-      g.DrawLines(pen, points);
+      dc.DrawPolyline(Brushes.Lime, TrianglePen, [p, new(p.X - TRI_SIZE, p.Y - TRI_SIZE), new(p.X + TRI_SIZE, p.Y - TRI_SIZE), p]);
     }
 
 
@@ -217,118 +202,114 @@ namespace SkyRoof
     //----------------------------------------------------------------------------------------------
     //                                      spectra
     //----------------------------------------------------------------------------------------------
-    private Ft4Slot Slot = new();
+    private readonly Ft4Slot Slot = new();
 
-    private unsafe void AppendSpectrum(DataEventArgs<float> args)
+    private void AppendSpectrum(DataEventArgs<float> args)
     {
-      if (!CanProcess || WaterfallBmp == null || WaterfallBmp.Width != args.Count) return;
+      if (!CanProcess || WaterfallBmp == null || WaterfallBmp.PixelWidth != args.Count) return;
 
-      if (--WriteRow < 0) WriteRow = WaterfallBmp.Height - 1;
+      if (--WriteRow < 0) WriteRow = BMP_HEIGHT - 1;
 
       // left bar slot number
       Slot.Utc = args.Utc;
       leftBarSlots[WriteRow] = Slot.SlotNumber;
 
-
       // separator
       if (Slot.SlotNumber != LastSlot)
       {
-        AddSeparator(Color.Lime);
+        Array.Fill(RowPixels, SeparatorColor);
+        WriteRowPixels(SeparatorColor);
+        if (--WriteRow < 0) WriteRow = BMP_HEIGHT - 1;
+        leftBarSlots[WriteRow] = Slot.SlotNumber;
         LastSlot = Slot.SlotNumber;
       }
-
-      // left bar
-      Color leftColor = Slot.Odd ? Color.Olive : Color.Teal;
-      LeftBmp.SetPixel(0, WriteRow, leftColor);
-      LeftBmp.SetPixel(1, WriteRow, leftColor);
 
       // waterfall
       var brightness = -40 + Brightness;
       var contrast = Contrast;
-      var rect = new Rectangle(0, WriteRow, WaterfallBmp.Size.Width, 1);
-      var data = WaterfallBmp.LockBits(rect, ImageLockMode.ReadWrite, WaterfallBmp.PixelFormat);
-      var ptr = (int*)data.Scan0;
-
-      for (int i = 0; i < WaterfallBmp.Width; i++)
+      for (int i = 0; i < RowPixels.Length; i++)
       {
         byte v = (byte)Math.Max(0, Math.Min(255, (int)(brightness + args.Data[i] * contrast)));
-        *ptr++ = Palette.Colors[v];
+        RowPixels[i] = Palette.Colors[v];
       }
 
-      WaterfallBmp.UnlockBits(data);
-
-      Invalidate();
-      Update();
+      var leftColor = Slot.Odd ? System.Drawing.Color.Olive : System.Drawing.Color.Teal;
+      WriteRowPixels(leftColor.ToArgb());
+      InvalidateVisual();
     }
 
-    private void AddSeparator(Color color)
+    private void WriteRowPixels(int leftColor)
     {
-      LeftBmp.SetPixel(0, WriteRow, color);
-      LeftBmp.SetPixel(1, WriteRow, color);
-      using (var g = Graphics.FromImage(WaterfallBmp))
-      using (var pen = new Pen(color))
-        g.DrawLine(pen, 0, WriteRow, WaterfallBmp.Width, WriteRow);
-
-      if (--WriteRow < 0) WriteRow = WaterfallBmp.Height - 1;
+      WaterfallBmp!.WritePixels(new(0, WriteRow, BmpWidth, 1), RowPixels, BmpWidth * sizeof(int), 0);
+      LeftBmp.WritePixels(new(0, WriteRow, 2, 1), new int[] { leftColor, leftColor }, 2 * sizeof(int), 0);
     }
 
-    public void SetFrequenciesFromMouseClick(MouseEventArgs e)
+    public void SetFrequenciesFromMouseClick(Point location)
     {
-      if (e.Button != MouseButtons.Left) return;
-      if (e.X <= LEFT_BAR_WIDTH) return;
+      if (location.X <= LEFT_BAR_WIDTH) return;
 
-      int audioFrequency = PixelToFrequency(e.X);
+      int audioFrequency = Math.Clamp(PixelToFrequency(location.X), MIN_FREQUENCY, MAX_FREQUENCY);
 
-      if ((ModifierKeys & Keys.Control) != Keys.None)
-        { 
+      if (Keyboard.Modifiers.HasFlag(ModifierKeys.Control))
+      {
         RxAudioFrequency = audioFrequency;
         TxAudioFrequency = audioFrequency;
       }
-      else if ((ModifierKeys & Keys.Shift) != Keys.None)
+      else if (Keyboard.Modifiers.HasFlag(ModifierKeys.Shift))
         TxAudioFrequency = audioFrequency;
       else
         RxAudioFrequency = audioFrequency;
     }
 
-    public int PixelToFrequency(int x)
+    public int PixelToFrequency(double x)
     {
       if (x <= LEFT_BAR_WIDTH) return 0;
-      int WaterfallWidth = ClientRectangle.Width - LEFT_BAR_WIDTH;
-      float HzPerPixel = Bandwidth / (float)WaterfallWidth;
-      return (int)((x - LEFT_BAR_WIDTH) * HzPerPixel);
+      return (int)((x - LEFT_BAR_WIDTH) * Bandwidth / (ActualWidth - LEFT_BAR_WIDTH));
     }
 
-    internal void ShowCallsign(DecodedItem hotItem)
+    internal void ShowCallsign(DecodedItem? hotItem)
     {
+      if (hotItem == HotItem) return;
       HotItem = hotItem;
-      Refresh();
+      InvalidateVisual();
     }
 
+    public bool IsOnWaterfall(Point location)
+    {
+      return location.X >= LEFT_BAR_WIDTH && location.Y > TopBarHeight;
+    }
+
+    // the slot is 0 if nothing has been received there yet
     internal (long slotNumber, int audioFreq) GetSlotAndFreq(Point location)
     {
-      int index = WriteRow + (location.Y - TOP_BAR_HEIGHT);
-      if (index >= BMP_HEIGHT) index -= BMP_HEIGHT;
-      long slot = leftBarSlots[index];
+      int row = (int)((location.Y - TopBarHeight) * DisplayScale);
+      long slot = row is >= 0 and < BMP_HEIGHT ? leftBarSlots[(WriteRow + row) % BMP_HEIGHT] : 0;
 
-      int frequency = PixelToFrequency(location.X);
-      return (slot, frequency);
+      return (slot, PixelToFrequency(location.X));
     }
 
-    public void ShowLeftBarTooltip(Point p)
+    protected override void OnMouseMove(MouseEventArgs e)
     {
-      if (p.X > LEFT_BAR_WIDTH || p.Y < TOP_BAR_HEIGHT)
+      base.OnMouseMove(e);
+
+      var location = e.GetPosition(this);
+      long slot = location.X <= LEFT_BAR_WIDTH ? GetSlotAndFreq(location).slotNumber : 0;
+      if (slot == 0)
       {
-        toolTip1.SetToolTip(this, "");
+        LeftBarToolTip.Hide();
         return;
       }
 
-      (long slot, float freq) = GetSlotAndFreq(p);
       slot %= NativeFT4Coder.SLOTS_PER_DAY;
       string odd = (slot & 1) == 1 ? "Odd (2-nd)" : "Even (1-st)";
       DateTime start = DateTime.Today + TimeSpan.FromSeconds(slot * NativeFT4Coder.TIMESLOT_SECONDS);
+      LeftBarToolTip.Show(odd, $"slot {slot}\n{start:HH:mm:ss.f} Z", new(0, location.Y, LEFT_BAR_WIDTH, 1));
+    }
 
-      string tooltip = $"slot {slot}\n{start:HH:mm:ss.f} Z\n{odd}";
-      toolTip1.SetToolTip(this, tooltip);
+    protected override void OnMouseLeave(MouseEventArgs e)
+    {
+      base.OnMouseLeave(e);
+      LeftBarToolTip.Hide();
     }
   }
 }

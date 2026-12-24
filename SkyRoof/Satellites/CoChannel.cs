@@ -6,7 +6,7 @@ namespace SkyRoof.Satellites
   /// Pairing of transmitters that share one downlink frequency, so that selecting either member of an
   /// SSTV + telemetry pair starts both decoders. Candidates are the transmitters of the selected
   /// transmitter's own satellite whose <c>downlink_low</c> is exactly equal — the same test the discovery
-  /// hypothesis source uses (<c>TelemetryPanel.CoChannelParams</c>). A frequency tolerance is deliberately
+  /// hypothesis source uses (<c>TelemetrySession.CoChannelParams</c>). A frequency tolerance is deliberately
   /// not used: exact equality is predictable, and anything more than ~2 kHz away is beyond the demod's CFO
   /// search anyway. Pure functions over the DB objects, with no dependency on the panel.
   /// </summary>

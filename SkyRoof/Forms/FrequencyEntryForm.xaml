@@ -1,0 +1,13 @@
+<local:DialogWindow x:Class="SkyRoof.FrequencyEntryForm"
+                    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:ui="urn:uilibrary:wpf"
+                    xmlns:local="clr-namespace:SkyRoof"
+                    Title="Tune to Frequency" SizeToContent="WidthAndHeight" ResizeMode="NoResize"
+                    FocusManager.FocusedElement="{Binding ElementName=FrequencyComboBox}">
+  <StackPanel Margin="16,8,16,16" Orientation="Horizontal">
+    <ComboBox x:Name="FrequencyComboBox" Width="180" ui:Field.Label="Frequency, Hz" IsEditable="True" IsTextSearchEnabled="False"
+              PreviewTextInput="ComboBox_PreviewTextInput" />
+    <Button Style="{StaticResource Dialog.DefaultButton}" Margin="12,0,0,0" VerticalAlignment="Bottom" Content="Tune" Click="TuneBtn_Click" />
+  </StackPanel>
+</local:DialogWindow>

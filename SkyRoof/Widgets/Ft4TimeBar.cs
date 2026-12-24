@@ -1,19 +1,27 @@
-﻿using VE3NEA;
+using VE3NEA;
 
-namespace SkyRoof.Widgets
+namespace SkyRoof
 {
-  public partial class Ft4TimeBar : UserControl
+  // these namespaces have many names in common with System.Drawing, inside the braces they come first
+  using System.Windows;
+  using System.Windows.Media;
+  using System.Windows.Threading;
+
+  public class Ft4TimeBar : FrameworkElement
   {
-    private Ft4Slot Slot = new();
-    private readonly Brush RemainderBrush = new SolidBrush(Theme.BarRemainder);
-    public bool Transmitting;
+    private readonly Ft4Slot Slot = new();
+    private readonly DispatcherTimer Timer = new() { Interval = TimeSpan.FromMilliseconds(40) };
+
+    // set on the thread of the sender
+    public volatile bool Transmitting;
+
     public Ft4TimeBar()
     {
-      InitializeComponent();
-      SetStyle(ControlStyles.OptimizedDoubleBuffer | ControlStyles.AllPaintingInWmPaint | ControlStyles.UserPaint, true);
+      Timer.Tick += (s, e) => InvalidateVisual();
+      IsVisibleChanged += (s, e) => Timer.IsEnabled = IsVisible;
     }
 
-    protected override void OnPaint(PaintEventArgs e)
+    protected override void OnRender(DrawingContext dc)
     {
       Slot.Utc = DateTime.UtcNow;
 
@@ -29,24 +37,19 @@ namespace SkyRoof.Widgets
       if (!Transmitting || Slot.SecondsIntoSlot > activeSeconds)
       {
         FgBrush = Slot.Odd ? Brushes.Olive : Brushes.Teal;
-        BgBrush = Slot.Odd ? Brushes.Khaki: Brushes.SkyBlue;
+        BgBrush = Slot.Odd ? Brushes.Khaki : Brushes.SkyBlue;
       }
 
-      float w = ClientRectangle.Width;
-      float h = ClientRectangle.Height;
+      double w = ActualWidth;
+      double h = ActualHeight;
 
-      float x1 = (float)(currentFraction * w);
-      float x2 = (float)(activeFraction * w);
-      float x3 = Math.Max(x1, x2);
+      double x1 = Math.Clamp(currentFraction, 0, 1) * w;
+      double x2 = activeFraction * w;
+      double x3 = Math.Max(x1, x2);
 
-      if (x1 > 0) e.Graphics.FillRectangle(FgBrush, new RectangleF(0, 0, x1, h));
-      if (x2 > x1) e.Graphics.FillRectangle(BgBrush, new RectangleF(x1, 0, x2 - x1, h));
-      if (x1 < w) e.Graphics.FillRectangle(RemainderBrush, new RectangleF(x3, 0, w - x3, h));
-    }
-
-    private void timer1_Tick(object sender, EventArgs e)
-    {
-      Refresh();
+      dc.DrawRectangle(FgBrush, null, new(0, 0, x1, h));
+      if (x2 > x1) dc.DrawRectangle(BgBrush, null, new(x1, 0, x2 - x1, h));
+      dc.DrawRectangle(this.ThemeBrush("BorderSubtle"), null, new(x3, 0, w - x3, h));
     }
   }
 }

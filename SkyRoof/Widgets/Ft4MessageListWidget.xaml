@@ -1,0 +1,39 @@
+<UserControl x:Class="SkyRoof.Ft4MessageListWidget"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="urn:uilibrary:wpf"
+             xmlns:local="clr-namespace:SkyRoof">
+  <!-- the frame shows that the list is frozen -->
+  <Border x:Name="Frame" BorderBrush="{DynamicResource Ui.Brush.Border}" BorderThickness="1" Background="{DynamicResource Ui.Brush.Surface}">
+    <DockPanel>
+      <ScrollBar x:Name="ScrollBar" DockPanel.Dock="Right" SmallChange="1" Scroll="ScrollBar_Scroll" />
+      <local:DrawingArea x:Name="Area" ClipToBounds="True" AutomationProperties.Name="Decoded messages" Paint="Area_Paint" SizeChanged="Area_SizeChanged"
+                         MouseMove="Area_MouseMove" MouseLeave="Area_MouseLeave" MouseWheel="Area_MouseWheel"
+                         MouseLeftButtonDown="Area_MouseDown" MouseLeftButtonUp="Area_MouseUp" ContextMenuOpening="Area_ContextMenuOpening">
+        <local:DrawingArea.ContextMenu>
+          <ContextMenu>
+            <MenuItem Header="Clear" Click="ClearMNU_Click" />
+            <MenuItem Header="Scroll to Bottom" Click="ScrollMNU_Click" />
+            <Separator />
+            <MenuItem x:Name="FindOnQrzMNU" Click="FindOnQrzMNU_Click">
+              <MenuItem.Icon>
+                <TextBlock Style="{DynamicResource Ui.Icon}" Text="{x:Static ui:Glyphs.Search}" />
+              </MenuItem.Icon>
+            </MenuItem>
+            <MenuItem x:Name="FindOnGoogleMNU" Click="FindOnGoogleMNU_Click">
+              <MenuItem.Icon>
+                <TextBlock Style="{DynamicResource Ui.Icon}" Text="{x:Static ui:Glyphs.Search}" />
+              </MenuItem.Icon>
+            </MenuItem>
+            <Separator />
+            <MenuItem Header="Settings..." Click="SettingsMNU_Click">
+              <MenuItem.Icon>
+                <TextBlock Style="{DynamicResource Ui.Icon}" Text="{x:Static ui:Glyphs.Settings}" />
+              </MenuItem.Icon>
+            </MenuItem>
+          </ContextMenu>
+        </local:DrawingArea.ContextMenu>
+      </local:DrawingArea>
+    </DockPanel>
+  </Border>
+</UserControl>

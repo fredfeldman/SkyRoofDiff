@@ -51,7 +51,7 @@ namespace SkyRoof
       VertexBufferArray.Unbind(gl);
     }
 
-    // points are in normalized device coordinates, as produced by EarthViewPanel.ComputeLocation.
+    // points are in normalized device coordinates, as produced by EarthControl.ComputeLocation.
     // OpenGL core profile clamps glLineWidth to 1, so we build a triangle strip to get a
     // line of the requested pixel width.
     private int[] viewport = new int[4]; // 0, 0, W, H

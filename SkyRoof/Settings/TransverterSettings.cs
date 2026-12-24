@@ -1,5 +1,4 @@
 using System.ComponentModel;
-using System.Drawing.Design;
 
 namespace SkyRoof
 {
@@ -61,12 +60,10 @@ namespace SkyRoof
     // an empty list is a deliberate user choice and must be preserved.
     [DisplayName("SDR Bands")]
     [Description("Transverter bands for the SDR path. Right-click and Reset to restore defaults.")]
-    [Editor("System.ComponentModel.Design.CollectionEditor, System.Design", typeof(UITypeEditor))]
     public List<TransverterBand>? SdrBands { get; set; }
 
     [DisplayName("CAT Bands")]
     [Description("Transverter bands for the CAT path. Right-click and Reset to restore defaults.")]
-    [Editor("System.ComponentModel.Design.CollectionEditor, System.Design", typeof(UITypeEditor))]
     public List<TransverterBand>? CatBands { get; set; }
 
 

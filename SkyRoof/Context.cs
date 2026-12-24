@@ -6,8 +6,6 @@ namespace SkyRoof
   public class Context
   {
     // resources
-    internal readonly Font AwesomeFont8 = FontAwesomeFactory.Create(8);
-    internal readonly Font AwesomeFont14 = FontAwesomeFactory.Create(14);
     internal readonly PaletteManager PaletteManager = new PaletteManager();
 
     // data
@@ -22,7 +20,7 @@ namespace SkyRoof
     // main window
     public MainWindow MainWindow;
     public SatelliteSelectorWidget SatelliteSelector;
-    public FrequencyWidget FrequencyControl;
+    public readonly FrequencyControl FrequencyControl = new();
     public RotatorWidget RotatorControl;
     public SatellitePhotoWidget SatellitePhotoWidget;
 

@@ -1,6 +1,5 @@
 ﻿using System.Net;
 using System.Net.Sockets;
-using System.Windows.Forms;
 using Serilog;
 using VE3NEA;
 using WsjtxUtils.WsjtxMessages;

@@ -1,0 +1,38 @@
+<local:WpfPanel x:Class="SkyRoof.TransmittersPanel"
+                xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                xmlns:local="clr-namespace:SkyRoof">
+  <local:WpfPanel.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="/SkyRoof;component/UiLibrary/PanelStyles.xaml" />
+      </ResourceDictionary.MergedDictionaries>
+    </ResourceDictionary>
+  </local:WpfPanel.Resources>
+
+  <DockPanel>
+    <TextBlock x:Name="SatNameLabel" DockPanel.Dock="Top" Style="{StaticResource Panel.Title}" />
+
+    <local:PanelTable x:Name="Table" RowStyle="{StaticResource Panel.Table.Row}" CellStyle="{StaticResource Panel.Table.Cell}"
+                      ColumnHeaderStyle="{StaticResource Panel.Table.Header}" ItemPicked="Table_ItemPicked">
+      <local:PanelTable.GroupStyle>
+        <GroupStyle ContainerStyle="{StaticResource Panel.Table.Group}" />
+      </local:PanelTable.GroupStyle>
+
+      <local:PanelTable.Columns>
+        <DataGridTemplateColumn Header="Transmitter" Width="200">
+          <DataGridTemplateColumn.CellTemplate>
+            <DataTemplate>
+              <DockPanel>
+                <TextBlock Style="{StaticResource Panel.Table.Check}" />
+                <TextBlock Style="{StaticResource Panel.Table.Text}" Text="{Binding Name}" />
+              </DockPanel>
+            </DataTemplate>
+          </DataGridTemplateColumn.CellTemplate>
+        </DataGridTemplateColumn>
+        <DataGridTextColumn Header="Downlink" Width="120" Binding="{Binding Downlink}" ElementStyle="{StaticResource Panel.Table.Text}" />
+        <DataGridTextColumn Header="Uplink" Width="120" Binding="{Binding Uplink}" ElementStyle="{StaticResource Panel.Table.Text}" />
+      </local:PanelTable.Columns>
+    </local:PanelTable>
+  </DockPanel>
+</local:WpfPanel>

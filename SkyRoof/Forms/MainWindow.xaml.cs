@@ -1,7 +1,6 @@
 using System.ComponentModel;
 using System.Diagnostics;
 using System.Runtime;
-using System.Windows.Interop;
 using System.Windows.Threading;
 using CSCore.CoreAudioAPI;
 using MathNet.Numerics;
@@ -11,22 +10,15 @@ using VE3NEA;
 using VE3NEA.Clock;
 using UILibrary.Wpf.Controls;
 using UILibrary.Wpf.Docking;
-using IWin32Window = System.Windows.Forms.IWin32Window;
-using Control = System.Windows.Forms.Control;
-using FormsResult = System.Windows.Forms.DialogResult;
 using WpfMenuItem = System.Windows.Controls.MenuItem;
 using Visibility = System.Windows.Visibility;
 
 namespace SkyRoof
 {
-  // IWin32Window lets the dialogs that are still written in Windows Forms use this window as their owner
-  public partial class MainWindow : UiWindow, IWin32Window
+  public partial class MainWindow : UiWindow
   {
     internal Context ctx = new();
-    private readonly MainToolbar Toolbar = new();
     private readonly DispatcherTimer timer = new(DispatcherPriority.Normal);
-
-    public IntPtr Handle => new WindowInteropHelper(this).EnsureHandle();
 
     // shortcuts to the widgets on the toolbar
     private SatelliteSelectorWidget SatelliteSelecionWidget => Toolbar.SatelliteSelecionWidget;
@@ -38,24 +30,31 @@ namespace SkyRoof
 
     public MainWindow()
     {
+      // the CAT and rotator engines send their events to the context of the thread that creates them, but WPF
+      // sets the context only when the window is already running
+      SynchronizationContext.SetSynchronizationContext(new DispatcherSynchronizationContext(Dispatcher));
+
       InitializeComponent();
       CreatePanes();
-      ShowToolbar();
 
       Title = Utils.GetVersionString();
       ctx.MainWindow = this;
 
       GCSettings.LatencyMode = GCLatencyMode.SustainedLowLatency;
 
-      Rectangle? bounds = Screen.PrimaryScreen?.Bounds;
-      Log.Information($"Screen resolution: {bounds?.Width}x{bounds?.Height}");
+      var bounds = ScreenInfo.Primary.Bounds;
+      Log.Information($"Screen resolution: {bounds.Width}x{bounds.Height}");
 
       ctx.SatelliteSelector = SatelliteSelecionWidget;
-      ctx.FrequencyControl = FrequencyWidget;
       ctx.RotatorControl = RotatorWidget;
       ctx.SatellitePhotoWidget = SatellitePhotoWidget;
       SatelliteSelecionWidget.ctx = ctx;
-      FrequencyWidget.ctx = ctx;
+      SatelliteSelecionWidget.SelectedGroupChanged += SatelliteSelector_SelectedGroupChanged;
+      SatelliteSelecionWidget.SelectedSatelliteChanged += SatelliteSelector_SelectedSatelliteChanged;
+      SatelliteSelecionWidget.SelectedTransmitterChanged += SatelliteSelector_SelectedTransmitterChanged;
+      SatelliteSelecionWidget.SelectedPassChanged += SatelliteSelector_SelectedPassChanged;
+      ctx.FrequencyControl.ctx = ctx;
+      FrequencyWidget.SetContext(ctx);
       GainWidget.ctx = ctx;
       Clock.ctx = ctx;
       ctx.Announcer.ctx = ctx;
@@ -93,21 +92,8 @@ namespace SkyRoof
       ctx.CatControl.ApplySettings();
       ctx.RotatorControl.ApplySettings();
 
-      Toolbar.UpdateSatellitePhotoVisibility();
-
       RestoreWindowPosition();
       Loaded += MainWindow_Loaded;
-    }
-
-    private void ShowToolbar()
-    {
-      SatelliteSelecionWidget.SelectedGroupChanged += SatelliteSelector_SelectedGroupChanged;
-      SatelliteSelecionWidget.SelectedSatelliteChanged += SatelliteSelector_SelectedSatelliteChanged;
-      SatelliteSelecionWidget.SelectedTransmitterChanged += SatelliteSelector_SelectedTransmitterChanged;
-      SatelliteSelecionWidget.SelectedPassChanged += SatelliteSelector_SelectedPassChanged;
-
-      ToolbarHost.Height = Toolbar.Height / PixelsPerUnit;
-      ToolbarHost.Child = Toolbar;
     }
 
     // the window is already on the screen while the panels are being created, and WaitBox processes messages
@@ -168,8 +154,6 @@ namespace SkyRoof
 
       StoreWindowPosition();
       ctx.Settings.Ui.ClockUtcMode = Clock.UtcMode;
-      if (ctx.WaterfallPanel != null)
-        ctx.Settings.Waterfall.SplitterDistance = ctx.WaterfallPanel.SplitContainer.SplitterDistance;
 
       ctx.Settings.SaveToFile();
 
@@ -199,18 +183,14 @@ namespace SkyRoof
         ? "SkyRoof restored the settings saved at the previous shutdown. Settings changed after that are lost."
         : "No usable backup was found, SkyRoof reverted to the default settings.";
 
-      MessageBox.Show(text, "SkyRoof Settings", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+      MessageBox.Show(text, "SkyRoof Settings", MessageBoxButton.OK, MessageBoxImage.Warning);
     }
 
     private void EnsureUserDetails()
     {
       if (UserDetailsDialog.UserDetailsAvailable(ctx)) return;
 
-      var dialog = new UserDetailsDialog(ctx);
-      var rc = dialog.ShowDialog();
-      bool ok = rc == FormsResult.OK;
-
-      if (ok)
+      if (new UserDetailsDialog(ctx).ShowDialog())
         ctx.Settings.SaveToFile();
       else
         Environment.Exit(1); // unable to proceed without user details, terminate app
@@ -386,7 +366,7 @@ namespace SkyRoof
 
       if (ctx.Sdr == null || !ctx.Sdr.Enabled)
       {
-        color = UiColors.GrayText;
+        color = Theme.LampOff;
         if (string.IsNullOrEmpty(ctx.Settings.Sdr.SelectedDeviceName))
           tooltip = "Not configured. Click to configure";
         else
@@ -411,11 +391,8 @@ namespace SkyRoof
     {
       StopSdr();
 
-      var dlg = new SdrDevicesDialog(ctx);
-      var rc = dlg.ShowDialog();
-
-      if (rc == FormsResult.OK)
-        ctx.WaterfallPanel?.WaterfallControl?.Invalidate();
+      if (new SdrDevicesDialog(ctx).ShowDialog())
+        ctx.WaterfallPanel?.Redraw();
 
       StartSdrIfEnabled();
     }
@@ -524,14 +501,14 @@ namespace SkyRoof
       if (InvokeIfRequired(ShowSoundcardLabels)) return;
 
       if (!ctx.SpeakerSoundcard.Enabled)
-        SoundcardLamp.LampColor = UiColors.GrayText;
+        SoundcardLamp.LampColor = Theme.LampOff;
       else if (!ctx.SpeakerSoundcard.IsRunning)
         SoundcardLamp.LampColor = Color.Red;
       else
         SoundcardLamp.LampColor = Color.Lime;
 
       if (!ctx.Settings.OutputStream.Enabled)
-        VacLamp.LampColor = UiColors.GrayText;
+        VacLamp.LampColor = Theme.LampOff;
       else if (ctx.Settings.OutputStream.Type == DataStreamType.AudioToVac && !ctx.AudioVacSoundcard.IsRunning)
         VacLamp.LampColor = Color.Red;
       else if (ctx.Settings.OutputStream.Type == DataStreamType.IqToVac && !ctx.IqVacSoundcard.IsRunning)
@@ -601,7 +578,7 @@ namespace SkyRoof
 
     private void DownloadSatList()
     {
-      DownloadOk = DownloadDialog.Download(this, ctx);
+      DownloadOk = DownloadDialog.Download(ctx);
       ShowSatDataStatus();
     }
 
@@ -615,7 +592,7 @@ namespace SkyRoof
     {
       try
       {
-        SatDataLamp.LampColor = UiColors.GrayText;
+        SatDataLamp.LampColor = Theme.LampOff;
         SatDataLamp.ToolTip = "Downloading TLE...";
 
 
@@ -655,14 +632,14 @@ namespace SkyRoof
       bool ok = await DownloadTle();
       if (!ok)
         MessageBox.Show("Failed to download TLE data",
-          "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+          "Error", MessageBoxButton.OK, MessageBoxImage.Error);
     }
 
     private void LoadTleMNU_Click(object sender, EventArgs e)
     {
-      var dlg = new OpenFileDialog();
+      var dlg = new Microsoft.Win32.OpenFileDialog();
       dlg.Filter = "JSON Files (*.json)|*.json|Text Files (*.txt)|*.txt|All Files (*.*)|*.*";
-      if (dlg.ShowDialog() != FormsResult.OK) return;
+      if (dlg.ShowDialog() != true) return;
 
       ctx.SatnogsDb.LoadTleFromFile(dlg.FileName);
     }
@@ -674,12 +651,7 @@ namespace SkyRoof
 
     private void EditGroupsMNU_Click(object sender, EventArgs e)
     {
-      // using: ShowDialog does not auto-dispose the form; dispose it deterministically
-      using var dlg = new SatelliteGroupsForm();
-      dlg.SetList(ctx);
-      var rc = dlg.ShowDialog(this);
-
-      if (rc != FormsResult.OK) return;
+      if (!new SatelliteGroupsForm(ctx).ShowDialog()) return;
       ctx.Settings.Satellites.DeleteInvalidData(ctx.SatnogsDb);
       SatelliteSelecionWidget.LoadSatelliteGroups();
     }
@@ -715,7 +687,7 @@ namespace SkyRoof
       bool ok = await ctx.AmsatStatusLoader.GetStatusesAsync(true);
       if (!ok)
         MessageBox.Show($"Failed to download AMSAT statuses:\n\n{ctx.AmsatStatusLoader.LastError}",
-          "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+          "Error", MessageBoxButton.OK, MessageBoxImage.Error);
     }
 
     private void ResetWindowLayoutMNU_Click(object sender, EventArgs e)
@@ -771,7 +743,7 @@ namespace SkyRoof
       ShowThemeMenuChecks();
 
       MessageBox.Show("The new theme will be applied the next time SkyRoof starts.",
-        "Theme", MessageBoxButtons.OK, MessageBoxIcon.Information);
+        "Theme", MessageBoxButton.OK, MessageBoxImage.Information);
     }
 
 
@@ -831,7 +803,7 @@ namespace SkyRoof
 
     private void SdrStatus_Click(object sender, System.Windows.RoutedEventArgs e)
     {
-      if (Control.ModifierKeys.HasFlag(Keys.Control) || string.IsNullOrEmpty(ctx.Settings.Sdr.SelectedDeviceName))
+      if (System.Windows.Input.Keyboard.Modifiers.HasFlag(System.Windows.Input.ModifierKeys.Control) || string.IsNullOrEmpty(ctx.Settings.Sdr.SelectedDeviceName))
         EditSdrDevices();
       else
         ToggleSdrEnabled();
@@ -898,13 +870,13 @@ namespace SkyRoof
       bool rxOutOfBand = ctx.FrequencyControl.IsRxCatTransverterOutOfBand;
       bool txOutOfBand = ctx.FrequencyControl.IsTxCatTransverterOutOfBand;
 
-      if (ctx.CatControl.Rx == null) RxCatLamp.LampColor = UiColors.GrayText;
+      if (ctx.CatControl.Rx == null) RxCatLamp.LampColor = Theme.LampOff;
       else if (!ctx.CatControl.Rx!.IsRunning) RxCatLamp.LampColor = Color.Red;
       else if (rxOutOfBand) RxCatLamp.LampColor = Color.Yellow;
       else RxCatLamp.LampColor = Color.Lime;
 
-      if (!ctx.Settings.Cat.TxCat.Enabled) TxCatLamp.LampColor = UiColors.GrayText;
-      else if (!ctx.FrequencyControl.RadioLink.HasUplink) TxCatLamp.LampColor = UiColors.ControlText;
+      if (!ctx.Settings.Cat.TxCat.Enabled) TxCatLamp.LampColor = Theme.LampOff;
+      else if (!ctx.FrequencyControl.RadioLink.HasUplink) TxCatLamp.LampColor = Theme.LampIdle;
       else if (!ctx.CatControl.Tx?.IsRunning ?? false) TxCatLamp.LampColor = Color.Red;
       else if (txOutOfBand) TxCatLamp.LampColor = Color.Yellow;
       else TxCatLamp.LampColor = Color.Lime;
@@ -930,13 +902,13 @@ namespace SkyRoof
     {
       if (InvokeIfRequired(ShowRotatorStatus)) return;
 
-      if (!ctx.Settings.Rotator.Enabled) RotatorLamp.LampColor = UiColors.GrayText;
-      else if (ctx.FrequencyControl.RadioLink.IsTerrestrial) RotatorLamp.LampColor = UiColors.ControlText;
+      if (!ctx.Settings.Rotator.Enabled) RotatorLamp.LampColor = Theme.LampOff;
+      else if (ctx.FrequencyControl.RadioLink.IsTerrestrial) RotatorLamp.LampColor = Theme.LampIdle;
       else if (ctx.RotatorControl.IsRunning()) RotatorLamp.LampColor = Color.Lime;
       else RotatorLamp.LampColor = Color.Red;
 
       EnableRotatorMNU.IsChecked = ctx.Settings.Rotator.Enabled;
-      TrackRotatorMNU.IsChecked = ctx.RotatorControl.TrackCheckbox.Checked;
+      TrackRotatorMNU.IsChecked = ctx.RotatorControl.IsTrackChecked;
 
       RotatorLamp.ToolTip = ctx.RotatorControl.GetStatusString();
     }
@@ -968,7 +940,7 @@ namespace SkyRoof
     //----------------------------------------------------------------------------------------------
     // the settings are in pixels, WPF measures in units of 1/96 inch. The app is system DPI aware,
     // so the ratio is the same on all screens
-    private double PixelsPerUnit => Toolbar.DeviceDpi / 96d;
+    private double PixelsPerUnit => System.Windows.Media.VisualTreeHelper.GetDpi(this).PixelsPerDip;
 
     private void RestoreWindowPosition()
     {
@@ -1025,7 +997,7 @@ namespace SkyRoof
       AddPane("AutoSelectionPanel", "Auto Selection", "_Auto Selection", 600, 60, () => new AutoSelectionPanel(ctx));
     }
 
-    private void AddPane(string id, string title, string menuText, int width, int height, Func<DockedPanel> createPanel)
+    private void AddPane(string id, string title, string menuText, int width, int height, Func<WpfPanel> createPanel)
     {
       var pane = new PanelPane(id, title, menuText, new Size(width, height), createPanel);
       if (id != "TimelinePanel") pane.TabWith = "TimelinePanel";
@@ -1068,7 +1040,7 @@ namespace SkyRoof
       pane.SyncPanel();
     }
 
-    internal bool IsFloating(DockedPanel panel)
+    internal bool IsFloating(object panel)
     {
       return Panes.Any(p => p.Slot.Panel == panel && p.State == DockPaneState.Floating);
     }
@@ -1167,8 +1139,8 @@ namespace SkyRoof
     {
       Clock.ShowTime();
       ctx.SkyViewPanel?.Advance();
-      ctx.WaterfallPanel?.ScaleControl?.Invalidate();
-      FrequencyWidget.ClockTick();
+      ctx.WaterfallPanel?.ScaleControl?.InvalidateVisual();
+      ctx.FrequencyControl.ClockTick();
     }
 
     private void OneSecondTick()
@@ -1176,6 +1148,7 @@ namespace SkyRoof
       ctx.GroupViewPanel?.UpdatePassTimes();
       ctx.PassesPanel?.UpdatePassTimes();
       ctx.TimelinePanel?.Advance();
+      ctx.QsoSchedulerPanel?.UpdateWaitTimes();
       ctx.Sdr?.Retry();
       ctx.CatControl.Rx?.Retry();
       ctx.CatControl.Tx?.Retry();
@@ -1212,17 +1185,15 @@ namespace SkyRoof
     //                                  time display mode
     //----------------------------------------------------------------------------------------------
     // called by the clock widget when the user switches between UTC and local time. The panels
-    // listed here format their times on every paint, so redrawing them is all that is needed.
+    // listed here keep the times in UTC and format them when they are shown.
     // The telemetry tree is not redrawn: its captions are dated records of what was received
     // and each one carries the marker of the mode it was written in
     internal void RefreshTimeDisplay()
     {
-      ctx.PassesPanel?.Invalidate(true);
-      ctx.TimelinePanel?.Invalidate(true);
-      ctx.QsoSchedulerPanel?.Invalidate(true);
-      ctx.GroupViewPanel?.Invalidate(true);
-      ctx.SkyViewPanel?.Invalidate(true);
-      ctx.RecorderPanel?.Invalidate(true);
+      ctx.PassesPanel?.RefreshTimes();
+      ctx.TimelinePanel?.RefreshTimes();
+      ctx.QsoSchedulerPanel?.RefreshTimes();
+      ctx.SkyViewPanel?.Refresh();
     }
 
 
@@ -1284,6 +1255,7 @@ namespace SkyRoof
     {
       ctx.Settings.Satellites.LastTleTime = DateTime.UtcNow;
       ShowSatDataStatus();
+      SatelliteSelecionWidget.TleChanged();
 
       ctx.HamPasses.Rebuild();
       ctx.GroupPasses.Rebuild();
@@ -1319,7 +1291,7 @@ namespace SkyRoof
 
     private void SatelliteSelector_SelectedTransmitterChanged(object? sender, EventArgs e)
     {
-      FrequencyWidget.SetTransmitter();
+      ctx.FrequencyControl.SetTransmitter();
       ctx.TransmittersPanel?.ShowSelectedTransmitter();
       ctx.WaterfallPanel?.BringInView(ctx.FrequencyControl.RadioLink.CorrectedDownlinkFrequency);
       ctx.SdrPasses.UpdateFrequencyRange();

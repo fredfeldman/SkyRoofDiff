@@ -1,0 +1,19 @@
+<local:DialogWindow x:Class="SkyRoof.AzElEntryDialog"
+                    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:ui="urn:uilibrary:wpf"
+                    xmlns:local="clr-namespace:SkyRoof"
+                    Title="Manual Rotator Control" SizeToContent="WidthAndHeight" ResizeMode="NoResize"
+                    FocusManager.FocusedElement="{Binding ElementName=AzimuthSpinner}">
+  <DockPanel Margin="16,8,16,16">
+    <StackPanel Style="{StaticResource Dialog.Buttons}">
+      <Button Style="{StaticResource Dialog.DefaultButton}" Content="Go" Click="OkBtn_Click" />
+      <Button Style="{StaticResource Dialog.Button}" Margin="8,0,0,0" Content="Park" Click="ParkBtn_Click" />
+      <Button Style="{StaticResource Dialog.Button}" Margin="8,0,0,0" Content="Cancel" IsCancel="True" />
+    </StackPanel>
+    <UniformGrid Columns="2">
+      <ui:UiNumericField x:Name="AzimuthSpinner" Margin="0,0,8,0" Label="Azimuth" />
+      <ui:UiNumericField x:Name="ElevationSpinner" Margin="8,0,0,0" Label="Elevation" />
+    </UniformGrid>
+  </DockPanel>
+</local:DialogWindow>

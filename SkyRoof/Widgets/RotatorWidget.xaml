@@ -1,0 +1,46 @@
+<UserControl x:Class="SkyRoof.RotatorWidget"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <UserControl.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="/SkyRoof;component/UiLibrary/ToolbarStyles.xaml" />
+      </ResourceDictionary.MergedDictionaries>
+    </ResourceDictionary>
+  </UserControl.Resources>
+
+  <Border Style="{StaticResource Toolbar.Box}" Padding="6,1">
+    <Grid>
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="62" />
+        <ColumnDefinition Width="6" />
+        <ColumnDefinition Width="62" />
+        <ColumnDefinition />
+      </Grid.ColumnDefinitions>
+      <Grid.RowDefinitions>
+        <RowDefinition Height="Auto" />
+        <RowDefinition />
+        <RowDefinition Height="Auto" />
+      </Grid.RowDefinitions>
+
+      <TextBlock Style="{StaticResource Toolbar.Label}" Text="Azimuth" />
+      <Label x:Name="SatelliteAzimuthLabel" Grid.Row="1" Style="{StaticResource Toolbar.Digits}" Margin="0,1" Cursor="Hand" Content="0°"
+             ToolTip="Satellite Azimuth&#10;&#10;Click for manual rotator control" MouseLeftButtonUp="AzEl_Click" />
+      <Border x:Name="AntennaAzimuthBox" Grid.Row="2" ToolTip="Antenna Azimuth" Background="Transparent">
+        <TextBlock x:Name="AntennaAzimuthLabel" HorizontalAlignment="Center" FontWeight="Bold" Text="---" />
+      </Border>
+
+      <TextBlock Grid.Column="2" Style="{StaticResource Toolbar.Label}" Text="Elevation" />
+      <Label x:Name="SatelliteElevationLabel" Grid.Row="1" Grid.Column="2" Style="{StaticResource Toolbar.Digits}" Margin="0,1" Cursor="Hand" Content="0°"
+             ToolTip="Satellite Elevation&#10;&#10;Click for manual rotator control" MouseLeftButtonUp="AzEl_Click" />
+      <Border x:Name="AntennaElevationBox" Grid.Row="2" Grid.Column="2" ToolTip="Antenna Elevation" Background="Transparent">
+        <TextBlock x:Name="AntennaElevationLabel" HorizontalAlignment="Center" FontWeight="Bold" Text="---" />
+      </Border>
+
+      <StackPanel Grid.Column="3" Grid.RowSpan="3" Margin="10,0,0,0" VerticalAlignment="Center">
+        <CheckBox x:Name="TrackCheckbox" Content="Track" />
+        <Button x:Name="StopBtn" Margin="0,10,0,0" Padding="4,0" Content="STOP" ToolTip="Stop the rotator" Click="StopBtn_Click" />
+      </StackPanel>
+    </Grid>
+  </Border>
+</UserControl>

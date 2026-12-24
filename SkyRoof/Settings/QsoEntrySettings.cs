@@ -1,10 +1,8 @@
 ﻿using System.ComponentModel;
-using System.Drawing.Design;
 
 namespace SkyRoof
 {
   [Flags]
-  [Editor(typeof(STUP.ComponentModel.Design.FlagsEditor), typeof(UITypeEditor))]
   public enum QsoFields {
     UTC = 1, 
     BAND = 2,

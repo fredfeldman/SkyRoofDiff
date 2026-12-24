@@ -4,7 +4,6 @@
     <OutputType>WinExe</OutputType>
     <TargetFramework>net10.0-windows7.0</TargetFramework>
     <Nullable>enable</Nullable>
-    <UseWindowsForms>true</UseWindowsForms>
     <UseWPF>true</UseWPF>
     <ImplicitUsings>enable</ImplicitUsings>
     <Title>SkyRoof</Title>
@@ -26,11 +25,6 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <Content Remove="C:\Users\Alex\.nuget\packages\sharpgl.winforms\3.1.1\contentFiles\any\netcoreapp3.1\SharpGL.ico" />
-    <Content Remove="C:\Users\Alex\.nuget\packages\sharpgl.winforms\3.1.1\contentFiles\any\netcoreapp3.1\SharpGL.png" />
-  </ItemGroup>
-
-  <ItemGroup>
     <None Remove="arrow-33-16.png" />
     <None Remove="ok.png" />
     <None Remove="x_mark.png" />
@@ -46,7 +40,6 @@
     <Compile Include="..\Vendor\ColorSpace\RGB.cs" Link="ControlsEx\ColorSpace\RGB.cs" />
     <Compile Include="..\Vendor\ColorSpace\YUV.cs" Link="ControlsEx\ColorSpace\YUV.cs" />
     <Compile Include="..\Vendor\fa2cs\FontAwesomeIcons.cs" Link="ControlsEx\FontAwesomeIcons.cs" />
-    <Compile Include="..\Vendor\FlagEditor\STUP.ComponentModel.Design\FlagsEditor.cs" Link="FlagsEditor.cs" />
   </ItemGroup>
 
   <ItemGroup>
@@ -184,11 +177,13 @@
     <PackageReference Include="MathNet.Numerics" Version="5.0.0" />
     <PackageReference Include="MultimediaTimer" Version="1.0.1" />
     <PackageReference Include="NAudio" Version="2.3.0" />
+    <!-- not used, excluded because it needs Windows Forms -->
+    <PackageReference Include="NAudio.WinForms" Version="2.3.0" ExcludeAssets="all" />
     <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
     <PackageReference Include="Serilog" Version="4.2.0" />
     <PackageReference Include="Serilog.Sinks.File" Version="6.0.0" />
     <PackageReference Include="SGP.NET" Version="1.4.0" />
-    <PackageReference Include="SharpGL.WinForms" Version="3.1.1" />
+    <PackageReference Include="SharpGL" Version="3.1.1" />
     <PackageReference Include="System.Drawing.Common" Version="9.0.1" />
     <PackageReference Include="System.Speech" Version="10.0.5" />
     <PackageReference Include="WsjtxUtils.WsjtxMessages" Version="1.0.0.69" />
@@ -236,6 +231,12 @@
     <!-- UseWPF removes these two from the implicit usings -->
     <Using Include="System.IO" />
     <Using Include="System.Net.Http" />
+    <Using Include="System.Drawing" />
+    <!-- the whole System.Windows namespace has too many names in common with System.Drawing -->
+    <Using Include="System.Windows.MessageBox" Alias="MessageBox" />
+    <Using Include="System.Windows.MessageBoxButton" Alias="MessageBoxButton" />
+    <Using Include="System.Windows.MessageBoxImage" Alias="MessageBoxImage" />
+    <Using Include="System.Windows.MessageBoxResult" Alias="MessageBoxResult" />
     <Resource Include="SkyRoof.ico" />
   </ItemGroup>
 
@@ -317,7 +318,7 @@
        binding (sherpa-onnx.dll) and two native P/Invoke DLLs (onnxruntime, sherpa-onnx-c-api) are what
        actually do the ASR work; those, and the int8 GigaSpeech model, are NOT shipped — FM decoding stays
        disabled until the user downloads the "skyfm" GitHub release artefact and unzips it into the
-       installation folder. That narrower gap is already handled: EnsureFmEngine() (TelemetryPanel.cs) is
+       installation folder. That narrower gap is already handled: EnsureFmEngine() (TelemetrySession.cs) is
        the only place that touches those types, and it is wrapped in try/catch. -->
   <PropertyGroup>
     <SkyFmRepoDir>$(MSBuildThisFileDirectory)..\..\VE3NEA.SkySignals\VE3NEA.SkyFM\bin\x64\$(Configuration)\net10.0\</SkyFmRepoDir>

@@ -1,6 +1,5 @@
 ﻿using System.Diagnostics;
 using System.Runtime.InteropServices;
-using System.Windows.Forms;
 using Serilog;
 using VE3NEA;
 using static VE3NEA.NativeFT4Coder;

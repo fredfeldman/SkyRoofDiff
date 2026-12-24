@@ -1,0 +1,35 @@
+<UserControl x:Class="SkyRoof.GainWidget"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <UserControl.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="/SkyRoof;component/UiLibrary/ToolbarStyles.xaml" />
+      </ResourceDictionary.MergedDictionaries>
+    </ResourceDictionary>
+  </UserControl.Resources>
+
+  <Border Style="{StaticResource Toolbar.Box}" Padding="6,4">
+    <Grid>
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="Auto" />
+        <ColumnDefinition />
+        <ColumnDefinition Width="42" />
+      </Grid.ColumnDefinitions>
+      <Grid.RowDefinitions>
+        <RowDefinition />
+        <RowDefinition />
+      </Grid.RowDefinitions>
+
+      <TextBlock Style="{StaticResource Toolbar.Label}" Text="RF Gain" />
+      <Slider x:Name="RfGainSlider" Grid.Column="1" Margin="6,0" VerticalAlignment="Center" Maximum="100" Value="100" SmallChange="1" LargeChange="5"
+              TickFrequency="1" IsSnapToTickEnabled="True" ToolTip="RF Gain" MouseWheel="Slider_MouseWheel" />
+      <TextBlock x:Name="RfGainLabel" Grid.Column="2" Style="{StaticResource Toolbar.Label}" HorizontalAlignment="Right" Text="0" />
+
+      <TextBlock Grid.Row="1" Style="{StaticResource Toolbar.Label}" Text="AF Gain" />
+      <Slider x:Name="AfGainSlider" Grid.Row="1" Grid.Column="1" Margin="6,0" VerticalAlignment="Center" Minimum="-50" Maximum="0" Value="-25"
+              SmallChange="1" LargeChange="1" TickFrequency="1" IsSnapToTickEnabled="True" ToolTip="AF Gain" MouseWheel="Slider_MouseWheel" />
+      <TextBlock x:Name="AfGainLabel" Grid.Row="1" Grid.Column="2" Style="{StaticResource Toolbar.Label}" HorizontalAlignment="Right" Text="-25 dB" />
+    </Grid>
+  </Border>
+</UserControl>

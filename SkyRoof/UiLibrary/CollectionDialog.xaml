@@ -1,0 +1,35 @@
+<local:DialogWindow x:Class="SkyRoof.CollectionDialog"
+                    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:ui="urn:uilibrary:wpf"
+                    xmlns:local="clr-namespace:SkyRoof"
+                    Width="640" Height="420" MinWidth="480" MinHeight="300" FocusManager.FocusedElement="{Binding ElementName=ItemList}">
+  <DockPanel Margin="16,8,16,16">
+    <StackPanel Style="{StaticResource Dialog.Buttons}">
+      <Button Style="{StaticResource Dialog.DefaultButton}" Content="OK" Click="OkBtn_Click" />
+      <Button Style="{StaticResource Dialog.Button}" Margin="8,0,0,0" Content="Cancel" IsCancel="True" />
+    </StackPanel>
+
+    <Grid>
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="2*" />
+        <ColumnDefinition Width="Auto" />
+        <ColumnDefinition Width="3*" />
+      </Grid.ColumnDefinitions>
+
+      <ListBox x:Name="ItemList" AutomationProperties.Name="Items" SelectionChanged="ItemList_SelectionChanged" />
+
+      <StackPanel Grid.Column="1" Margin="8,0">
+        <Button Width="30" Padding="0" ui:UiIcon.Glyph="{x:Static ui:Glyphs.Add}" ToolTip="Add" AutomationProperties.Name="Add" Click="AddBtn_Click" />
+        <Button x:Name="RemoveBtn" Width="30" Margin="0,6" Padding="0" ui:UiIcon.Glyph="{x:Static ui:Glyphs.Delete}" ToolTip="Remove"
+                AutomationProperties.Name="Remove" Click="RemoveBtn_Click" />
+        <Button x:Name="UpBtn" Width="30" Padding="0" ui:UiIcon.Glyph="{x:Static ui:Glyphs.ChevronUp}" ToolTip="Move Up" AutomationProperties.Name="Move Up"
+                Click="UpBtn_Click" />
+        <Button x:Name="DownBtn" Width="30" Margin="0,6" Padding="0" ui:UiIcon.Glyph="{x:Static ui:Glyphs.ChevronDown}" ToolTip="Move Down"
+                AutomationProperties.Name="Move Down" Click="DownBtn_Click" />
+      </StackPanel>
+
+      <local:PropertyTable x:Name="Table" Grid.Column="2" LabelWidth="125" ValueChanged="Table_ValueChanged" />
+    </Grid>
+  </DockPanel>
+</local:DialogWindow>

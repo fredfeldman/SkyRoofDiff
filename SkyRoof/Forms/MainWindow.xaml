@@ -65,7 +65,7 @@
       </MenuItem>
     </Menu>
 
-    <local:WinFormsHost x:Name="ToolbarHost" DockPanel.Dock="Top" />
+    <local:MainToolbar x:Name="Toolbar" DockPanel.Dock="Top" />
 
     <StatusBar DockPanel.Dock="Bottom">
       <StatusBar.ItemsPanel>

@@ -1,0 +1,65 @@
+<local:WpfPanel x:Class="SkyRoof.PassesPanel"
+                xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                xmlns:local="clr-namespace:SkyRoof">
+  <local:WpfPanel.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="/SkyRoof;component/UiLibrary/PanelStyles.xaml" />
+      </ResourceDictionary.MergedDictionaries>
+
+      <DataTemplate x:Key="PassTemplate">
+        <Border BorderBrush="{DynamicResource Ui.Brush.BorderSubtle}" BorderThickness="0,0,0,1" Padding="4,3">
+          <DockPanel>
+            <local:MiniSkyView DockPanel.Dock="Right" Width="40" Height="40" Margin="8,0,0,0" Pass="{Binding Pass}" />
+            <Grid VerticalAlignment="Center">
+              <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+              </Grid.RowDefinitions>
+
+              <DockPanel>
+                <TextBlock x:Name="Wait" DockPanel.Dock="Right" Margin="8,1,0,1" FontWeight="Bold" Text="{Binding WaitTime}" />
+                <DockPanel HorizontalAlignment="Left">
+                  <TextBlock DockPanel.Dock="Right" Margin="10,1,0,1" Text="{Binding Orbit}" />
+                  <Border Background="{Binding Tint}" CornerRadius="3" Padding="3,1">
+                    <TextBlock FontWeight="Bold" TextTrimming="CharacterEllipsis" Text="{Binding Name}" />
+                  </Border>
+                </DockPanel>
+              </DockPanel>
+
+              <DockPanel Grid.Row="1" Margin="3,3,0,0">
+                <TextBlock DockPanel.Dock="Right" Margin="8,0,0,0" Text="{Binding Duration}" />
+                <TextBlock TextTrimming="CharacterEllipsis" Text="{Binding Times}" />
+              </DockPanel>
+            </Grid>
+          </DockPanel>
+        </Border>
+        <DataTemplate.Triggers>
+          <DataTrigger Binding="{Binding IsNow}" Value="True">
+            <Setter TargetName="Wait" Property="Foreground" Value="{x:Static local:WpfBrushes.Now}" />
+          </DataTrigger>
+        </DataTemplate.Triggers>
+      </DataTemplate>
+
+      <Style x:Key="PassRow" TargetType="ListBoxItem" BasedOn="{StaticResource Panel.List.Row}">
+        <!-- the text is composed when the tooltip opens -->
+        <Setter Property="ToolTip" Value=" " />
+        <Setter Property="ToolTipService.InitialShowDelay" Value="1500" />
+        <EventSetter Event="ToolTipOpening" Handler="Row_ToolTipOpening" />
+        <EventSetter Event="PreviewMouseLeftButtonDown" Handler="Row_MouseDown" />
+      </Style>
+    </ResourceDictionary>
+  </local:WpfPanel.Resources>
+
+  <DockPanel>
+    <WrapPanel DockPanel.Dock="Top" Margin="6,4">
+      <RadioButton x:Name="CurrentSatBtn" Content="Current Satellite" Margin="0,0,14,0" Checked="RadioButton_Checked" />
+      <RadioButton x:Name="GroupBtn" Content="Group" Margin="0,0,14,0" Checked="RadioButton_Checked" />
+      <RadioButton x:Name="AllBtn" Content="All VHF/UHF" Checked="RadioButton_Checked" />
+    </WrapPanel>
+
+    <ListBox x:Name="PassList" Style="{StaticResource Panel.List}" ItemTemplate="{StaticResource PassTemplate}"
+             ItemContainerStyle="{StaticResource PassRow}" />
+  </DockPanel>
+</local:WpfPanel>

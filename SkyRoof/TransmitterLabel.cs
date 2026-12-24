@@ -7,13 +7,12 @@
     internal readonly SatnogsDbTransmitter? Transponder;
     public long Frequency;
 
-    public Size Size;
-    public float x;
+    public double x;
     public double? Span;
     public string Tooltip;
 
-    public RectangleF Rect;
-    internal float endX;
+    public System.Windows.Rect Rect;
+    internal double endX;
 
 
     public TransmitterLabel(SatellitePass pass, long freq)

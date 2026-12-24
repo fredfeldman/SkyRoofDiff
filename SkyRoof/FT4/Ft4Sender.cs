@@ -164,7 +164,7 @@ namespace SkyRoof
         if (!Soundcard.IsRunning)
         {
           MessageBox.Show("Unable to open the soundcard for output.", "SkyRoof",
-            MessageBoxButtons.OK, MessageBoxIcon.Error);
+            MessageBoxButton.OK, MessageBoxImage.Error);
 
           Mode = SenderMode.Off;
           return;

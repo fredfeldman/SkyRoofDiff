@@ -81,26 +81,6 @@ namespace SkyRoof.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized resource of type System.Drawing.Bitmap.
-        /// </summary>
-        internal static System.Drawing.Bitmap arrow_down_16 {
-            get {
-                object obj = ResourceManager.GetObject("arrow-down_16", resourceCulture);
-                return ((System.Drawing.Bitmap)(obj));
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized resource of type System.Drawing.Bitmap.
-        /// </summary>
-        internal static System.Drawing.Bitmap checkbox_3state {
-            get {
-                object obj = ResourceManager.GetObject("checkbox-3state", resourceCulture);
-                return ((System.Drawing.Bitmap)(obj));
-            }
-        }
-
-        /// <summary>
         ///   Looks up a localized resource of type System.Byte[].
         /// </summary>
         internal static byte[] bullet_yellow {
@@ -181,16 +161,6 @@ namespace SkyRoof.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized resource of type System.Drawing.Bitmap.
-        /// </summary>
-        internal static System.Drawing.Bitmap gear_1_ {
-            get {
-                object obj = ResourceManager.GetObject("gear(1)", resourceCulture);
-                return ((System.Drawing.Bitmap)(obj));
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized resource of type System.Byte[].
         /// </summary>
         internal static byte[] lotw_sat_names {
@@ -226,36 +196,6 @@ namespace SkyRoof.Properties {
         internal static byte[] ok {
             get {
                 object obj = ResourceManager.GetObject("ok", resourceCulture);
-                return ((byte[])(obj));
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized resource of type System.Drawing.Bitmap.
-        /// </summary>
-        internal static System.Drawing.Bitmap qrz {
-            get {
-                object obj = ResourceManager.GetObject("qrz", resourceCulture);
-                return ((System.Drawing.Bitmap)(obj));
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized resource of type System.Byte[].
-        /// </summary>
-        internal static byte[] radio_button_off {
-            get {
-                object obj = ResourceManager.GetObject("radio_button_off", resourceCulture);
-                return ((byte[])(obj));
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized resource of type System.Byte[].
-        /// </summary>
-        internal static byte[] radio_button_on {
-            get {
-                object obj = ResourceManager.GetObject("radio_button_on", resourceCulture);
                 return ((byte[])(obj));
             }
         }

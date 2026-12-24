@@ -6,12 +6,12 @@
 
     public SingleInstanceEnforcer() 
     {
-      string appName = Path.GetFileNameWithoutExtension(Application.ExecutablePath);
+      string appName = Utils.GetAppName();
       Mutex = new Mutex(true, appName);
 
       if (!Mutex.WaitOne(TimeSpan.Zero, true))
       {
-        MessageBox.Show($"{appName} is already running", appName, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+        MessageBox.Show($"{appName} is already running", appName, MessageBoxButton.OK, MessageBoxImage.Warning);
         Environment.Exit(1);
       }
     }

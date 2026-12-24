@@ -1,0 +1,46 @@
+<UserControl x:Class="VE3NEA.Clock.ClockWidget"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <UserControl.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="/SkyRoof;component/UiLibrary/ToolbarStyles.xaml" />
+      </ResourceDictionary.MergedDictionaries>
+
+      <Style x:Key="ModeLabel" TargetType="Label">
+        <Setter Property="Width" Value="34" />
+        <Setter Property="Margin" Value="5,0" />
+        <Setter Property="Padding" Value="0,0,0,1" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+        <Setter Property="Foreground" Value="Black" />
+        <Setter Property="FontSize" Value="9" />
+        <Setter Property="FontWeight" Value="Bold" />
+        <Setter Property="Cursor" Value="Hand" />
+      </Style>
+    </ResourceDictionary>
+  </UserControl.Resources>
+
+  <!-- the colors are the same in both themes -->
+  <Border Style="{StaticResource Toolbar.Box}" Padding="3">
+    <Grid Background="MidnightBlue">
+      <Grid.RowDefinitions>
+        <RowDefinition Height="*" />
+        <RowDefinition Height="Auto" />
+        <RowDefinition Height="18" />
+      </Grid.RowDefinitions>
+
+      <Label x:Name="timeLabel" Padding="0" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" Foreground="Aqua" FontSize="21"
+             Content="00:00:00" MouseLeftButtonUp="ModeLabel_Click" />
+
+      <!-- a long month name must fit too -->
+      <Viewbox Grid.Row="1" StretchDirection="DownOnly" Margin="3,0">
+        <TextBlock x:Name="dateLabel" Foreground="Aqua" FontSize="11" />
+      </Viewbox>
+
+      <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
+        <Label x:Name="localLabel" Style="{StaticResource ModeLabel}" Content="Local" MouseLeftButtonUp="ModeLabel_Click" />
+        <Label x:Name="utcLabel" Style="{StaticResource ModeLabel}" Content="UTC" MouseLeftButtonUp="ModeLabel_Click" />
+      </StackPanel>
+    </Grid>
+  </Border>
+</UserControl>

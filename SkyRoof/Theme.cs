@@ -5,49 +5,35 @@ namespace SkyRoof
 {
   public enum ThemeMode { System, Light, Dark }
 
-  // The application theme. Application.SetColorMode() lets the framework and the OS render the
-  // common controls, the menus, the scroll bars and the title bar, and it flips every SystemColors
-  // member, so this class only has to answer for the colors that carry a meaning of their own.
-  // See design-docs/theme_switching_plan.md, sections 2, 4.1 and 4.3.
-  //
-  // The neutral and accent colors come from the UILibrary palette, see UiLibrary/UiColors.cs.
+  // The application theme. UILibrary has the neutral and accent colors and the styles of all controls,
+  // this class only has to answer for the colors that carry a meaning of their own.
   public static class Theme
   {
-    public static ThemeMode Mode { get; private set; }
     public static bool IsDark { get; private set; }
 
-    // The theme is a startup setting: SetColorMode() must be called before any window exists. Called from Program.Main, before the settings are loaded into Settings.Ui, so the
+    // The theme is a startup setting. Called from Program.Main, before the settings are loaded into Settings.Ui, so the
     // mode is read straight from the settings file.
     public static void Initialize()
     {
-      Mode = ReadModeFromSettingsFile();
+      var mode = ReadModeFromSettingsFile();
+      IsDark = mode == ThemeMode.Dark || (mode == ThemeMode.System && IsSystemDark());
+    }
 
+    private static bool IsSystemDark()
+    {
       try
       {
-        Application.SetColorMode(ToColorMode(Mode));
+        // the colors of the contrast themes are not a dark mode
+        if (System.Windows.SystemParameters.HighContrast) return false;
+
+        const string key = @"HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize";
+        return Microsoft.Win32.Registry.GetValue(key, "AppsUseLightTheme", 1) is 0;
       }
       catch (Exception ex)
       {
-        // Wine 9 may not implement the underlying dark mode support, stay in light mode
-        Log.Warning(ex, "SetColorMode failed");
+        Log.Warning(ex, "Failed to read the color mode of Windows");
+        return false;
       }
-
-      // in System mode this follows the OS setting
-      IsDark = Application.IsDarkModeEnabled;
-
-      VhfTintBrush = new SolidBrush(VhfTint);
-      UhfTintBrush = new SolidBrush(UhfTint);
-      NowBrush = new SolidBrush(Now);
-    }
-
-    private static SystemColorMode ToColorMode(ThemeMode mode)
-    {
-      return mode switch
-      {
-        ThemeMode.Light => SystemColorMode.Classic,
-        ThemeMode.Dark => SystemColorMode.Dark,
-        _ => SystemColorMode.System
-      };
     }
 
     private static ThemeMode ReadModeFromSettingsFile()
@@ -79,69 +65,25 @@ namespace SkyRoof
     // Each entry names a role and gives its value in both themes. Colors that are the same in both
     // themes do not belong here: the frequency and az/el readouts, the QSO entry field rings, the
     // status LEDs, the FT4 message colors and the waterfall palette are all deliberately fixed.
-    // The color sweep adds the remaining entries.
     private static Color Pick(Color light, Color dark) { return IsDark ? dark : light; }
 
-    // tooltips: the framework paints them light in both modes, ToolTipEx repaints them
-    public static Color TipBack => UiColors.SurfaceRaised;
-    public static Color TipText => UiColors.Text;
-
-    // Section headers in list views, and the rule that trails the header text. The theme paints
-    // them a dark blue that the dark surface swallows and offers no color of its own, so
-    // ListViewEx paints the header itself; the light values are the ones it used to paint.
-    public static Color ListGroupText => UiColors.AccentText;
-    public static Color ListGroupRule => UiColors.Border;
-
-    // hyperlinks. Blue is barely readable on the dark surface, aqua replaces it there
-    public static Color Link => UiColors.AccentText;
-
-    // Sky view. The plot surface itself is SystemColors.Window and needs no entry here. In the
+    // Sky view. The plot surface itself is a neutral color and needs no entry here. In the
     // dark theme the disks on it are pulled between two constraints: light enough for the
     // satellite icon (a #0041AC body) to read against them, dark enough for the satellite names,
-    // which are WindowText. The values below are the lightest that keep the names at 3:1;
+    // which are in the text color. The values below are the lightest that keep the names at 3:1;
     // going lighter means painting the names dark instead.
     public static Color SkyRealTimeDisk => Pick(Color.FromArgb(230, 249, 255), Color.FromArgb(120, 138, 155));
     public static Color SkyOrbitDisk => Pick(Color.FromArgb(242, 242, 242), Color.FromArgb(125, 125, 125));
 
     // Band tints, marking the downlink band of a satellite or a transmitter. Dark but still
-    // tinted in the dark theme, and dark enough for WindowText to clear 4.5:1 on them - which is
+    // tinted in the dark theme, and dark enough for the text color to clear 4.5:1 on them - which is
     // why text on a tinted row is simply the system text color in both themes.
     public static Color VhfTint => Pick(Color.LightGoldenrodYellow, Color.FromArgb(86, 74, 30));
     public static Color UhfTint => Pick(Color.LightCyan, Color.FromArgb(30, 80, 92));
 
-    // built in Initialize, once IsDark is known: a static field initializer would run at type
-    // init, which happens on the way into Initialize itself
-    public static Brush VhfTintBrush { get; private set; } = Brushes.LightGoldenrodYellow;
-    public static Brush UhfTintBrush { get; private set; } = Brushes.LightCyan;
-
-    // Text on a list row, tinted or not.
-    public static Color RowText(bool inactive)
-    {
-      return inactive ? UiColors.GrayText : UiColors.WindowText;
-    }
-
-    public static Brush RowTextBrush(bool inactive)
-    {
-      return inactive ? UiBrushes.GrayText : UiBrushes.WindowText;
-    }
-
-    // QSO entry: the card behind each field, and the field's own ring while untouched - the two
-    // share a color on purpose, so an untouched ring disappears into its card
-    public static Color QsoCard => UiColors.AccentSubtle;
-
-    // the ring around a field the operator has edited. QsoEntryPanel stores field state in this
-    // color and compares against it (plan 4.2), so it must round-trip through BackColor: keep it
-    // a single Theme entry, and never restate either value as a FromArgb literal elsewhere
-    public static Color QsoFieldEdited => UiColors.Accent;
-
-    // The unfilled part of the FT4 bars. ControlLightLight is white in light mode but #1F1F1F in
-    // dark, where the bar then disappears into the panel, so the dark end is silver instead.
-    public static Color BarRemainder => Pick(Color.White, Color.Silver);
-
     // "now" marker on a pass row, and the pass path in the mini sky views, which the marker sits
     // on: green is too dark to read on the dark row surface
     public static Color Now => Pick(Color.Green, Color.Lime);
-    public static Brush NowBrush { get; private set; } = Brushes.Green;
 
     // timeline chart: a sky gradient behind the passes, deeper overhead than at the horizon. In
     // the dark theme both ends move down the same scale, keeping that relationship - and the top
@@ -158,10 +100,6 @@ namespace SkyRoof
     // dims it as a whole in the dark theme rather than recoloring it
     public static float EarthMapBrightness => IsDark ? 0.7f : 1;
 
-    // frequency scale: the accent marks the pass that is happening now - its label text, the line
-    // under the label, and the frame around the active span
-    public static Color ScaleAccent => UiColors.AccentText;
-
     // the transponder span is a wash over the scale. A 20/255 tint that reads on #F0F0F0
     // disappears on #202020, so the dark alpha is doubled
     public static Color ScaleActiveSpan => Pick(Color.FromArgb(20, Color.Blue), Color.FromArgb(40, Color.Aqua));
@@ -177,6 +115,11 @@ namespace SkyRoof
     // dot on either ground but washes out as text on #F0F0F0, the same 1.5:1 the passband above trades
     // places over, so the light theme gets a dark green. The edited color stays Color.Orange in both
     // themes and is not an entry here, by the rule at the top of this section.
-    public static Color ParamsConfirmed => UiColors.Success;
+    public static Color ParamsConfirmed => Pick(Color.FromArgb(0x15, 0x70, 0x3F), Color.FromArgb(0x5C, 0xC7, 0x92));
+
+    // status bar lamps without a status color: turned off, and running with nothing to do. The same as TextMuted and
+    // Text of UILibrary
+    public static Color LampOff => Pick(Color.FromArgb(0x59, 0x61, 0x70), Color.FromArgb(0x8D, 0x95, 0xA3));
+    public static Color LampIdle => Pick(Color.FromArgb(0x1B, 0x1E, 0x24), Color.FromArgb(0xE9, 0xEB, 0xEF));
   }
 }

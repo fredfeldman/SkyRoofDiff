@@ -1,9 +1,13 @@
-﻿using System.Data;
-using VE3NEA;
+﻿using VE3NEA;
 
 namespace SkyRoof
 {
-  public partial class FrequencyScale : UserControl
+  // these namespaces have many names in common with System.Drawing, inside the braces they come first
+  using System.Windows;
+  using System.Windows.Input;
+  using System.Windows.Media;
+
+  public class FrequencyScale : FrameworkElement
   {
     private static readonly double[] TickMults = { 2, 2.5, 2 };
 
@@ -11,48 +15,38 @@ namespace SkyRoof
     private List<TransmitterLabel> Labels = new();
     private List<TransmitterLabel> VisibleLabels = new();
 
-    private readonly List<float> LastXPositions = new();
-    private Brush ActiveSpanBrush = new SolidBrush(Theme.ScaleActiveSpan);
-    private Brush IdleSpanBrush = new SolidBrush(Theme.ScaleIdleSpan);
-    private Brush PassbandBrush = new SolidBrush(Theme.PassbandFill);
-    private readonly Pen PassbandPen = new Pen(Theme.PassbandFrame);
-    private readonly Brush AccentBrush = new SolidBrush(Theme.ScaleAccent);
-    private readonly Pen AccentPen = new Pen(Theme.ScaleAccent);
-    private Brush BgBrush;
-    private readonly Font BoldFont;
+    private readonly List<double> LastXPositions = new();
+    private static readonly Brush ActiveSpanBrush = WpfBrushes.Create(Theme.ScaleActiveSpan);
+    private static readonly Brush IdleSpanBrush = WpfBrushes.Create(Theme.ScaleIdleSpan);
+    private static readonly Brush PassbandBrush = WpfBrushes.Create(Theme.PassbandFill);
+    private static readonly Brush PassbandFrameBrush = WpfBrushes.Create(Theme.PassbandFrame);
 
     public double CenterFrequency = SdrConst.UHF_CENTER_FREQUENCY;
     internal double VisibleBandwidth = SdrConst.MAX_BANDWIDTH;
     internal int HistoryRowCount = 1500;
-    internal int width;
-    private int height;
+    internal double width => ActualWidth;
+    private double height => ActualHeight;
+
+    // the pixels of the display, all other sizes are in the units of WPF
+    internal double PixelWidth => ActualWidth * DisplayScale;
+    private double DisplayScale => VisualTreeHelper.GetDpi(this).DpiScaleX;
 
     public FrequencyScale()
     {
-      InitializeComponent();
-      DoubleBuffered = true;
-
-      BgBrush = new SolidBrush(UiColors.Control);
-      BoldFont = new Font(Font, FontStyle.Bold);
-    }
-
-    private void FrequencyScale_Resize(object sender, EventArgs e)
-    {
-      width = ClientSize.Width;
-      height = ClientSize.Height;
-      Invalidate();
+      ClipToBounds = true;
+      Cursor = Cursors.Cross;
     }
 
     public double FreqToPixel(double f)
     {
       double df = f - CenterFrequency;
       double dx = df * width / VisibleBandwidth;
-      return width / 2d + dx;
+      return width / 2 + dx;
     }
 
-    internal double PixelToFreq(int x)
+    internal double PixelToFreq(double x)
     {
-      double dx = x - width / 2d;
+      double dx = x - width / 2;
       return CenterFrequency + dx * VisibleBandwidth / width;
     }
 
@@ -70,7 +64,7 @@ namespace SkyRoof
       return FreqToPixel(freq);
     }
 
-    public double PixelToNominalFreq(SatellitePass pass, DateTime time, int x)
+    public double PixelToNominalFreq(SatellitePass pass, DateTime time, double x)
     {
       double freq = PixelToFreq(x);
 
@@ -91,20 +85,21 @@ namespace SkyRoof
     //                                        paint
     //----------------------------------------------------------------------------------------------
     // todo: simplify draw when only the green rect moves
-    private void FrequencyScale_Paint(object sender, PaintEventArgs e)
+    protected override void OnRender(DrawingContext dc)
     {
-      var g = e.Graphics;
-      g.FillRectangle(BgBrush, ClientRectangle);
-      DrawTicks(g);
-      DrawPassband(g);
-      DrawTransmitters(g);
+      dc.DrawRectangle(this.ThemeBrush("Window"), null, new(RenderSize));
+      if (ctx == null || width == 0) return;
+
+      DrawTicks(dc);
+      DrawPassband(dc);
+      DrawTransmitters(dc);
     }
 
     // true when the radio is tuned to a downlink (satellite or terrestrial);
     // the passband and carrier are drawn from RadioLink, independent of the SDR/Slicer
     private bool HasTunedDownlink => ctx?.FrequencyControl?.RadioLink?.CorrectedDownlinkFrequency > 0;
 
-    private RectangleF GetPassbandRect(bool includeRit = false)
+    private Rect GetPassbandRect(bool includeRit = false)
     {
       var radioLink = ctx.FrequencyControl.RadioLink;
       var mode = radioLink.DownlinkMode;
@@ -116,44 +111,55 @@ namespace SkyRoof
       double minWing = 3 * VisibleBandwidth / width;
       double wing = Math.Max(minWing, Slicer.GetBandwidth(mode) / 2);
 
-      float centerPix = (float)Math.Round(FreqToPixel(centerFrequency));
-      float wingPix = (float)Math.Round(wing * width / VisibleBandwidth);
+      double centerPix = Math.Round(FreqToPixel(centerFrequency));
+      double wingPix = Math.Round(wing * width / VisibleBandwidth);
 
-      float top = includeRit ? height - 42 : height - 45;
-      return new RectangleF(centerPix - wingPix, top, 2 * wingPix, height);
+      double top = Math.Max(0, includeRit ? height - 42 : height - 45);
+      return new Rect(centerPix - wingPix, top, 2 * wingPix, height);
     }
 
-    private void DrawPassband(Graphics g)
+    private void DrawPassband(DrawingContext dc)
     {
       if (!HasTunedDownlink) return;
 
       // main passband
       var rect = GetPassbandRect();
-      g.FillRectangle(PassbandBrush, rect);
-      g.DrawRectangle(PassbandPen, rect);
+      DrawBox(dc, PassbandBrush, PassbandFrameBrush, rect);
 
       // rit
       if (ctx.FrequencyControl.RadioLink.RitEnabled)
       {
         rect = GetPassbandRect(true);
-        g.DrawRectangle(PassbandPen, rect);
+        DrawBox(dc, null, PassbandFrameBrush, rect);
       }
 
       // carrier frequency
       double carrierFrequency = (double)ctx.FrequencyControl.RadioLink.CorrectedDownlinkFrequency!;
-      float x = (float)Math.Round(FreqToPixel(carrierFrequency));
-      float y = height - 62;
-      g.DrawLine(Pens.Red, x, y, x, height);
-      g.FillEllipse(Brushes.Red, x - 3, y - 3, 6, 6);
+      double x = Math.Round(FreqToPixel(carrierFrequency));
+      double y = height - 62;
+      dc.DrawTick(Brushes.Red, x, y, height, DisplayScale);
+      dc.DrawEllipse(Brushes.Red, null, new(x + 0.5, y), 3, 3);
     }
 
-    private void DrawTicks(Graphics g)
+    // a sharp frame, one pixel thick
+    private void DrawBox(DrawingContext dc, Brush? brush, Brush frameBrush, Rect rect)
     {
+      double pixel = Math.Max(1, Math.Floor(DisplayScale)) / DisplayScale;
+      double Snap(double value) => Math.Round(value * DisplayScale) / DisplayScale + pixel / 2;
+
+      // a very wide frame, when zoomed in, is slow to draw
+      double left = Snap(Math.Clamp(rect.Left, -10, width + 10)), right = Snap(Math.Clamp(rect.Right, -10, width + 10));
+      dc.DrawRectangle(brush, WpfDrawing.CreatePen(frameBrush, pixel), new(new Point(left, Snap(rect.Top)), new Point(right, Snap(rect.Bottom))));
+    }
+
+    private void DrawTicks(DrawingContext dc)
+    {
+      var textBrush = this.ThemeBrush("Text");
       double leftFreq = CenterFrequency - VisibleBandwidth / 2;
       double pixPerHz = width / VisibleBandwidth;
 
       string sampleText = (CenterFrequency * 1e-6).ToString("F3");
-      var labelSize = TextRenderer.MeasureText(sampleText, Font, Size, TextFormatFlags.NoPadding);
+      var labelSize = this.CreateText(sampleText, textBrush);
 
       //select tick step
       double TickStep = 200;
@@ -173,16 +179,14 @@ namespace SkyRoof
       while (true)
       {
         // large tick
-        float x = (float)FreqToPixel(freq);
+        double x = FreqToPixel(freq);
         if (x > width) break;
-        float y = height - 0.7f * labelSize.Height;
-        g.DrawLine(UiPens.ControlText, x, y, x, height);
+        dc.DrawTick(textBrush, x, height - 0.7 * labelSize.Height, height, DisplayScale);
 
         // label
         string freqText = (freq * 1e-6).ToString("F3");
-        x -= g.MeasureString(freqText, Font).Width / 2;
-        y = height - 1.8f * labelSize.Height;
-        g.DrawString(freqText, Font, UiBrushes.ControlText, x, y);
+        var text = this.CreateText(freqText, textBrush);
+        dc.DrawText(text, new(x - text.Width / 2, height - 1.8 * labelSize.Height));
 
         freq += LabelStep;
       }
@@ -191,10 +195,9 @@ namespace SkyRoof
       freq = leftmostLabelFrequency;
       while (true)
       {
-        float x = (float)FreqToPixel(freq);
+        double x = FreqToPixel(freq);
         if (x > width) break;
-        float y = height - 0.35f * labelSize.Height;
-        g.DrawLine(UiPens.ControlText, x, y, x, height);
+        dc.DrawTick(textBrush, x, height - 0.35 * labelSize.Height, height, DisplayScale);
         freq += TickStep;
       }
     }
@@ -210,115 +213,107 @@ namespace SkyRoof
       return label.x >= 0 && label.x <= width;
     }
 
-    private void DrawTransmitters(Graphics g)
+    private void DrawTransmitters(DrawingContext dc)
     {
       if (Labels.Count == 0) return;
 
       // recompute labels' X
       var now = DateTime.UtcNow;
-      foreach (var label in Labels) label.x = (float)CorrectedFreqToPixel(label.Pass, now, label.Frequency);
+      foreach (var label in Labels) label.x = CorrectedFreqToPixel(label.Pass, now, label.Frequency);
       VisibleLabels = Labels.Where(IsLabelVisible).OrderByDescending(label => label.x).ToList();
 
       // draw spans
-      foreach (var label in VisibleLabels.Where(lb => lb.Span != null)) DrawSpan(label, g);
+      foreach (var label in VisibleLabels.Where(lb => lb.Span != null)) DrawSpan(label, dc);
 
       // draw labels
       LastXPositions.Clear();
-      foreach (var label in VisibleLabels) DrawLabel(g, label, now);
+      foreach (var label in VisibleLabels) DrawLabel(dc, label, now);
 
-      // past triangles. ControlDark keeps the light theme's relationship to the surface - past is
+      // past triangles. BorderStrong keeps the light theme's relationship to the surface - past is
       // darker than it - which a fixed gray would lose
+      var outlinePen = WpfDrawing.CreatePen(this.ThemeBrush("Text"));
       foreach (var label in VisibleLabels)
         if (label.Pass.EndTime < now)
-          DrawTriangle(label, g, UiBrushes.ControlDark, UiPens.ControlText);
+          DrawTriangle(label, dc, this.ThemeBrush("BorderStrong"), outlinePen);
 
-      // future triangles, the satellites awaiting AOS. ControlLightLight is white on the light
-      // scale but #1F1F1F on the dark one, where the triangle vanished into the surface, so this
-      // one is white in both themes
+      // future triangles, the satellites awaiting AOS. White in both themes, the surface color
+      // would make the triangle vanish on the dark scale
       foreach (var label in VisibleLabels)
         if (label.Pass.StartTime > now && label.Pass.StartTime < now.AddMinutes(6))
-          DrawTriangle(label, g, Brushes.White, UiPens.ControlText); // fixed: awaiting AOS, white on either scale
+          DrawTriangle(label, dc, Brushes.White, outlinePen); // fixed: awaiting AOS, white on either scale
 
       // current triangles. Both halves of the marker are fixed: the lime fill is a signal color,
       // and only green frames it without the outline reading as the darker "past" triangle
       foreach (var label in VisibleLabels)
         if (label.Pass.StartTime <= now && label.Pass.EndTime >= now)
-          DrawTriangle(label, g, Brushes.Lime, Pens.Green); // fixed: lime on green, both themes
+          DrawTriangle(label, dc, Brushes.Lime, GreenPen); // fixed: lime on green, both themes
     }
 
-    private void DrawLabel(Graphics g, TransmitterLabel label, DateTime now)
+    private static readonly Pen GreenPen = WpfDrawing.CreatePen(Brushes.Green);
+
+    private void DrawLabel(DrawingContext dc, TransmitterLabel label, DateTime now)
     {
       if (label.x < 0 || label.x > width) return;
 
       bool inGroup = ctx.SatelliteSelector.GroupSatellites.Contains(label.Pass.Satellite);
-      var font = inGroup ? BoldFont : Font;
-      var size = TextRenderer.MeasureText(label.Pass.Satellite.name, font, Size, TextFormatFlags.NoPadding);
+      bool selected = label.Transmitters.Contains(ctx.SatelliteSelector.SelectedTransmitter);
+
+      // sat name. The selected label sits on a fixed aqua chip, so its text is fixed too -
+      // the accent is a blue in either theme and has too little contrast against the chip
+      var accentBrush = this.ThemeBrush("AccentText");
+      Brush brush = accentBrush;
+      if (selected) brush = Brushes.Black; // fixed: on the aqua chip
+      else if (label.Pass.StartTime > now) brush = this.ThemeBrush("Text");
+      else if (label.Pass.EndTime < now) brush = this.ThemeBrush("TextMuted");
+
+      var text = this.CreateText(label.Pass.Satellite.name, brush, typeface: inGroup ? WpfDrawing.BoldTypeface : null);
 
       // find the lowest row with enough space for the label
       int row = 0;
       while (true)
       {
-        if (LastXPositions.Count <= row) LastXPositions.Add(int.MaxValue);
-        if ((label.x + size.Width) < LastXPositions[row]) break;
+        if (LastXPositions.Count <= row) LastXPositions.Add(double.MaxValue);
+        if ((label.x + text.Width) < LastXPositions[row]) break;
         row++;
       }
       LastXPositions[row] = label.x;
 
       // rect from x, row and size
-      float LastY = height - 1.8f * size.Height - row * (size.Height - 3);
+      double LastY = height - 1.8 * text.Height - row * (text.Height - 3);
 
-      label.Rect = new RectangleF(label.x, LastY - size.Height, size.Width + 3, size.Height);
+      label.Rect = new Rect(label.x, LastY - text.Height, text.Width + 4, text.Height);
 
       // line
-      g.DrawLine(AccentPen, label.x, height, label.x, LastY);
+      dc.DrawTick(accentBrush, label.x, LastY, height, DisplayScale);
 
       // selected sat BG. Fixed in both themes: aqua is bright on either surface
-      bool selected = label.Transmitters.Contains(ctx.SatelliteSelector.SelectedTransmitter);
       if (selected)
-        if (ctx.FrequencyControl.RadioLink.IsTerrestrial)
-          g.FillRectangle(Brushes.PaleTurquoise, label.Rect);
-        else
-          g.FillRectangle(Brushes.Aqua, label.Rect);
+        dc.DrawRectangle(ctx.FrequencyControl.RadioLink.IsTerrestrial ? Brushes.PaleTurquoise : Brushes.Aqua, null, label.Rect);
 
-      // sat name. The selected label sits on that fixed aqua chip, so its text is fixed too -
-      // the accent is a blue in either theme and has too little contrast against the chip
-      Brush brush = AccentBrush;
-      if (selected) brush = Brushes.Black; // fixed: on the aqua chip
-      else if (label.Pass.StartTime > now) brush = UiBrushes.ControlText;
-      else if (label.Pass.EndTime < now) brush = UiBrushes.GrayText;
-
-      //var brush = label.Pass.StartTime <= now && label.Pass.EndTime >= now ? Brushes.Blue : Brushes.Gray;
-      g.DrawString(label.Pass.Satellite.name, font, brush, label.Rect.Location);
+      dc.DrawText(text, new(label.x + 2, label.Rect.Top));
     }
 
     const int SPAN_HEIGHT = 14;
-    private void DrawSpan(TransmitterLabel label, Graphics g)
+    private void DrawSpan(TransmitterLabel label, DrawingContext dc)
     {
-      label.endX = (float)CorrectedFreqToPixel(label.Pass, DateTime.UtcNow, label.Frequency + (long)label.Span!);
+      label.endX = CorrectedFreqToPixel(label.Pass, DateTime.UtcNow, label.Frequency + (long)label.Span!);
       if (label.x > width || label.endX < 0) return;
 
-      RectangleF r = new(label.x, height - SPAN_HEIGHT-1, label.endX - label.x, SPAN_HEIGHT);
+      // endX is not less than x, the downlink range is positive
+      Rect r = new(label.x, height - SPAN_HEIGHT - 1, Math.Max(0, label.endX - label.x), SPAN_HEIGHT);
 
       bool isNow = label.Pass.StartTime <= DateTime.UtcNow && label.Pass.EndTime >= DateTime.UtcNow;
-      g.FillRectangle(isNow ? ActiveSpanBrush : IdleSpanBrush, r);
-      g.DrawRectangle(isNow ? AccentPen : UiPens.GrayText, r);
+      DrawBox(dc, isNow ? ActiveSpanBrush : IdleSpanBrush, this.ThemeBrush(isNow ? "AccentText" : "TextMuted"), r);
     }
 
-    private void DrawTriangle(TransmitterLabel label, Graphics g, Brush brush, Pen pen)
+    private void DrawTriangle(TransmitterLabel label, DrawingContext dc, Brush brush, Pen pen)
     {
       if (label.Span != null && label.Span != 0) return;
       if (label.x < 0 || label.x > width) return;
 
-      int y = height - 1;
-
-      PointF[] points = {
-        new PointF(label.x, y),
-        new PointF(label.x - 5, y-9),
-        new PointF(label.x + 5, y-9),
-      };
-
-      g.FillPolygon(brush, points);
-      g.DrawPolygon(pen, points);
+      double x = label.x + 0.5;
+      double y = height - 1;
+      dc.DrawPolyline(brush, pen, [new(x, y), new(x - 5, y - 9), new(x + 5, y - 9), new(x, y)]);
     }
 
 
@@ -359,12 +354,12 @@ namespace SkyRoof
       return x >= 0 && x < width;
     }
 
-    internal TransmitterLabel? GetTransponderUnderCursor(int x)
+    internal TransmitterLabel? GetTransponderUnderCursor(double x)
     {
       return Labels.FirstOrDefault(label => label.Transponder != null && x >= label.x  && x <= label.endX);      
     }
 
-    internal bool IsMouseInFilter(int x)
+    internal bool IsMouseInFilter(double x)
     {
       if (!HasTunedDownlink) return false;
 

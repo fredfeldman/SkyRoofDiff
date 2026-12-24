@@ -1,0 +1,14 @@
+<local:DialogWindow x:Class="SkyRoof.TextInputForm"
+                    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:ui="urn:uilibrary:wpf"
+                    xmlns:local="clr-namespace:SkyRoof"
+                    Width="350" SizeToContent="Height" ResizeMode="NoResize" FocusManager.FocusedElement="{Binding ElementName=InputBox}">
+  <DockPanel Margin="16,8,16,16">
+    <StackPanel Style="{StaticResource Dialog.Buttons}">
+      <Button Style="{StaticResource Dialog.DefaultButton}" Content="OK" Click="OkBtn_Click" />
+      <Button Style="{StaticResource Dialog.Button}" Margin="8,0,0,0" Content="Cancel" IsCancel="True" />
+    </StackPanel>
+    <TextBox x:Name="InputBox" />
+  </DockPanel>
+</local:DialogWindow>

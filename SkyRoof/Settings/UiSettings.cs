@@ -30,36 +30,31 @@ namespace SkyRoof
     public SatellitePassesPanelSettings SatellitePassesPanel { get; set; } = new();
     public static string DefaultDockLayout => Encoding.UTF8.GetString(Properties.Resources.default_docking);
 
-    // column widths of Details-view ListViews, keyed by a caller-supplied name so the same
+    // column widths of the tables, keyed by a caller-supplied name so the same
     // control's widths are saved when its panel/form closes and restored when it is recreated
     public Dictionary<string, int[]> ListViewColumnWidths { get; set; } = new();
 
-    public void SaveColumnWidths(string key, ListView listView)
+    // the widths are always saved in pixels, WPF measures in units of 1/96 inch
+    public void SaveColumnWidths(string key, System.Windows.Controls.DataGrid table)
     {
-      ListViewColumnWidths[key] = listView.Columns.Cast<ColumnHeader>().Select(c => c.Width).ToArray();
+      // a table that was never on the screen has no widths yet
+      if (table.Columns.Any(c => c.ActualWidth <= 0)) return;
+
+      double scale = System.Windows.Media.VisualTreeHelper.GetDpi(table).DpiScaleX;
+      ListViewColumnWidths[key] = table.Columns.Select(c => (int)Math.Round(c.ActualWidth * scale)).ToArray();
     }
 
-    public void RestoreColumnWidths(string key, ListView listView)
+    public void RestoreColumnWidths(string key, System.Windows.Controls.DataGrid table)
     {
       if (!ListViewColumnWidths.TryGetValue(key, out var widths)) return;
-      int count = Math.Min(widths.Length, listView.Columns.Count);
-      for (int i = 0; i < count; i++) listView.Columns[i].Width = widths[i];
+
+      double scale = System.Windows.Media.VisualTreeHelper.GetDpi(table).DpiScaleX;
+      int count = Math.Min(widths.Length, table.Columns.Count);
+      for (int i = 0; i < count; i++) table.Columns[i].Width = new(widths[i] / scale);
     }
 
-    // width of the label column of PropertyGrids, keyed by a caller-supplied name
+    // width of the names in the property tables, in pixels, keyed by a caller-supplied name
     public Dictionary<string, int> PropertyGridLabelWidths { get; set; } = new();
-
-    public void SavePropertyGridLabelWidth(string key, PropertyGrid grid)
-    {
-      int width = VE3NEA.PropertyGridEx.GetLabelWidth(grid);
-      if (width > 0) PropertyGridLabelWidths[key] = width;
-    }
-
-    public void RestorePropertyGridLabelWidth(string key, PropertyGrid grid)
-    {
-      if (PropertyGridLabelWidths.TryGetValue(key, out int width))
-        VE3NEA.PropertyGridEx.SetLabelWidth(grid, width);
-    }
 
     // null if there is no old layout
     internal HashSet<string>? GetOpenPanelsFromOldLayout()

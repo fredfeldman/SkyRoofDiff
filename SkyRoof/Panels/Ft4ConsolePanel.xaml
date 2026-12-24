@@ -1,0 +1,148 @@
+<local:WpfPanel x:Class="SkyRoof.Ft4ConsolePanel"
+                xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                xmlns:sys="clr-namespace:System;assembly=System.Runtime"
+                xmlns:ui="urn:uilibrary:wpf"
+                xmlns:local="clr-namespace:SkyRoof"
+                SizeChanged="Panel_SizeChanged">
+  <local:WpfPanel.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="/SkyRoof;component/UiLibrary/PanelStyles.xaml" />
+      </ResourceDictionary.MergedDictionaries>
+
+      <!-- there are many controls in a small area -->
+      <sys:Double x:Key="Ui.ControlHeight">24</sys:Double>
+
+      <Style x:Key="Box" TargetType="Border">
+        <Setter Property="BorderBrush" Value="{DynamicResource Ui.Brush.Border}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="4" />
+      </Style>
+
+      <Style x:Key="SmallButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+        <Setter Property="Padding" Value="4,0" />
+      </Style>
+
+      <!-- the transmitter starts when the mouse button goes down -->
+      <Style x:Key="TxButton" TargetType="Button" BasedOn="{StaticResource SmallButton}">
+        <Setter Property="ClickMode" Value="Press" />
+        <Setter Property="Margin" Value="0,0,6,0" />
+        <EventSetter Event="PreviewKeyDown" Handler="TxButton_PreviewKeyDown" />
+      </Style>
+
+      <Style x:Key="MessageButton" TargetType="Button" BasedOn="{StaticResource SmallButton}">
+        <Setter Property="Margin" Value="2" />
+        <EventSetter Event="Click" Handler="MessageBtn_Click" />
+      </Style>
+    </ResourceDictionary>
+  </local:WpfPanel.Resources>
+
+  <Grid>
+    <Grid.RowDefinitions>
+      <RowDefinition x:Name="TopRow" MinHeight="60" />
+      <RowDefinition Height="Auto" />
+      <RowDefinition x:Name="BottomRow" Height="266" MinHeight="60" />
+    </Grid.RowDefinitions>
+
+    <local:AudioWaterfallWidget x:Name="AudioWaterfall" AutomationProperties.Name="Audio waterfall"
+                                MouseDown="AudioWaterfall_MouseDown" MouseMove="AudioWaterfall_MouseMove" />
+
+    <GridSplitter x:Name="Splitter" Grid.Row="1" Height="5" HorizontalAlignment="Stretch" ResizeBehavior="PreviousAndNext"
+                  AutomationProperties.Name="Waterfall height" />
+
+    <DockPanel Grid.Row="2">
+      <ScrollViewer DockPanel.Dock="Right" Focusable="False" VerticalScrollBarVisibility="Auto">
+        <StackPanel Width="280" Margin="8,8,4,4">
+          <local:Ft4TimeBar x:Name="Ft4TimeBar1" Height="15" Margin="0,0,0,8" AutomationProperties.Name="Time in the slot" />
+
+          <DockPanel Margin="0,0,0,6">
+            <Button x:Name="LogBtn" DockPanel.Dock="Right" Style="{StaticResource SmallButton}" Width="44" Content="Log" IsEnabled="False" Click="LogBtn_Click" />
+            <Button x:Name="EnableTxBtn" Style="{StaticResource TxButton}" Width="76" Content="Enable TX" Click="EnableTxBtn_Click" />
+            <Button x:Name="HaltTxBtn" Style="{StaticResource TxButton}" Width="76" Content="Halt TX" Click="HaltTxBtn_Click" />
+            <Button x:Name="TuneBtn" Style="{StaticResource TxButton}" Content="Tune" Margin="0" HorizontalAlignment="Left" Width="60" Click="TuneBtn_Click" />
+          </DockPanel>
+
+          <DockPanel>
+            <!-- levels -->
+            <DockPanel DockPanel.Dock="Right" Width="26" Margin="6,0,0,0">
+              <local:Ft4AmplitudeBar x:Name="AmplitudeBar" DockPanel.Dock="Top" Width="9" Height="80" ToolTip="RX Amplitude"
+                                     AutomationProperties.Name="RX Amplitude" ToolTipOpening="AmplitudeBar_ToolTipOpening" />
+              <Slider x:Name="TxGainSlider" Orientation="Vertical" HorizontalAlignment="Center" Margin="0,6,0,0" MinHeight="60"
+                      Minimum="-60" Maximum="0" SmallChange="1" LargeChange="5" TickFrequency="1" IsSnapToTickEnabled="True"
+                      AutomationProperties.Name="TX Gain" ToolTip="TX Gain" ValueChanged="TxGainSlider_ValueChanged" />
+            </DockPanel>
+
+            <StackPanel>
+              <Grid Height="82" Margin="0,0,0,8">
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="74" />
+                  <ColumnDefinition />
+                </Grid.ColumnDefinitions>
+
+                <Border Style="{StaticResource Box}" Padding="6,4">
+                  <StackPanel>
+                    <TextBlock x:Name="OddEvenLabel" Text="TX Even" Margin="0,0,0,5" />
+                    <RadioButton x:Name="OddRadioBtn" AutomationProperties.Name="TX Odd" ToolTip="Transmit in the odd slots" Margin="0,0,0,4"
+                                 Checked="OddRadioBtn_CheckedChanged" Unchecked="OddRadioBtn_CheckedChanged">
+                      <Rectangle Width="13" Height="13" Fill="Olive" />
+                    </RadioButton>
+                    <RadioButton x:Name="EvenRadioBtn" AutomationProperties.Name="TX Even" ToolTip="Transmit in the even slots" IsChecked="True">
+                      <Rectangle Width="13" Height="13" Fill="Teal" />
+                    </RadioButton>
+                  </StackPanel>
+                </Border>
+
+                <Border Grid.Column="1" Style="{StaticResource Box}" Padding="6,4" Margin="6,0,0,0">
+                  <Grid VerticalAlignment="Center">
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="Auto" />
+                      <ColumnDefinition />
+                      <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                      <RowDefinition Height="Auto" />
+                      <RowDefinition Height="8" />
+                      <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <TextBlock Text="TX Hz" VerticalAlignment="Center" />
+                    <ui:UiNumericField x:Name="TxSpinner" Grid.Column="1" Margin="6,0" Minimum="50" Maximum="5000" Step="10" Value="1500"
+                                       AutomationProperties.Name="TX audio frequency" PreviewMouseWheel="Spinner_PreviewMouseWheel" ValueChanged="TxSpinner_ValueChanged" />
+                    <Button x:Name="TxToRxBtn" Grid.Column="2" Style="{StaticResource SmallButton}" Width="30" Background="LightGreen" Foreground="Black"
+                            ui:UiIcon.Glyph="{x:Static ui:Glyphs.ChevronDown}" ToolTip="Set RX frequency to TX frequency"
+                            AutomationProperties.Name="Set RX frequency to TX frequency" Click="TxToRxBtn_Click" />
+
+                    <TextBlock Grid.Row="2" Text="RX Hz" VerticalAlignment="Center" />
+                    <ui:UiNumericField x:Name="RxSpinner" Grid.Row="2" Grid.Column="1" Margin="6,0" Minimum="50" Maximum="5000" Step="10" Value="1500"
+                                       AutomationProperties.Name="RX audio frequency" PreviewMouseWheel="Spinner_PreviewMouseWheel" ValueChanged="RxSpinner_ValueChanged" />
+                    <Button x:Name="RxToTxBtn" Grid.Row="2" Grid.Column="2" Style="{StaticResource SmallButton}" Width="30" Background="LightCoral" Foreground="Black"
+                            ui:UiIcon.Glyph="{x:Static ui:Glyphs.ChevronUp}" ToolTip="Set TX frequency to RX frequency"
+                            AutomationProperties.Name="Set TX frequency to RX frequency" Click="RxToTxBtn_Click" />
+                  </Grid>
+                </Border>
+              </Grid>
+
+              <Border Style="{StaticResource Box}" Background="{DynamicResource Ui.Brush.Surface}" Height="26" Padding="4,0" Margin="0,0,0,6">
+                <Viewbox StretchDirection="DownOnly">
+                  <TextBlock x:Name="TxMessageLabel" FontFamily="Courier New" FontSize="16" AutomationProperties.Name="TX message" />
+                </Viewbox>
+              </Border>
+
+              <UniformGrid x:Name="TxMessagesPanel" Columns="3" Margin="-2">
+                <Button Style="{StaticResource MessageButton}" Tag="6" Content="CQ" />
+                <Button Style="{StaticResource MessageButton}" Tag="2" Content="dB" />
+                <Button Style="{StaticResource MessageButton}" Tag="4" Content="RR73" />
+                <Button Style="{StaticResource MessageButton}" Tag="1" Content="DE" />
+                <Button Style="{StaticResource MessageButton}" Tag="3" Content="R-dB" />
+                <Button Style="{StaticResource MessageButton}" Tag="5" Content="73" />
+              </UniformGrid>
+            </StackPanel>
+          </DockPanel>
+        </StackPanel>
+      </ScrollViewer>
+
+      <local:Ft4MessageListWidget x:Name="MessageListWidget" MessageClick="MessageListWidget_MessageClick" />
+    </DockPanel>
+  </Grid>
+</local:WpfPanel>

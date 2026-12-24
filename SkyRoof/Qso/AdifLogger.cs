@@ -39,7 +39,7 @@ namespace SkyRoof
       string path = BuildAdifPath(qso.Utc);
 
       AdifFile adifFile = new();
-      adifFile.Header = new() { ["PROGRAMID"] = Application.ProductName!, ["PROGRAMVERSION"] = Utils.GetVersionNumber() };
+      adifFile.Header = new() { ["PROGRAMID"] = Utils.GetProductName(), ["PROGRAMVERSION"] = Utils.GetVersionNumber() };
       adifFile.AppendToFile(path, qso.ToAdifEntry());
     }
 

@@ -12,6 +12,10 @@ namespace VE3NEA
     private IntPtr Device;
     internal bool Present;
 
+    // for the list of devices, not saved
+    [JsonIgnore]
+    public bool IsPresent => Present;
+
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public string Name { get => KwArgs.GetValueOrDefault("label") ?? "<no label>"; }
     public SoapySdrArgs KwArgs;

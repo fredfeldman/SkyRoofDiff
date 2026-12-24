@@ -5,6 +5,8 @@ using WsjtxUtils.WsjtxMessages.QsoParsing;
 
 namespace SkyRoof
 {
+  using Brush = System.Windows.Media.Brush;
+
   public enum DecodedItemType { Separator, TxMessage, RxMessage };
 
   public class DecodedItem
@@ -15,7 +17,8 @@ namespace SkyRoof
     {
       public string text;
       public bool Underlined;
-      public Brush bgBrush = Brushes.Transparent;
+      // null means that the token has no background of its own
+      public Brush? bgBrush;
       // null means "the ink the painter picks for the surface under this token": the system text
       // color on the console's own background, black on the user's fixed row and chip colors
       public Brush? fgBrush;
@@ -125,15 +128,15 @@ namespace SkyRoof
 
         // the last two tokens are "?" and Ap
         Tokens[Tokens.Count - 2].bgBrush = Decode.LowConfidence ?
-          new SolidBrush(settings.BkColors.Ap) : Brushes.Transparent;
+          WpfBrushes.Create(settings.BkColors.Ap) : null;
         Tokens[Tokens.Count - 1].bgBrush = Tokens[Tokens.Count - 1].text == "  " ?
-          Brushes.Transparent : new SolidBrush(settings.BkColors.Ap);
+          null : WpfBrushes.Create(settings.BkColors.Ap);
 
         // CQ words
         if (!FromMe)
           for (int i = 2; i < Tokens.Count; i++)
             if (CqWords.Contains(Tokens[i].text))
-              Tokens[i].bgBrush = new SolidBrush(settings.BkColors.CqWord);
+              Tokens[i].bgBrush = WpfBrushes.Create(settings.BkColors.CqWord);
       }
     }
 
@@ -153,22 +156,22 @@ namespace SkyRoof
         WkdStatus = qso.StatusString;
 
       if (!string.IsNullOrEmpty(qso.BackColor))
-        callToken.bgBrush = new SolidBrush(ColorTranslator.FromHtml(qso.BackColor));
+        callToken.bgBrush = WpfBrushes.Create(ColorTranslator.FromHtml(qso.BackColor));
 
       if (!string.IsNullOrEmpty(qso.ForeColor))
-        callToken.fgBrush = new SolidBrush(ColorTranslator.FromHtml(qso.ForeColor));
+        callToken.fgBrush = WpfBrushes.Create(ColorTranslator.FromHtml(qso.ForeColor));
     }
 
-    private static Brush BrushFromSnr(int? snr, Color color)
+    private static Brush? BrushFromSnr(int? snr, Color color)
     {
-      if (snr == null) return Brushes.Transparent;
+      if (snr == null) return null;
 
       float snrFraction = 0.2f * Math.Min(1, (24 + (int)snr) / 24f);
       snrFraction = 0.99f - snrFraction;
 
       var hsl = ColorSpaceHelper.RGBtoHSL(color);
       hsl = new HSL(hsl.Hue, hsl.Saturation, snrFraction);
-      return new SolidBrush(ColorSpaceHelper.HSLtoColor(hsl));
+      return WpfBrushes.Create(ColorSpaceHelper.HSLtoColor(hsl));
     }
 
     public string ToArchiveString(double frequency, string satellite)

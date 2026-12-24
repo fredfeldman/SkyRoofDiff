@@ -1,0 +1,82 @@
+<local:WpfPanel x:Class="SkyRoof.QsoEntryPanel"
+                xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                xmlns:ui="urn:uilibrary:wpf"
+                xmlns:local="clr-namespace:SkyRoof">
+  <local:WpfPanel.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="/SkyRoof;component/UiLibrary/PanelStyles.xaml" />
+      </ResourceDictionary.MergedDictionaries>
+
+      <Style TargetType="local:QsoField">
+        <Setter Property="Width" Value="186" />
+        <Setter Property="Margin" Value="2" />
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="Background" Value="{DynamicResource Ui.Brush.AccentSubtle}" />
+        <Setter Property="Template">
+          <Setter.Value>
+            <ControlTemplate TargetType="local:QsoField">
+              <Border Background="{TemplateBinding Background}" CornerRadius="{DynamicResource Ui.CornerRadius}" Padding="6,1,1,1">
+                <DockPanel>
+                  <TextBlock Width="44" VerticalAlignment="Center" FontSize="{DynamicResource Ui.FontSize.Small}" Text="{TemplateBinding Header}" />
+                  <Border x:Name="Ring" BorderThickness="2" BorderBrush="Transparent" CornerRadius="{DynamicResource Ui.CornerRadius}">
+                    <ContentPresenter TextElement.FontFamily="Consolas, Courier New" TextElement.FontSize="15" />
+                  </Border>
+                </DockPanel>
+              </Border>
+              <ControlTemplate.Triggers>
+                <Trigger Property="IsEdited" Value="True">
+                  <Setter TargetName="Ring" Property="BorderBrush" Value="{DynamicResource Ui.Brush.Accent}" />
+                </Trigger>
+              </ControlTemplate.Triggers>
+            </ControlTemplate>
+          </Setter.Value>
+        </Setter>
+      </Style>
+    </ResourceDictionary>
+  </local:WpfPanel.Resources>
+
+  <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+    <WrapPanel x:Name="FieldsPanel" Margin="2">
+      <local:QsoField x:Name="UtcField" Header="UTC" Field="UTC" Cursor="Hand" ToolTip="Click to stop or start the clock" MouseLeftButtonDown="UtcField_MouseLeftButtonDown">
+        <local:UtcTextBox x:Name="UtcEdit" ToolTip="MM/dd HH:mm" TextChanged="UtcEdit_TextChanged" PreviewKeyDown="UtcEdit_PreviewKeyDown" />
+      </local:QsoField>
+      <local:QsoField x:Name="BandField" Header="BAND" Field="BAND">
+        <local:EditableComboBox x:Name="BandComboBox" TextEdited="Field_Changed" />
+      </local:QsoField>
+      <local:QsoField x:Name="ModeField" Header="MODE" Field="MODE">
+        <local:EditableComboBox x:Name="ModeComboBox" TextEdited="Field_Changed" />
+      </local:QsoField>
+      <local:QsoField x:Name="SatField" Header="SAT" Field="SAT">
+        <local:EditableComboBox x:Name="SatComboBox" TextEdited="Field_Changed" />
+      </local:QsoField>
+      <local:QsoField x:Name="CallField" Header="CALL" Field="CALL">
+        <TextBox x:Name="CallEdit" CharacterCasing="Upper" TextChanged="Field_Changed" />
+      </local:QsoField>
+      <local:QsoField x:Name="GridField" Header="GRID" Field="GRID">
+        <TextBox x:Name="GridEdit" CharacterCasing="Upper" TextChanged="Field_Changed" />
+      </local:QsoField>
+      <local:QsoField x:Name="StateField" Header="STATE" Field="STATE">
+        <local:EditableComboBox x:Name="StateComboBox" TextEdited="Field_Changed" />
+      </local:QsoField>
+      <local:QsoField x:Name="SentField" Header="SENT" Field="SENT">
+        <TextBox x:Name="SentEdit" CharacterCasing="Upper" TextChanged="Field_Changed" />
+      </local:QsoField>
+      <local:QsoField x:Name="RecvField" Header="RECV" Field="RECV">
+        <TextBox x:Name="RecvEdit" CharacterCasing="Upper" TextChanged="Field_Changed" />
+      </local:QsoField>
+      <local:QsoField x:Name="NameField" Header="NAME" Field="NAME">
+        <TextBox x:Name="NameEdit" TextChanged="Field_Changed" />
+      </local:QsoField>
+      <local:QsoField x:Name="NotesField" Header="NOTES" Field="NOTES">
+        <TextBox x:Name="NotesEdit" TextChanged="Field_Changed" />
+      </local:QsoField>
+
+      <StackPanel Orientation="Horizontal" Margin="2" VerticalAlignment="Center">
+        <Button Content="Save" Width="80" Margin="0,0,6,0" Style="{StaticResource Ui.Button.Primary}" Click="LogBtn_Click" />
+        <Button Content="Clear" Width="80" Click="ClearBtn_Click" />
+      </StackPanel>
+    </WrapPanel>
+  </ScrollViewer>
+</local:WpfPanel>
