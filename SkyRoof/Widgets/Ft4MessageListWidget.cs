@@ -60,13 +60,13 @@ namespace SkyRoof
       Font messageFont = new Font(listBox.Font.Name, sett.FontSize);
       listBox.Font = messageFont;
       listBox.ItemHeight = messageFont.Height;
-      listBox.ForeColor = SystemColors.WindowText;
+      listBox.ForeColor = UiColors.WindowText;
 
       // bg colors
-      listBox.BackColor = SystemColors.Window;
+      listBox.BackColor = UiColors.Window;
       SeparatorBkBrush = new SolidBrush(sett.BkColors.Separator);
       TxBkBrush = new SolidBrush(sett.BkColors.TxMessage);
-      RxBkBrush = SystemBrushes.Window;
+      RxBkBrush = UiBrushes.Window;
       ToMeBkBrush = new SolidBrush(sett.BkColors.ToMe);
       FromMeBkBrush = new SolidBrush(sett.BkColors.FromMe);
       HotBkBrush = new SolidBrush(sett.BkColors.Hot);
@@ -189,7 +189,7 @@ namespace SkyRoof
       else if (AutoScrollMode)
         Invoke(listBox.ScrollToBottom);
 
-      BackColor = Frozen ? Color.Blue : SystemColors.Control;
+      BackColor = Frozen ? Color.Blue : UiColors.Control;
     }
 
     private void FreezeTimer_Elapsed(object? sender, ElapsedEventArgs e)
@@ -354,7 +354,7 @@ namespace SkyRoof
       // text ink: the system color only on the console's own background. Every other row color is a
       // fixed user color, light in both themes, so the text on it stays black
       Brush inkBrush = bgBrush == RxBkBrush
-        ? SystemBrushes.WindowText : Brushes.Black; // fixed: the other row colors are light user colors
+        ? UiBrushes.WindowText : Brushes.Black; // fixed: the other row colors are light user colors
 
       // hot item
       if (item == HotItem)

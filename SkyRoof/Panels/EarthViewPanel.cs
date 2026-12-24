@@ -38,13 +38,14 @@ namespace SkyRoof
     private readonly Color PolygonColor = Color.FromArgb(230, 0, 110, 255);
 
 
-    public EarthViewPanel() { InitializeComponent(); }
+    public EarthViewPanel() { InitializeComponent(); UiStyle.Apply(this); }
 
     public EarthViewPanel(Context ctx)
     {
       this.ctx = ctx;
       Log.Information("Creating EarthViewPanel");
       InitializeComponent();
+      UiStyle.Apply(this);
 
       ctx.EarthViewPanel = this;
       ctx.MainForm.EarthViewMNU.Checked = true;

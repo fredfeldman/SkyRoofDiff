@@ -17,6 +17,7 @@
     public AmsatReportDialog()
     {
       InitializeComponent();
+      UiStyle.Apply(this);
     }
 
     public static void SendReport(Context ctx, SatnogsDbSatellite satellite, string? preferredEntryToken = null)

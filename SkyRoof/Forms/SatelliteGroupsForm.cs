@@ -30,6 +30,7 @@ namespace SkyRoof
     public SatelliteGroupsForm()
     {
       InitializeComponent();
+      UiStyle.Apply(this);
     }
 
 

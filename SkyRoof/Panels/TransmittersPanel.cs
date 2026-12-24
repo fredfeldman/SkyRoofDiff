@@ -16,6 +16,7 @@ namespace SkyRoof
     public TransmittersPanel()
     {
       InitializeComponent();
+      UiStyle.Apply(this);
     }
 
     public TransmittersPanel(Context ctx)
@@ -24,6 +25,7 @@ namespace SkyRoof
       this.ctx = ctx;
 
       InitializeComponent();
+      UiStyle.Apply(this);
 
       ctx.TransmittersPanel = this;
       ctx.MainForm.TransmittersMNU.Checked = true;

@@ -9,6 +9,7 @@ namespace SkyRoof
     public AboutBox()
     {
       InitializeComponent();
+      UiStyle.Apply(this);
       WebsiteLabel.LinkColor = Theme.Link;
       Text = $"About {Utils.GetAppName()}";
       label1.Text = Utils.GetVersionString();

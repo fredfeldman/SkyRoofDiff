@@ -104,6 +104,7 @@ namespace SkyRoof
     public SignalParamsDialog()
     {
       InitializeComponent();
+      UiStyle.Apply(this);
       WireDots();
       SetupResetMenu();
       // wired here rather than in the designer: the button keeps its DialogResult.Cancel (which closes the
@@ -613,7 +614,7 @@ namespace SkyRoof
       StoppedExplicitly = true;
       EndSearchDisplay(true);
       CountdownText = null;
-      SetStatus(reason, SystemColors.ControlText);
+      SetStatus(reason, UiColors.ControlText);
     }
 
     /// <summary>Progress line (§7 P2/P3). The search spends most of a pass waiting for the next burst, so
@@ -624,7 +625,7 @@ namespace SkyRoof
     {
       CountdownText = null;
       SetStatus(analyzing ? "analyzing" : $"waiting: {analyzed} analyzed, {skipped} skipped",
-        SystemColors.ControlText);
+        UiColors.ControlText);
     }
 
     /// <summary>

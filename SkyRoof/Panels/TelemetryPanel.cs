@@ -563,6 +563,7 @@ namespace SkyRoof
     public TelemetryPanel()
     {
       InitializeComponent();
+      UiStyle.Apply(this);
     }
 
     public TelemetryPanel(Context ctx)
@@ -571,6 +572,7 @@ namespace SkyRoof
       this.ctx = ctx;
 
       InitializeComponent();
+      UiStyle.Apply(this);
 
       // gear button: draw the icon as an Awesome-font glyph so its state is shown via the foreground color
       SettingsButton.Image = null;
@@ -682,7 +684,7 @@ namespace SkyRoof
       FormatValidated = false;
       OverrideSaved = false;
       UpdateUploadHold();
-      SettingsButton.ForeColor = SystemColors.GrayText;
+      SettingsButton.ForeColor = UiColors.GrayText;
 
       if (Terrestrial) SatNameLabel.Text = "Terrestrial";
       else SatNameLabel.Text = $"{Satellite!.name}  {Transmitter!.description}";
@@ -1523,7 +1525,7 @@ namespace SkyRoof
     {
       bool userChange = UserChangedFields.Count > 0 || FormatOverrideId != null;
       bool pipelineFound = PipelineFound("Baud") || PipelineFound("Deviation") || PipelineFound("Differential");
-      if (!userChange && !pipelineFound) { SettingsButton.ForeColor = SystemColors.GrayText; return; }
+      if (!userChange && !pipelineFound) { SettingsButton.ForeColor = UiColors.GrayText; return; }
 
       bool demodOk = UserChangedFields.Count == 0 || DemodValidated;
       bool formatOk = FormatOverrideId == null || FormatValidated;
@@ -1642,7 +1644,7 @@ namespace SkyRoof
       string title = snapshot.Transmitter == null ? DescribeTerrestrial(snapshot.TerrestrialHz)
         : $"{snapshot.Transmitter.Satellite.name}  {snapshot.Transmitter.description}";
       var passNode = new TreeNode($"{ClockWidget.Stamp(DateTime.UtcNow, "yyyy-MM-dd HH:mm")} {title}");
-      if (grayUntilContent) passNode.ForeColor = SystemColors.GrayText;
+      if (grayUntilContent) passNode.ForeColor = UiColors.GrayText;
       var txPassInfo = new TxPassInfo(snapshot.Transmitter, orbit, snapshot.TerrestrialHz);
       txPassInfo.SignalParams = snapshot.SignalParams;
       passNode.Tag = txPassInfo;
@@ -3064,8 +3066,8 @@ namespace SkyRoof
       // unsupported, silently - the user installs it manually, there is no in-app prompt or download
       else if (IsFmDecodable() && !IsTelemetryDecodable() && !IsSstvDecodable() && !FmModelPresent)
         UpdateStatusLabel(DescribeUnsupported(), Color.Red);
-      else if (!Terrestrial && !SatAboveHorizon) UpdateStatusLabel("satellite below horizon", SystemColors.ControlText);
-      else UpdateStatusLabel($"ready to decode{DescribeBranches()}", SystemColors.ControlText);
+      else if (!Terrestrial && !SatAboveHorizon) UpdateStatusLabel("satellite below horizon", UiColors.ControlText);
+      else UpdateStatusLabel($"ready to decode{DescribeBranches()}", UiColors.ControlText);
     }
 
     // Name what is actually unsupported about the SELECTED transmitter instead of blaming the telemetry

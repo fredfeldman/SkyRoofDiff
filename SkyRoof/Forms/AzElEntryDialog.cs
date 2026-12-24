@@ -9,6 +9,7 @@ namespace SkyRoof
     public AzElEntryDialog()
     {
       InitializeComponent();
+      UiStyle.Apply(this);
     }
 
     public void Open(Context ctx)

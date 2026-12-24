@@ -15,12 +15,14 @@ namespace SkyRoof
     public SdrDevicesDialog()
     {
       InitializeComponent();
+      UiStyle.Apply(this);
     }
 
     public SdrDevicesDialog(Context ctx)
     {
       this.ctx = ctx;
       InitializeComponent();
+      UiStyle.Apply(this);
 
       using (var ms = new MemoryStream(Properties.Resources.radio_button_on)) { RadioOnImage = Image.FromStream(ms); }
       using (var ms = new MemoryStream(Properties.Resources.radio_button_off)) { RadioOffImage = Image.FromStream(ms); }
@@ -115,7 +117,7 @@ namespace SkyRoof
     private void listBox1_DrawItem(object sender, DrawItemEventArgs e)
     {
       var selected = (e.State & DrawItemState.Selected) == DrawItemState.Selected;
-      Brush brush = selected ? SystemBrushes.Highlight : SystemBrushes.Window;
+      Brush brush = selected ? UiBrushes.Highlight : UiBrushes.Window;
       e.Graphics.FillRectangle(brush, e.Bounds);
 
       if (e.Index < 0 || e.Index >= Devices.Count) return;
@@ -123,8 +125,8 @@ namespace SkyRoof
       var image = e.Index == listBox1.SelectedIndex ? RadioOnImage : RadioOffImage;
       e.Graphics.DrawImage(image, e.Bounds.Left, e.Bounds.Top);
 
-      brush = !Devices[e.Index].Present ? SystemBrushes.GrayText
-        : selected ? SystemBrushes.HighlightText : SystemBrushes.WindowText;
+      brush = !Devices[e.Index].Present ? UiBrushes.GrayText
+        : selected ? UiBrushes.HighlightText : UiBrushes.WindowText;
       e.Graphics.DrawString(Devices[e.Index].Name, listBox1.Font, brush, e.Bounds.Left + image.Width, e.Bounds.Top);
     }
 

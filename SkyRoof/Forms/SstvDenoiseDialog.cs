@@ -42,6 +42,7 @@ namespace SkyRoof
     public SstvDenoiseDialog()
     {
       InitializeComponent();
+      UiStyle.Apply(this);
     }
 
     /// <summary>Open on one image. <paramref name="planes"/> is the event's raw reconstruction, which is

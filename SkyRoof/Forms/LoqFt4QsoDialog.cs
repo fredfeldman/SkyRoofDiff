@@ -13,6 +13,7 @@ namespace SkyRoof
     public LoqFt4QsoDialog(Context ctx, QsoInfo qso)
     {
       InitializeComponent();
+      UiStyle.Apply(this);
 
       this.ctx = ctx;
       this.qso = qso;

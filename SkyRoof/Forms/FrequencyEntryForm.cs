@@ -22,6 +22,7 @@ namespace SkyRoof
     public FrequencyEntryForm()
     {
       InitializeComponent();
+      UiStyle.Apply(this);
     }
 
     private void ComboBox_KeyPress(object sender, KeyPressEventArgs e)

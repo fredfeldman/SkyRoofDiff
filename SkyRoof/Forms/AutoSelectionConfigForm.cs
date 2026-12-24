@@ -37,6 +37,7 @@ namespace SkyRoof
     public AutoSelectionConfigForm(Context ctx)
     {
       InitializeComponent();
+      UiStyle.Apply(this);
 
       this.ctx = ctx;
       RotationTree.StateImageList = BuildStateImages();

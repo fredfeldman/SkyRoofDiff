@@ -20,13 +20,14 @@ namespace SkyRoof
     private readonly Brush PinkBrush = new SolidBrush(Color.FromArgb(50, 255, 0, 0));
 
 
-    public SkyViewPanel() { InitializeComponent(); }
+    public SkyViewPanel() { InitializeComponent(); UiStyle.Apply(this); }
 
     public SkyViewPanel(Context ctx)
     {
       Log.Information("Creating SkyViewPanel");
       this.ctx = ctx;
       InitializeComponent();
+      UiStyle.Apply(this);
       
       ctx.SkyViewPanel = this;
       ctx.MainForm.SkyViewMNU.Checked = true;
@@ -40,7 +41,7 @@ namespace SkyRoof
       using (var ms = new MemoryStream(Properties.Resources.arrow)) { ArrowImage = Image.FromStream(ms); }
       using (var ms = new MemoryStream(Properties.Resources.satellite)) { SatImage = Image.FromStream(ms); }
 
-      FlowPanel.BackColor = SystemColors.Window;
+      FlowPanel.BackColor = UiColors.Window;
 
       Utils.SetDoubleBuffered(DrawPanel, true);
     }
@@ -159,13 +160,13 @@ namespace SkyRoof
       Radius = Math.Min(radiusX, radiusY);
 
       // fill bg
-      g.FillRectangle(SystemBrushes.Window, DrawPanel.ClientRectangle);
+      g.FillRectangle(UiBrushes.Window, DrawPanel.ClientRectangle);
       RectangleF rect = new RectangleF(Center.X - Radius, Center.Y - Radius, 2 * Radius, 2 * Radius);
       var brush = OrbitRadioBtn.Checked ? SilverBrush : BlueBrush;
       g.FillEllipse(brush, rect);
 
       // circles
-      var pen = OrbitRadioBtn.Checked ? SystemPens.GrayText : Pens.Teal;
+      var pen = OrbitRadioBtn.Checked ? UiPens.GrayText : Pens.Teal;
       for (float r = Radius / 3; r <= 1.1 * Radius; r += Radius / 3)
       {
         rect = new RectangleF(Center.X - r, Center.Y - r, 2 * r, 2 * r);
@@ -177,7 +178,7 @@ namespace SkyRoof
       g.DrawLine(pen, Center.X, Center.Y - Radius, Center.X, Center.Y + Radius);
 
       // compass labels, in the grid's color
-      var labelBrush = OrbitRadioBtn.Checked ? SystemBrushes.GrayText : Brushes.Teal;
+      var labelBrush = OrbitRadioBtn.Checked ? UiBrushes.GrayText : Brushes.Teal;
       g.DrawString("N", DrawPanel.Font, labelBrush, Center.X - sizeN.Width / 2, Center.Y - Radius - sizeN.Height - 2);
       g.DrawString("S", DrawPanel.Font, labelBrush, Center.X - sizeS.Width / 2, Center.Y + Radius + 2);
       g.DrawString("E", DrawPanel.Font, labelBrush, Center.X + Radius + 2, Center.Y - sizeE.Height / 2);
@@ -258,7 +259,7 @@ namespace SkyRoof
       var offset = SatImage.Height / 3f * scale;
       var rect = new RectangleF(location.X + offset, location.Y - size.Height - offset, size.Width, size.Height);
       if (rect.Right > DrawPanel.Width) rect.X -= 2 * offset + size.Width;
-      g.DrawString(text, font, SystemBrushes.WindowText, rect);
+      g.DrawString(text, font, UiBrushes.WindowText, rect);
       SatLabelRects[rect] = pass;
     }
 

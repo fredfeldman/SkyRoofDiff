@@ -20,11 +20,13 @@ namespace SkyRoof
     public Ft4ConsolePanel()
     {
       InitializeComponent();
+      UiStyle.Apply(this);
     }
 
     public Ft4ConsolePanel(Context ctx)
     {
       InitializeComponent();
+      UiStyle.Apply(this);
 
       this.ctx = ctx;
       MessageListWidget.ctx = ctx;
@@ -383,16 +385,12 @@ namespace SkyRoof
       TxMessageLabel.Text = Sequencer.Message;
     }
 
-    // a Button drawn by the themed renderer ignores its BackColor, and in dark mode every button
-    // takes that path - which is where the active-button color went. Only the flat renderer fills
-    // with BackColor unconditionally, so the marked state switches to it and back
+    // UiButtonPainter fills a button with its BackColor when that is not the default one
     private static void MarkButton(Button btn, bool active, Color color)
     {
-      btn.FlatStyle = active ? FlatStyle.Flat : FlatStyle.Standard;
-      btn.UseVisualStyleBackColor = !active;
-      btn.BackColor = active ? color : SystemColors.Control;
+      btn.BackColor = active ? color : UiColors.Control;
       // the mark colors are light in both themes, so the caption on them is black in both
-      btn.ForeColor = active ? Color.Black : SystemColors.ControlText; // fixed: on the light mark
+      btn.ForeColor = active ? Color.Black : UiColors.ControlText; // fixed: on the light mark
     }
 
 

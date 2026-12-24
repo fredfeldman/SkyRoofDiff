@@ -26,13 +26,14 @@ namespace SkyRoof
 
 
 
-    public TimelinePanel() { InitializeComponent(); } // for visual designer
+    public TimelinePanel() { InitializeComponent(); UiStyle.Apply(this); } // for visual designer
 
     public TimelinePanel(Context ctx)
     {
       Log.Information("Creating TimelinePanel");
       this.ctx = ctx;
       InitializeComponent();
+      UiStyle.Apply(this);
       
       ctx.TimelinePanel = this;
       ctx.MainForm.TimelineMNU.Checked = true;
@@ -98,7 +99,7 @@ namespace SkyRoof
       ScaleHeight = textHeight * 2 + 7;
       TopMargin = textHeight;
       rect = new RectangleF(0, ClientSize.Height - ScaleHeight, ClientSize.Width, ScaleHeight);
-      g.FillRectangle(SystemBrushes.Control, rect);
+      g.FillRectangle(UiBrushes.Control, rect);
 
       // past time shadow
       float x = TimeToPixel(now, now);
@@ -123,7 +124,7 @@ namespace SkyRoof
       {
         var date2 = date1.AddDays(1);
         x2 = Math.Min(ClientSize.Width, TimeToPixel(date2, now));
-        g.DrawLine(SystemPens.ControlText, x2, ClientSize.Height - ScaleHeight, x2, ClientSize.Height);
+        g.DrawLine(UiPens.ControlText, x2, ClientSize.Height - ScaleHeight, x2, ClientSize.Height);
 
         // the date names the zone the whole scale is drawn in. Where the day is too narrow for
         // that, the date alone is shown rather than nothing
@@ -139,7 +140,7 @@ namespace SkyRoof
         }
 
         if (x2 - x1 > size.Width + 15)
-          g.DrawString(label, Font, SystemBrushes.ControlText, (x1 + x2 - size.Width) / 2, ClientSize.Height - size.Height - 1);
+          g.DrawString(label, Font, UiBrushes.ControlText, (x1 + x2 - size.Width) / 2, ClientSize.Height - size.Height - 1);
 
         date1 = date2;
         x1 = Math.Max(-1, x2);
@@ -171,7 +172,7 @@ namespace SkyRoof
       var x = TimeToPixel(time, now);
       while (x < ClientSize.Width)
       {
-        g.DrawLine(SystemPens.ControlText, x, ClientSize.Height - ScaleHeight, x, ClientSize.Height - ScaleHeight + 5);
+        g.DrawLine(UiPens.ControlText, x, ClientSize.Height - ScaleHeight, x, ClientSize.Height - ScaleHeight + 5);
         time = time.Add(smallStep);
         x = TimeToPixel(time, now);
       }
@@ -184,9 +185,9 @@ namespace SkyRoof
         string label = $"{time:HH:mm}";
         var size = TextRenderer.MeasureText(label, Font, Size, TextFormatFlags.NoPadding);
         size.Width += 3;
-        g.DrawString(label, Font, SystemBrushes.ControlText, x - size.Width / 2, ClientSize.Height - ScaleHeight + 7);
+        g.DrawString(label, Font, UiBrushes.ControlText, x - size.Width / 2, ClientSize.Height - ScaleHeight + 7);
 
-        g.DrawLine(SystemPens.ControlText, x, ClientSize.Height - ScaleHeight, x, ClientSize.Height - ScaleHeight + 10);
+        g.DrawLine(UiPens.ControlText, x, ClientSize.Height - ScaleHeight, x, ClientSize.Height - ScaleHeight + 10);
         time = time.Add(step);
         x = TimeToPixel(time, now);
       }
@@ -198,8 +199,8 @@ namespace SkyRoof
       float dy = (y - TopMargin) / 3;
       for (int el = 0; el <= 90; el += 30)
       {
-        g.DrawLine(SystemPens.WindowText, 0, y, 7, y);
-        g.DrawString($"{el:00}°", Font, SystemBrushes.WindowText, 8, y - TopMargin);
+        g.DrawLine(UiPens.WindowText, 0, y, 7, y);
+        g.DrawString($"{el:00}°", Font, UiBrushes.WindowText, 8, y - TopMargin);
         y -= dy;
       }
     }
@@ -264,7 +265,7 @@ namespace SkyRoof
           y0 - (float)pass.MaxElevation * scaleY - size.Height,
           size.Width + 1, size.Height); // without +1 the last char is sometimes truncated
 
-        g.DrawString(text, Font, SystemBrushes.WindowText, rect.Left, rect.Top);
+        g.DrawString(text, Font, UiBrushes.WindowText, rect.Left, rect.Top);
         SatLabelRects[rect] = pass;
       }
     }

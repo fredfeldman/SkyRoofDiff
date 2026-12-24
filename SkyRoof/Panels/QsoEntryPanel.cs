@@ -18,6 +18,7 @@ namespace SkyRoof
     public QsoEntryPanel()
     {
       InitializeComponent();
+      UiStyle.Apply(this);
     }
 
     public QsoEntryPanel(Context ctx)
@@ -25,6 +26,7 @@ namespace SkyRoof
       this.ctx = ctx;
       Log.Information("Creating QsoEntryPanel");
       InitializeComponent();
+      UiStyle.Apply(this);
 
       ApplySettings();
 
@@ -61,8 +63,8 @@ namespace SkyRoof
       SetReport();
 
       CallEdit.Text = GridEdit.Text = NameEdit.Text = NotesEdit.Text = string.Empty;
-      CallEdit.BackColor = SystemColors.Window;
-      CallEdit.ForeColor = SystemColors.WindowText;
+      CallEdit.BackColor = UiColors.Window;
+      CallEdit.ForeColor = UiColors.WindowText;
       StateComboBox.SelectedIndex = -1;
 
       Changing = false;
@@ -315,8 +317,8 @@ namespace SkyRoof
       // field is empty. That is "unstyled", not a status color, so let the theme paint it instead
       bool unstyled = string.Equals(qso.BackColor, "#FFFFFF", StringComparison.OrdinalIgnoreCase);
 
-      CallEdit.BackColor = unstyled ? SystemColors.Window : ColorTranslator.FromHtml(qso.BackColor);
-      CallEdit.ForeColor = unstyled ? SystemColors.WindowText : ColorTranslator.FromHtml(qso.ForeColor);
+      CallEdit.BackColor = unstyled ? UiColors.Window : ColorTranslator.FromHtml(qso.BackColor);
+      CallEdit.ForeColor = unstyled ? UiColors.WindowText : ColorTranslator.FromHtml(qso.ForeColor);
       toolTip1.SetToolTip(CallEdit, qso.StatusString);
     }
 

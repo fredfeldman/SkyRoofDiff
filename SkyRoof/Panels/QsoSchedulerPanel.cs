@@ -39,6 +39,7 @@ namespace SkyRoof
     public QsoSchedulerPanel()
     {
       InitializeComponent();
+      UiStyle.Apply(this);
     }
 
     public QsoSchedulerPanel(Context ctx)
@@ -46,6 +47,7 @@ namespace SkyRoof
       Log.Information("Creating QsoScheduler");
       this.ctx = ctx;
       InitializeComponent();
+      UiStyle.Apply(this);
 
       ctx.QsoSchedulerPanel = this;
       ctx.MainForm.QsoSchedulerMNU.Checked = true;
@@ -69,7 +71,7 @@ namespace SkyRoof
     private void DxSquareEdit_TextChanged(object sender, EventArgs e)
     {
       bool ok = GridSquare.IsValid(DxSquareEdit.Text.Trim());
-      DxSquareEdit.BackColor = ok ? SystemColors.Window : Color.FromArgb(0xFF, 0xDD, 0xDD);
+      DxSquareEdit.BackColor = ok ? UiColors.Window : Color.FromArgb(0xFF, 0xDD, 0xDD);
 
       UpdatePredictions();
     }
@@ -257,7 +259,7 @@ namespace SkyRoof
       string text = overlap.Satellite.name;
       var size = e.Graphics.MeasureString(text, BoldFont);
       var rect = new RectangleF(e.Bounds.X, e.Bounds.Y, size.Width, size.Height);
-      Brush brush = SystemBrushes.Window;
+      Brush brush = UiBrushes.Window;
       if (overlap.Satellite.Flags.HasFlag(SatelliteFlags.Uhf)) brush = Theme.UhfTintBrush;
       else if (overlap.Satellite.Flags.HasFlag(SatelliteFlags.Vhf)) brush = Theme.VhfTintBrush;
       e.Graphics.FillRectangle(brush, rect);
@@ -267,7 +269,7 @@ namespace SkyRoof
       text = $"#{overlap.OrbitNumber}";
       size = e.Graphics.MeasureString(text, PredictionList.Font);
       rect = new RectangleF(rect.Right + 10, rect.Y, size.Width, size.Height);
-      e.Graphics.DrawString(text, PredictionList.Font, SystemBrushes.WindowText, rect);
+      e.Graphics.DrawString(text, PredictionList.Font, UiBrushes.WindowText, rect);
 
       // start/end time for the common segment
       text = overlap.Geostationary ? "Geostationary" :
@@ -275,7 +277,7 @@ namespace SkyRoof
         $"{ClockWidget.FromUtc(overlap.CommonEnd):HH:mm:ss} {ClockWidget.Suffix}";
       size = e.Graphics.MeasureString(text, PredictionList.Font);
       rect = new RectangleF(e.Bounds.X, e.Bounds.Y + e.Bounds.Height - size.Height - 2, size.Width, size.Height);
-      e.Graphics.DrawString(text, PredictionList.Font, SystemBrushes.WindowText, rect);
+      e.Graphics.DrawString(text, PredictionList.Font, UiBrushes.WindowText, rect);
 
       // duration of common segment + max elevation per station
       string elevText = $"Me: {overlap.MyMaxElevation:F0}°, DX: {overlap.DxMaxElevation:F0}°";
@@ -283,11 +285,11 @@ namespace SkyRoof
         elevText : $"{Utils.TimespanToString(overlap.CommonEnd - overlap.CommonStart, false)}   {elevText}";
       size = e.Graphics.MeasureString(text, PredictionList.Font);
       rect = new RectangleF(e.Bounds.X + w - size.Width, e.Bounds.Y + e.Bounds.Height - size.Height - 2, size.Width, size.Height);
-      e.Graphics.DrawString(text, PredictionList.Font, SystemBrushes.WindowText, rect);
+      e.Graphics.DrawString(text, PredictionList.Font, UiBrushes.WindowText, rect);
 
       // wait time to start of common segment
       text = now ? "Now" : $"in {Utils.TimespanToString(overlap.CommonStart - DateTime.UtcNow)}";
-      brush = now ? Theme.NowBrush : SystemBrushes.WindowText;
+      brush = now ? Theme.NowBrush : UiBrushes.WindowText;
       size = e.Graphics.MeasureString(text, BoldFont);
       rect = new RectangleF(e.Bounds.X + w - size.Width, e.Bounds.Y, size.Width, size.Height);
       e.Graphics.DrawString(text, BoldFont, brush, rect);
@@ -298,7 +300,7 @@ namespace SkyRoof
 
       // item separator
       var sep = new RectangleF(e.Bounds.X, e.Bounds.Y + h, e.Bounds.Width, 1);
-      e.Graphics.FillRectangle(SystemBrushes.ControlDark, sep);
+      e.Graphics.FillRectangle(UiBrushes.ControlDark, sep);
     }
 
     private void DrawMiniSkyView(Graphics g, RectangleF rect, PointF[] path)

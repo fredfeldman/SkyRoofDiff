@@ -14,6 +14,7 @@ namespace SkyRoof
     public SatelliteDetailsPanel()
     {
       InitializeComponent();
+      UiStyle.Apply(this);
       SetLinkColors();
     }
     public SatelliteDetailsPanel(Context ctx)
@@ -22,6 +23,7 @@ namespace SkyRoof
       this.ctx = ctx;
 
       InitializeComponent();
+      UiStyle.Apply(this);
       SetLinkColors();
       DesignedSize = Size;
 

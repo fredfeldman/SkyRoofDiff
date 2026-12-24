@@ -17,6 +17,7 @@ namespace SkyRoof
     public MainForm()
     {
       InitializeComponent();
+      UiStyle.Apply(this);
 
       Text = Utils.GetVersionString();
       ctx.MainForm = this;
@@ -335,7 +336,7 @@ namespace SkyRoof
 
       if (ctx.Sdr == null || !ctx.Sdr.Enabled)
       {
-        color = SystemColors.GrayText;
+        color = UiColors.GrayText;
         if (string.IsNullOrEmpty(ctx.Settings.Sdr.SelectedDeviceName))
           tooltip = "Not configured. Click to configure";
         else
@@ -471,14 +472,14 @@ namespace SkyRoof
     public void ShowSoundcardLabels()
     {
       if (!ctx.SpeakerSoundcard.Enabled)
-        SoundcardLedLabel.ForeColor = SystemColors.GrayText;
+        SoundcardLedLabel.ForeColor = UiColors.GrayText;
       else if (!ctx.SpeakerSoundcard.IsRunning)
         SoundcardLedLabel.ForeColor = Color.Red;
       else
         SoundcardLedLabel.ForeColor = Color.Lime;
 
       if (!ctx.Settings.OutputStream.Enabled)
-        VacLedLabel.ForeColor = SystemColors.GrayText;
+        VacLedLabel.ForeColor = UiColors.GrayText;
       else if (ctx.Settings.OutputStream.Type == DataStreamType.AudioToVac && !ctx.AudioVacSoundcard.IsRunning)
         VacLedLabel.ForeColor = Color.Red;
       else if (ctx.Settings.OutputStream.Type == DataStreamType.IqToVac && !ctx.IqVacSoundcard.IsRunning)
@@ -562,7 +563,7 @@ namespace SkyRoof
     {
       try
       {
-        SatDataLedLabel.ForeColor = SystemColors.GrayText;
+        SatDataLedLabel.ForeColor = UiColors.GrayText;
         SatDataStatusLabel.ToolTipText = SatDataLedLabel.ToolTipText = "Downloading TLE...";
 
 
@@ -804,7 +805,7 @@ namespace SkyRoof
       // the DockPanelSuite theme must be selected before any DockContent is created: its setter
       // throws when dock content exists, which is one reason the theme is a startup setting.
       // Application.SetColorMode has already been called in Program.Main
-      DockHost.Theme = Theme.IsDark ? new VS2015DarkTheme() : new VS2015LightTheme();
+      DockHost.Theme = Theme.IsDark ? new UiDockDarkTheme() : new UiDockLightTheme();
 
       ShowThemeMenuChecks();
     }
@@ -973,13 +974,13 @@ namespace SkyRoof
       bool rxOutOfBand = ctx.FrequencyControl.IsRxCatTransverterOutOfBand;
       bool txOutOfBand = ctx.FrequencyControl.IsTxCatTransverterOutOfBand;
 
-      if (ctx.CatControl.Rx == null) RxCatLedLabel.ForeColor = SystemColors.GrayText;
+      if (ctx.CatControl.Rx == null) RxCatLedLabel.ForeColor = UiColors.GrayText;
       else if (!ctx.CatControl.Rx!.IsRunning) RxCatLedLabel.ForeColor = Color.Red;
       else if (rxOutOfBand) RxCatLedLabel.ForeColor = Color.Yellow;
       else RxCatLedLabel.ForeColor = Color.Lime;
 
-      if (!ctx.Settings.Cat.TxCat.Enabled) TxCatLedLabel.ForeColor = SystemColors.GrayText;
-      else if (!ctx.FrequencyControl.RadioLink.HasUplink) TxCatLedLabel.ForeColor = SystemColors.ControlText;
+      if (!ctx.Settings.Cat.TxCat.Enabled) TxCatLedLabel.ForeColor = UiColors.GrayText;
+      else if (!ctx.FrequencyControl.RadioLink.HasUplink) TxCatLedLabel.ForeColor = UiColors.ControlText;
       else if (!ctx.CatControl.Tx?.IsRunning ?? false) TxCatLedLabel.ForeColor = Color.Red;
       else if (txOutOfBand) TxCatLedLabel.ForeColor = Color.Yellow;
       else TxCatLedLabel.ForeColor = Color.Lime;
@@ -1005,8 +1006,8 @@ namespace SkyRoof
 
     public void ShowRotatorStatus()
     {
-      if (!ctx.Settings.Rotator.Enabled) RotatorLedLabel.ForeColor = SystemColors.GrayText;
-      else if (ctx.FrequencyControl.RadioLink.IsTerrestrial) RotatorLedLabel.ForeColor = SystemColors.ControlText;
+      if (!ctx.Settings.Rotator.Enabled) RotatorLedLabel.ForeColor = UiColors.GrayText;
+      else if (ctx.FrequencyControl.RadioLink.IsTerrestrial) RotatorLedLabel.ForeColor = UiColors.ControlText;
       else if (ctx.RotatorControl.IsRunning()) RotatorLedLabel.ForeColor = Color.Lime;
       else RotatorLedLabel.ForeColor = Color.Red;
 

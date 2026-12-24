@@ -9,6 +9,8 @@ namespace SkyRoof
   // common controls, the menus, the scroll bars and the title bar, and it flips every SystemColors
   // member, so this class only has to answer for the colors that carry a meaning of their own.
   // See design-docs/theme_switching_plan.md, sections 2, 4.1 and 4.3.
+  //
+  // The neutral and accent colors come from the UILibrary palette, see UiLibrary/UiColors.cs.
   public static class Theme
   {
     public static ThemeMode Mode { get; private set; }
@@ -83,17 +85,17 @@ namespace SkyRoof
     private static Color Pick(Color light, Color dark) { return IsDark ? dark : light; }
 
     // tooltips: the framework paints them light in both modes, ToolTipEx repaints them
-    public static Color TipBack => Pick(SystemColors.Info, SystemColors.ControlLight);
-    public static Color TipText => Pick(SystemColors.InfoText, SystemColors.ControlText);
+    public static Color TipBack => UiColors.SurfaceRaised;
+    public static Color TipText => UiColors.Text;
 
     // Section headers in list views, and the rule that trails the header text. The theme paints
     // them a dark blue that the dark surface swallows and offers no color of its own, so
     // ListViewEx paints the header itself; the light values are the ones it used to paint.
-    public static Color ListGroupText => Pick(Color.FromArgb(33, 93, 198), Color.FromArgb(138, 180, 248));
-    public static Color ListGroupRule => Pick(Color.FromArgb(178, 193, 224), Color.FromArgb(45, 45, 45));
+    public static Color ListGroupText => UiColors.AccentText;
+    public static Color ListGroupRule => UiColors.Border;
 
     // hyperlinks. Blue is barely readable on the dark surface, aqua replaces it there
-    public static Color Link => Pick(Color.Blue, Color.Aqua);
+    public static Color Link => UiColors.AccentText;
 
     // Sky view. The plot surface itself is SystemColors.Window and needs no entry here. In the
     // dark theme the disks on it are pulled between two constraints: light enough for the
@@ -117,22 +119,22 @@ namespace SkyRoof
     // Text on a list row, tinted or not.
     public static Color RowText(bool inactive)
     {
-      return inactive ? SystemColors.GrayText : SystemColors.WindowText;
+      return inactive ? UiColors.GrayText : UiColors.WindowText;
     }
 
     public static Brush RowTextBrush(bool inactive)
     {
-      return inactive ? SystemBrushes.GrayText : SystemBrushes.WindowText;
+      return inactive ? UiBrushes.GrayText : UiBrushes.WindowText;
     }
 
     // QSO entry: the card behind each field, and the field's own ring while untouched - the two
     // share a color on purpose, so an untouched ring disappears into its card
-    public static Color QsoCard => Pick(Color.LightSkyBlue, Color.FromArgb(34, 48, 60));
+    public static Color QsoCard => UiColors.AccentSubtle;
 
     // the ring around a field the operator has edited. QsoEntryPanel stores field state in this
     // color and compares against it (plan 4.2), so it must round-trip through BackColor: keep it
     // a single Theme entry, and never restate either value as a FromArgb literal elsewhere
-    public static Color QsoFieldEdited => Pick(Color.Blue, Color.DodgerBlue);
+    public static Color QsoFieldEdited => UiColors.Accent;
 
     // The unfilled part of the FT4 bars. ControlLightLight is white in light mode but #1F1F1F in
     // dark, where the bar then disappears into the panel, so the dark end is silver instead.
@@ -160,7 +162,7 @@ namespace SkyRoof
 
     // frequency scale: the accent marks the pass that is happening now - its label text, the line
     // under the label, and the frame around the active span
-    public static Color ScaleAccent => Pick(Color.Blue, Color.SkyBlue);
+    public static Color ScaleAccent => UiColors.AccentText;
 
     // the transponder span is a wash over the scale. A 20/255 tint that reads on #F0F0F0
     // disappears on #202020, so the dark alpha is doubled
@@ -177,6 +179,6 @@ namespace SkyRoof
     // dot on either ground but washes out as text on #F0F0F0, the same 1.5:1 the passband above trades
     // places over, so the light theme gets a dark green. The edited color stays Color.Orange in both
     // themes and is not an entry here, by the rule at the top of this section.
-    public static Color ParamsConfirmed => Pick(Color.Green, Color.LimeGreen);
+    public static Color ParamsConfirmed => UiColors.Success;
   }
 }

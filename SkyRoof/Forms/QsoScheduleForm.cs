@@ -11,13 +11,14 @@ namespace SkyRoof
     private readonly Image OkImage = null!;
     private readonly Image XMarkImage = null!;
     private readonly Brush SkyBrush = new SolidBrush(Theme.SkyRealTimeDisk);
-    private readonly Pen FullPathPen = new Pen(SystemColors.ControlDark, 2);
+    private readonly Pen FullPathPen = new Pen(UiColors.BorderStrong, 2);
     private readonly Pen CommonPathPen = new Pen(Color.Green, 5);
     private readonly Font TitleFont;
 
     public QsoScheduleForm()
     {
       InitializeComponent();
+      UiStyle.Apply(this);
     }
 
     internal QsoScheduleForm(QsoSchedulerPanel.OverlapPass overlap) : this()
@@ -83,7 +84,7 @@ namespace SkyRoof
     {
       var g = e.Graphics;
       g.SmoothingMode = SmoothingMode.AntiAlias;
-      g.Clear(SystemColors.Control);
+      g.Clear(UiColors.Control);
 
       var bounds = ChartsPanel.ClientRectangle;
       int half = bounds.Width / 2;
@@ -98,7 +99,7 @@ namespace SkyRoof
     {
       // grid-square label above the chart
       var labelSize = g.MeasureString(label, TitleFont);
-      g.DrawString(label, TitleFont, SystemBrushes.ControlText,
+      g.DrawString(label, TitleFont, UiBrushes.ControlText,
         area.X + (area.Width - labelSize.Width) / 2, area.Y + 6);
 
       int top = (int)labelSize.Height + 14;

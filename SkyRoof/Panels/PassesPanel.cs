@@ -22,6 +22,7 @@ namespace SkyRoof
     public PassesPanel()
     {
       InitializeComponent();
+      UiStyle.Apply(this);
     }
 
     public PassesPanel(Context ctx)
@@ -29,6 +30,7 @@ namespace SkyRoof
       Log.Information("Creating PassesPanel");
       this.ctx = ctx;
       InitializeComponent();
+      UiStyle.Apply(this);
 
       ctx.PassesPanel = this;
       ctx.MainForm.SatellitePassesMNU.Checked = true;
@@ -189,7 +191,7 @@ namespace SkyRoof
       string text = pass.Satellite.name;
       var size = e.Graphics.MeasureString(text, BoldFont);
       var rect = new RectangleF(e.Bounds.X, e.Bounds.Y, size.Width, size.Height);
-      Brush brush = SystemBrushes.Window;
+      Brush brush = UiBrushes.Window;
       if (pass.Satellite.Flags.HasFlag(SatelliteFlags.Uhf)) brush = Theme.UhfTintBrush;
       else if (pass.Satellite.Flags.HasFlag(SatelliteFlags.Vhf)) brush = Theme.VhfTintBrush;
       e.Graphics.FillRectangle(brush, rect);
@@ -199,7 +201,7 @@ namespace SkyRoof
       text = $"#{pass.OrbitNumber}";
       size = e.Graphics.MeasureString(text, listViewEx1.Font);
       rect = new RectangleF(rect.Right + 10, rect.Y, size.Width, size.Height);
-      e.Graphics.DrawString(text, listViewEx1.Font, SystemBrushes.WindowText, rect);
+      e.Graphics.DrawString(text, listViewEx1.Font, UiBrushes.WindowText, rect);
 
       // start/end time
       text = pass.Geostationary ? "Geostationary" :
@@ -207,18 +209,18 @@ namespace SkyRoof
         $"{ClockWidget.FromUtc(pass.EndTime):HH:mm:ss} {ClockWidget.Suffix}";
       size = e.Graphics.MeasureString(text, listViewEx1.Font);
       rect = new RectangleF(e.Bounds.X, e.Bounds.Y + e.Bounds.Height - size.Height - 2, size.Width, size.Height);
-      e.Graphics.DrawString(text, listViewEx1.Font, SystemBrushes.WindowText, rect);
+      e.Graphics.DrawString(text, listViewEx1.Font, UiBrushes.WindowText, rect);
 
       // duration / elevation
       text = pass.Geostationary ?
         $"{pass.MaxElevation:F0}°" : $"{Utils.TimespanToString(pass.EndTime - pass.StartTime, false)}   {pass.MaxElevation:F0}°";
       size = e.Graphics.MeasureString(text, listViewEx1.Font);
       rect = new RectangleF(e.Bounds.X + w - size.Width, e.Bounds.Y + e.Bounds.Height - size.Height - 2, size.Width, size.Height);
-      e.Graphics.DrawString(text, listViewEx1.Font, SystemBrushes.WindowText, rect);
+      e.Graphics.DrawString(text, listViewEx1.Font, UiBrushes.WindowText, rect);
 
       // wait time
       text = now ? "Now" : $"in {Utils.TimespanToString(pass.StartTime - DateTime.UtcNow)}";
-      brush = now ? Theme.NowBrush : SystemBrushes.WindowText;
+      brush = now ? Theme.NowBrush : UiBrushes.WindowText;
       size = e.Graphics.MeasureString(text, BoldFont);
       rect = new RectangleF(e.Bounds.X + w - size.Width, e.Bounds.Y, size.Width, size.Height);
       e.Graphics.DrawString(text, BoldFont, brush, rect);
@@ -257,7 +259,7 @@ namespace SkyRoof
 
       // item separator
       rect = new RectangleF(e.Bounds.X, e.Bounds.Y + h, e.Bounds.Width, 1);
-      e.Graphics.FillRectangle(SystemBrushes.ControlDark, rect);
+      e.Graphics.FillRectangle(UiBrushes.ControlDark, rect);
     }
 
     // A ListView no longer raises ItemMouseHover, so the text of a row is composed while the

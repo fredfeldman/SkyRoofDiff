@@ -11,10 +11,11 @@ namespace SkyRoof
     public PathOptimizerForm()
     {
       InitializeComponent();
+      UiStyle.Apply(this);
 
       dataGridView.EnableHeadersVisualStyles = false;
       dataGridView.DefaultCellStyle.SelectionBackColor = Color.Transparent;
-      dataGridView.DefaultCellStyle.SelectionForeColor = SystemColors.WindowText;
+      dataGridView.DefaultCellStyle.SelectionForeColor = UiColors.WindowText;
       dataGridView.CellFormatting += DataGridView_CellFormatting;
       dataGridView.CellClick += (s, e) => dataGridView.ClearSelection();
     }

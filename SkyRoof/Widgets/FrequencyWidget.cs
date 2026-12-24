@@ -503,10 +503,10 @@ namespace SkyRoof
         DownlinkLabel.Font = DownlinkBoldFont;
 
         DownlinkDopplerCheckbox.Visible = false;
-        DownlinkDopplerLabel.BackColor = SystemColors.Control;
+        DownlinkDopplerLabel.BackColor = UiColors.Control;
 
         DownlinkManualCheckbox.Visible = false;
-        DownlinkManualSpinner.BackColor = SystemColors.Control;
+        DownlinkManualSpinner.BackColor = UiColors.Control;
 
         DownlinkManualSpinner.Enabled = false;
         label3.Enabled = label4.Enabled = false;
@@ -518,14 +518,14 @@ namespace SkyRoof
         DownlinkManualSpinner.Value = (decimal)(RadioLink.DownlinkManualCorrection / 1000d);
 
         DownlinkLabel.Text = "Downlink";
-        DownlinkLabel.ForeColor = SystemColors.ControlText;
+        DownlinkLabel.ForeColor = UiColors.ControlText;
         DownlinkLabel.Font = DownlinkRegularFont;
 
         DownlinkDopplerCheckbox.Visible = true;
-        DownlinkDopplerLabel.BackColor = SystemColors.Window;
+        DownlinkDopplerLabel.BackColor = UiColors.Window;
 
         DownlinkManualCheckbox.Visible = true;
-        DownlinkManualSpinner.BackColor = SystemColors.Window;
+        DownlinkManualSpinner.BackColor = UiColors.Window;
 
 
         DownlinkManualSpinner.Enabled = true;
@@ -540,10 +540,10 @@ namespace SkyRoof
         UplinkLabel.Text = "No Uplink";
 
         UplinkDopplerCheckbox.Visible = false;
-        UplinkDopplerLabel.BackColor = SystemColors.Control;
+        UplinkDopplerLabel.BackColor = UiColors.Control;
 
         UplinkManualCheckbox.Visible = false;
-        UplinkManualSpinner.BackColor = SystemColors.Control;
+        UplinkManualSpinner.BackColor = UiColors.Control;
 
         UplinkManualSpinner.Enabled = UplinkModeCombobox.Enabled = false;
         label5.Enabled = label6.Enabled = false;
@@ -557,10 +557,10 @@ namespace SkyRoof
         UplinkLabel.Text = "Uplink";
 
         UplinkDopplerCheckbox.Visible = true;
-        UplinkDopplerLabel.BackColor = SystemColors.Window;
+        UplinkDopplerLabel.BackColor = UiColors.Window;
 
         UplinkManualCheckbox.Visible = true;
-        UplinkManualSpinner.BackColor = SystemColors.Window;
+        UplinkManualSpinner.BackColor = UiColors.Window;
 
         UplinkManualSpinner.Enabled = UplinkModeCombobox.Enabled = true;
         label5.Enabled = label6.Enabled = true;

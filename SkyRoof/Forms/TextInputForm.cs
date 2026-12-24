@@ -7,6 +7,7 @@ namespace SkyRoof
     public TextInputForm()
     {
       InitializeComponent();
+      UiStyle.Apply(this);
     }
 
     // shows the prompt modally; returns the entered (trimmed) text, or null if cancelled

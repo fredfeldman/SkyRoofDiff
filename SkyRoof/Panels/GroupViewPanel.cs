@@ -34,6 +34,7 @@ namespace SkyRoof
     public GroupViewPanel()
     {
       InitializeComponent();
+      UiStyle.Apply(this);
     }
 
     public GroupViewPanel(Context ctx)
@@ -41,6 +42,7 @@ namespace SkyRoof
       Log.Information("Creating GroupViewPanel");
       this.ctx = ctx;
       InitializeComponent();
+      UiStyle.Apply(this);
 
       // match the list's native item tooltip: visual-styled in the light theme,
       // repainted in the dark one (see ListViewEx.ThemeTooltip)

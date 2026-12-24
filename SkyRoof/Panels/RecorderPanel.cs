@@ -30,11 +30,13 @@ namespace SkyRoof
     public RecorderPanel()
     {
       InitializeComponent();
+      UiStyle.Apply(this);
     }
 
     public RecorderPanel(Context ctx)
     {
       InitializeComponent();
+      UiStyle.Apply(this);
 
       this.ctx = ctx;
       recordingManager = new(ctx);

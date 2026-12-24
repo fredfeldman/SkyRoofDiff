@@ -21,11 +21,13 @@ namespace SkyRoof
     public AutoSelectionPanel()
     {
       InitializeComponent();
+      UiStyle.Apply(this);
     }
 
     public AutoSelectionPanel(Context ctx)
     {
       InitializeComponent();
+      UiStyle.Apply(this);
 
       this.ctx = ctx;
       Log.Information("Creating AutoSelectionPanel");
@@ -101,16 +103,12 @@ namespace SkyRoof
       EnableCheck.Text = $"Auto Selection: {(ctx.AutoSelector.Enabled ? "ON" : "OFF")}";
 
       // Highlight the toggle in lime while auto-selection is running, default look otherwise.
-      // The lime is deliberately the same in both themes, but the themed button renderer paints
-      // its own surface and ignores BackColor in the dark theme, so the running state also
-      // switches to FlatStyle.Popup, which paints BackColor itself and gives the identical
-      // #00FF00 in both themes. Its text must then be black: ControlText is white in the dark
-      // theme, and white on lime is unreadable.
+      // The lime is deliberately the same in both themes, UiButtonPainter fills the button with it.
+      // Its text must then be black: ControlText is white in the dark theme, and white on lime is
+      // unreadable.
       bool running = ctx.AutoSelector.Enabled;
-      EnableCheck.FlatStyle = running ? FlatStyle.Popup : FlatStyle.Standard;
-      EnableCheck.UseVisualStyleBackColor = !running;
-      EnableCheck.BackColor = running ? Color.Lime : SystemColors.Control;
-      EnableCheck.ForeColor = running ? Color.Black : SystemColors.ControlText;
+      EnableCheck.BackColor = running ? Color.Lime : UiColors.Control;
+      EnableCheck.ForeColor = running ? Color.Black : UiColors.ControlText;
 
       var now = DateTime.UtcNow;
 

@@ -240,7 +240,7 @@ namespace SkyRoof
     {
       if (e.Index < 0) { e.DrawBackground(); return; }
 
-      Brush backBrush = SystemBrushes.Window;
+      Brush backBrush = UiBrushes.Window;
       FontStyle style = FontStyle.Regular;
 
       var sat = (SatnogsDbSatellite)SatelliteComboBox.Items[e.Index]!;
@@ -268,7 +268,7 @@ namespace SkyRoof
     {
       if (e.Index < 0) { e.DrawBackground(); return; }
 
-      Brush bacBrush = SystemBrushes.Window;
+      Brush bacBrush = UiBrushes.Window;
 
       var tx = (SatnogsDbTransmitter)TransmitterComboBox.Items[e.Index];
 

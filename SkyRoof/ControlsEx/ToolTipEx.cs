@@ -34,7 +34,7 @@ namespace VE3NEA
     private void DrawTooltip(object? sender, DrawToolTipEventArgs e)
     {
       e.DrawBackground();
-      e.DrawBorder();
+      e.Graphics.DrawRectangle(UiPens.Border, 0, 0, e.Bounds.Width - 1, e.Bounds.Height - 1);
 
       // e.DrawText() runs the lines of a multi-line tooltip together into a single clipped one,
       // so the text is drawn here instead. Without a title the inset is measured off the native

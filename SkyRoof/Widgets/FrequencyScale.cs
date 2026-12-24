@@ -32,7 +32,7 @@ namespace SkyRoof
       InitializeComponent();
       DoubleBuffered = true;
 
-      BgBrush = new SolidBrush(BackColor);
+      BgBrush = new SolidBrush(UiColors.Control);
       BoldFont = new Font(Font, FontStyle.Bold);
     }
 
@@ -176,13 +176,13 @@ namespace SkyRoof
         float x = (float)FreqToPixel(freq);
         if (x > width) break;
         float y = height - 0.7f * labelSize.Height;
-        g.DrawLine(SystemPens.ControlText, x, y, x, height);
+        g.DrawLine(UiPens.ControlText, x, y, x, height);
 
         // label
         string freqText = (freq * 1e-6).ToString("F3");
         x -= g.MeasureString(freqText, Font).Width / 2;
         y = height - 1.8f * labelSize.Height;
-        g.DrawString(freqText, Font, SystemBrushes.ControlText, x, y);
+        g.DrawString(freqText, Font, UiBrushes.ControlText, x, y);
 
         freq += LabelStep;
       }
@@ -194,7 +194,7 @@ namespace SkyRoof
         float x = (float)FreqToPixel(freq);
         if (x > width) break;
         float y = height - 0.35f * labelSize.Height;
-        g.DrawLine(SystemPens.ControlText, x, y, x, height);
+        g.DrawLine(UiPens.ControlText, x, y, x, height);
         freq += TickStep;
       }
     }
@@ -230,14 +230,14 @@ namespace SkyRoof
       // darker than it - which a fixed gray would lose
       foreach (var label in VisibleLabels)
         if (label.Pass.EndTime < now)
-          DrawTriangle(label, g, SystemBrushes.ControlDark, SystemPens.ControlText);
+          DrawTriangle(label, g, UiBrushes.ControlDark, UiPens.ControlText);
 
       // future triangles, the satellites awaiting AOS. ControlLightLight is white on the light
       // scale but #1F1F1F on the dark one, where the triangle vanished into the surface, so this
       // one is white in both themes
       foreach (var label in VisibleLabels)
         if (label.Pass.StartTime > now && label.Pass.StartTime < now.AddMinutes(6))
-          DrawTriangle(label, g, Brushes.White, SystemPens.ControlText); // fixed: awaiting AOS, white on either scale
+          DrawTriangle(label, g, Brushes.White, UiPens.ControlText); // fixed: awaiting AOS, white on either scale
 
       // current triangles. Both halves of the marker are fixed: the lime fill is a signal color,
       // and only green frames it without the outline reading as the darker "past" triangle
@@ -284,8 +284,8 @@ namespace SkyRoof
       // the accent is a blue in either theme and has too little contrast against the chip
       Brush brush = AccentBrush;
       if (selected) brush = Brushes.Black; // fixed: on the aqua chip
-      else if (label.Pass.StartTime > now) brush = SystemBrushes.ControlText;
-      else if (label.Pass.EndTime < now) brush = SystemBrushes.GrayText;
+      else if (label.Pass.StartTime > now) brush = UiBrushes.ControlText;
+      else if (label.Pass.EndTime < now) brush = UiBrushes.GrayText;
 
       //var brush = label.Pass.StartTime <= now && label.Pass.EndTime >= now ? Brushes.Blue : Brushes.Gray;
       g.DrawString(label.Pass.Satellite.name, font, brush, label.Rect.Location);
@@ -301,7 +301,7 @@ namespace SkyRoof
 
       bool isNow = label.Pass.StartTime <= DateTime.UtcNow && label.Pass.EndTime >= DateTime.UtcNow;
       g.FillRectangle(isNow ? ActiveSpanBrush : IdleSpanBrush, r);
-      g.DrawRectangle(isNow ? AccentPen : SystemPens.GrayText, r);
+      g.DrawRectangle(isNow ? AccentPen : UiPens.GrayText, r);
     }
 
     private void DrawTriangle(TransmitterLabel label, Graphics g, Brush brush, Pen pen)

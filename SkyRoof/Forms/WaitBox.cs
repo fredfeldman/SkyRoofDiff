@@ -9,6 +9,7 @@ using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 using Serilog;
+using SkyRoof;
 
 namespace VE3NEA
 {
@@ -25,6 +26,7 @@ namespace VE3NEA
     public WaitBox()
     {
       InitializeComponent();
+      UiStyle.Apply(this);
     }
 
     protected override void OnHandleCreated(EventArgs e)

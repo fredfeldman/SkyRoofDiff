@@ -103,13 +103,13 @@ namespace SkyRoof
 
       if (WaterfallBmp == null)
       {
-        e.Graphics.FillRectangle(SystemBrushes.Control, ClientRectangle);
+        e.Graphics.FillRectangle(UiBrushes.Control, ClientRectangle);
         return;
       }
 
       // top bar bg
       var rect = new Rectangle(0, 0, ClientRectangle.Width, TOP_BAR_HEIGHT);
-      e.Graphics.FillRectangle(SystemBrushes.Control, rect);
+      e.Graphics.FillRectangle(UiBrushes.Control, rect);
 
       // rx and tx marks
       float dx = Ft4Decoder.FT4_SIGNAL_BANDWIDTH * pixelsPerHz;
@@ -129,13 +129,13 @@ namespace SkyRoof
 
         if (f % 500 == 0)
         {
-          e.Graphics.DrawLine(SystemPens.ControlText, x, TOP_BAR_HEIGHT - 12, x, TOP_BAR_HEIGHT);
+          e.Graphics.DrawLine(UiPens.ControlText, x, TOP_BAR_HEIGHT - 12, x, TOP_BAR_HEIGHT);
           string freqText = f.ToString();
           x -= e.Graphics.MeasureString(freqText, Font).Width / 2;
-          e.Graphics.DrawString(freqText, Font, SystemBrushes.ControlText, x, 0);
+          e.Graphics.DrawString(freqText, Font, UiBrushes.ControlText, x, 0);
         }
         else
-          e.Graphics.DrawLine(SystemPens.ControlText, x, TOP_BAR_HEIGHT - 7, x, TOP_BAR_HEIGHT);
+          e.Graphics.DrawLine(UiPens.ControlText, x, TOP_BAR_HEIGHT - 7, x, TOP_BAR_HEIGHT);
       }
 
       // callsign
@@ -144,8 +144,8 @@ namespace SkyRoof
         x = LEFT_BAR_WIDTH + pixelsPerHz * HotItem.Decode.OffsetFrequencyHz;
         DrawTriangle(e.Graphics, (int)x, Pens.Green, Brushes.Lime);
 
-        Brush fgBrush = SystemBrushes.WindowText;
-        Brush bgBrush = SystemBrushes.Window;
+        Brush fgBrush = UiBrushes.WindowText;
+        Brush bgBrush = UiBrushes.Window;
 
         if (HotItem.FromMe)
         {

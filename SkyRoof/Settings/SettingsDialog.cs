@@ -13,11 +13,13 @@ namespace SkyRoof
     internal SettingsDialog()
     {
       InitializeComponent();
+      UiStyle.Apply(this);
     }
 
     internal SettingsDialog(Context ctx, string section = null)
     {
       InitializeComponent();
+      UiStyle.Apply(this);
       this.ctx = ctx;
       grid.SelectedObject = Utils.DeepClone(ctx.Settings);
 

@@ -9,6 +9,7 @@ namespace SkyRoof
     internal UserDetailsDialog()
     {
       InitializeComponent();
+      UiStyle.Apply(this);
     }
 
     internal UserDetailsDialog(Context ctx)
@@ -16,6 +17,7 @@ namespace SkyRoof
       this.ctx = ctx;
 
       InitializeComponent();
+      UiStyle.Apply(this);
 
       LoadSettings();
       ValidateAll();
@@ -54,7 +56,7 @@ namespace SkyRoof
     private void ValidateAll()
     {
       bool ok = textBox2.Text.Length == 6 && GridSquare.IsValid(textBox2.Text.Trim());
-      label3.ForeColor = ok ? SystemColors.WindowText : Color.Red;
+      label3.ForeColor = ok ? UiColors.WindowText : Color.Red;
 
       okBtn.Enabled = ok;
     }

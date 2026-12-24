@@ -18,6 +18,7 @@ namespace SkyRoof
     public WaterfallSildersDlg()
     {
       InitializeComponent();
+      UiStyle.Apply(this);
     }
 
     internal WaterfallSildersDlg(Context ctx)
@@ -25,6 +26,7 @@ namespace SkyRoof
       this.ctx = ctx;
 
       InitializeComponent();
+      UiStyle.Apply(this);
 
       label1.Font = ctx.AwesomeFont14;
       label1.Text = FontAwesomeIcons.Sun;
@@ -213,7 +215,7 @@ namespace SkyRoof
 
       if (!e.State.HasFlag(DrawItemState.ComboBoxEdit))
       {
-        e.Graphics.FillRectangle(SystemBrushes.Window, e.Bounds);
+        e.Graphics.FillRectangle(UiBrushes.Window, e.Bounds);
         rect.Inflate(-2, -1);
         rect.Width -= 17; // make dropdown entries the same width as combo's edit box
       }

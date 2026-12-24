@@ -14,6 +14,7 @@ namespace SkyRoof
     public WaterfallPanel()
     {
       InitializeComponent();
+      UiStyle.Apply(this);
     }
 
     public WaterfallPanel(Context ctx)
@@ -22,6 +23,7 @@ namespace SkyRoof
       this.ctx = ctx;
 
       InitializeComponent();
+      UiStyle.Apply(this);
 
       ctx.WaterfallPanel = this;
       ctx.MainForm.WaterfallMNU.Checked = true;
