@@ -39,6 +39,7 @@ namespace SkyRoof
     private int txAudioFrequency = NativeFT4Coder.DEFAULT_AUDIO_FREQUENCY;
 
     public SpectrumAnalyzer<float>? SpectrumAnalyzer;
+    private readonly object AnalyzerLock = new();
     public int RxAudioFrequency { get => rxAudioFrequency; set { rxAudioFrequency = value; InvalidateVisual(); } }
     public int TxAudioFrequency { get => txAudioFrequency; set { txAudioFrequency = value; InvalidateVisual(); } }
     public int Bandwidth = 0;
@@ -59,12 +60,10 @@ namespace SkyRoof
       if (newBmpWidth == BmpWidth) return;
       BmpWidth = newBmpWidth;
 
-      CanProcess = false;
+      DestroyAnalyzer();
 
       WaterfallBmp = new(BmpWidth, BMP_HEIGHT, 96, 96, PixelFormats.Bgr32, null);
       RowPixels = new int[BmpWidth];
-
-      SpectrumAnalyzer?.Dispose();
 
       // Show a wait box while the spectrum analyzer is built, since FFTW plan creation
       // can be slow on first run (before wisdom is cached).
@@ -79,10 +78,24 @@ namespace SkyRoof
 
     public void Close()
     {
-      CanProcess = false;
       LeftBarToolTip.Hide();
+      DestroyAnalyzer();
+    }
+
+    private void DestroyAnalyzer()
+    {
+      // AddSamples may be using the analyzer in another thread
+      lock (AnalyzerLock) CanProcess = false;
+
       SpectrumAnalyzer?.Dispose();
       SpectrumAnalyzer = null;
+    }
+
+    // called in the thread that produces the samples
+    public void AddSamples(DataEventArgs<float> e)
+    {
+      lock (AnalyzerLock)
+        if (CanProcess) SpectrumAnalyzer!.StartProcessing(e);
     }
 
 

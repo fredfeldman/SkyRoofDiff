@@ -72,6 +72,10 @@ namespace SkyRoof
     protected override void OnClosing()
     {
       Log.Information("Closing Ft4ConsolePanel");
+
+      // wait for the samples that are coming in right now, then take no more of them
+      lock (SamplesLock) IsClosed = true;
+
       ctx.Ft4ConsolePanel = null;
       if (SplitterReady) ctx.Settings.Ft4Console.SplitterDistance = (int)Math.Round(TopRow.ActualHeight * PixelsPerUnit);
 
@@ -147,23 +151,30 @@ namespace SkyRoof
     //--------------------------------------------------------------------------------------------------------------
     //                                                decoder
     //--------------------------------------------------------------------------------------------------------------
+
+    // the samples come from another thread, also while the panel is closing
+    private readonly object SamplesLock = new();
+    private bool IsClosed;
+
     public void AddSamplesFromSdr(DataEventArgs<float> e)
     {
-      if (ctx.Settings.Ft4Console.Receive.AudioSource == Ft4AudioSource.SDR)
-      {
-        Decoder?.StartProcessing(e);
-        if (AudioWaterfall.CanProcess) AudioWaterfall.SpectrumAnalyzer?.StartProcessing(e);
-        AmplitudeBar.UpdateAmplitude(e, 0.01f);
-      }
+      if (ctx.Settings.Ft4Console.Receive.AudioSource == Ft4AudioSource.SDR) AddSamples(e, 0.01f);
     }
 
     public void AddSamplesFromSoundcard(DataEventArgs<float> e)
     {
-      if (ctx.Settings.Ft4Console.Receive.AudioSource == Ft4AudioSource.Soundcard)
+      if (ctx.Settings.Ft4Console.Receive.AudioSource == Ft4AudioSource.Soundcard) AddSamples(e, 1);
+    }
+
+    private void AddSamples(DataEventArgs<float> e, float amplitudeScale)
+    {
+      lock (SamplesLock)
       {
-        Decoder?.StartProcessing(e);
-        if (AudioWaterfall.CanProcess) AudioWaterfall.SpectrumAnalyzer?.StartProcessing(e);
-        AmplitudeBar.UpdateAmplitude(e);
+        if (IsClosed) return;
+
+        Decoder.StartProcessing(e);
+        AudioWaterfall.AddSamples(e);
+        AmplitudeBar.UpdateAmplitude(e, amplitudeScale);
       }
     }
 

@@ -65,6 +65,8 @@ namespace SkyRoof
       }
     }
     private TelemetryDecocder? Decoder;
+    // the samples come from another thread, also while the decoder is being replaced or disposed
+    private readonly object DecoderLock = new();
     private SatnogsUploader? SatnogsUploader;
     private TelemetryRegistry? TelemetryRegistry;
     private ILogger? FrameLogger;
@@ -149,8 +151,7 @@ namespace SkyRoof
       IsDisposed = true;
 
       // stop and free the decode pipeline (joins its worker thread and releases native FFTW memory)
-      Decoder?.Dispose();
-      Decoder = null;
+      DetachDecoder()?.Dispose();
       CurrentDecode = null;
 
       // free the shared FM speech engine (the decoder above no longer uses it)
@@ -445,11 +446,10 @@ namespace SkyRoof
 
       // destroy the existing decoder: purge its queued IQ (recorded for the old transmitter / tuning) so the
       // backlog is discarded rather than decoded and mis-attributed, then dispose it
-      if (Decoder != null)
+      var old = DetachDecoder();
+      if (old != null)
       {
-        Decoder.Purge();
-        var old = Decoder;
-        Decoder = null;
+        old.Purge();
         CurrentDecode = null;
         old.Dispose();
       }
@@ -777,7 +777,19 @@ namespace SkyRoof
 
     internal void ProcessSamples(DataEventArgs<Complex32> e)
     {
-      Decoder?.StartProcessing(e);
+      lock (DecoderLock) Decoder?.StartProcessing(e);
+    }
+
+    // waits for the samples that are coming in right now, after that the decoder gets no more of them
+    // and may be disposed. It is disposed outside the lock, so that the SDR thread does not wait for it
+    private TelemetryDecocder? DetachDecoder()
+    {
+      lock (DecoderLock)
+      {
+        var decoder = Decoder;
+        Decoder = null;
+        return decoder;
+      }
     }
 
 
