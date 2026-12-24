@@ -144,6 +144,3 @@ it an unhandled WPF command goes back and forth between the two windows until th
 
 - **Wine.** Windows Forms works under Wine better than WPF does. Stage 1 has not been tried under Wine. Test it
   before the next release, users on Linux may have to stay on the last Windows Forms version.
-- **Source of UILibrary.** It is GPL-3.0-or-later, so everybody who receives the dll must be able to get the
-  source of the same version. The commit is in `Vendor/UILibrary/README.md`, its repository has to be
-  accessible to them.

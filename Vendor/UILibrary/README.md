@@ -2,7 +2,8 @@
 
 WPF controls and themes, GPL-3.0-or-later, see [LICENSE](LICENSE).
 
-Release build of https://github.com/fredfeldman/UILibrary at commit c8926a2e0c82367ee060469a5f4737edf1edcce6.
+Version 0.4.0, the dlls are from the packages in https://github.com/fredfeldman/UILibrary/releases/tag/v0.4.0,
+commit 9cae3a17b9bafbded33756b38269a4627ac7337c. The source of this version is on the same page.
 
-A SkyRoof build replaces these files with those of a newer Release build of the UILibrary sibling folder, see
-RefreshVendoredUiLibrary in SkyRoof.csproj. Update the commit above when that happens.
+To use another version, replace the dlls and THIRD-PARTY-NOTICES.txt with those from its packages. Then update the
+version here and in licenses/README.txt.

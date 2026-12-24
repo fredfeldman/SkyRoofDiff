@@ -42,9 +42,13 @@ CSCore 1.2.1.2              Copyright (c) Florian R.
                             Ms-PL ................................... Ms-PL.txt
                             https://github.com/filoe/cscore
 
-UILibrary 0.1.0             Copyright (C) 2026 fredfeldman
+UILibrary 0.4.0             Copyright (C) 2026 fredfeldman
  (UILibrary.Wpf, .Data)     GPL-3.0-or-later ........................ GPL-3.0.txt
                             https://github.com/fredfeldman/UILibrary
+                            Contains tables calculated with CoolProp 8.1.0,
+                            Copyright (c) 2012-2018 Ian H. Bell and other CoolProp
+                            developers, MIT ......................... MIT.txt
+                            https://github.com/CoolProp/CoolProp
 
 MathNet.Filtering 0.7.0     Copyright (c) Math.NET Project
 MathNet.Numerics 5.0.0      MIT ..................................... MIT.txt

@@ -240,20 +240,13 @@
     <Resource Include="SkyRoof.ico" />
   </ItemGroup>
 
-  <!-- UILibrary (the WPF controls and themes) is vendored the same way as the VE3NEA dll's: refreshed from the
-       Release build of the UILibrary sibling repo when it is newer, otherwise the committed copy is used as-is.
+  <!-- UILibrary (the WPF controls and themes) is a release from its repo, see Vendor\UILibrary\README.md. It is not
+       refreshed from the sibling repo like the VE3NEA dll's, so that the version changes only on purpose.
        UILibrary.Data comes along because UILibrary.Wpf references it. Its own package, System.IO.Ports, is needed
        only for Modbus connections, which SkyRoof does not use. -->
   <PropertyGroup>
-    <UiLibraryRepoDir>$(MSBuildThisFileDirectory)..\..\UILibrary\src\UILibrary.Wpf\bin\Release\net10.0-windows\</UiLibraryRepoDir>
     <UiLibraryVendorDir>$(MSBuildThisFileDirectory)..\Vendor\UILibrary\</UiLibraryVendorDir>
   </PropertyGroup>
-
-  <Target Name="RefreshVendoredUiLibrary" BeforeTargets="ResolveAssemblyReferences"
-          Condition="Exists('$(UiLibraryRepoDir)UILibrary.Wpf.dll') And Exists('$(UiLibraryRepoDir)UILibrary.Data.dll')"
-          Inputs="$(UiLibraryRepoDir)UILibrary.Wpf.dll" Outputs="$(UiLibraryVendorDir)UILibrary.Wpf.dll">
-    <Copy SourceFiles="$(UiLibraryRepoDir)UILibrary.Wpf.dll;$(UiLibraryRepoDir)UILibrary.Data.dll" DestinationFolder="$(UiLibraryVendorDir)" SkipUnchangedFiles="true" />
-  </Target>
 
   <ItemGroup>
     <Reference Include="UILibrary.Wpf">
