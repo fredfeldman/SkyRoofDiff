@@ -53,7 +53,7 @@ namespace SkyRoof
       TrackCheckbox.Checked = track;
       Advance();
 
-      ctx.MainForm.ShowRotatorStatus();
+      ctx.MainWindow.ShowRotatorStatus();
     }
 
     public void SetSatellite(SatnogsDbSatellite? sat)
@@ -81,7 +81,7 @@ namespace SkyRoof
       ResetUi();
       Advance();
       // show black LED if no satellite
-      ctx.MainForm.ShowRotatorStatus();
+      ctx.MainWindow.ShowRotatorStatus();
 
       UpdatePathOptimizerForm();
       toolTip1.SetToolTip(TrackCheckbox, $"Track {pass?.Satellite?.name} orbit {pass?.OrbitNumber}");
@@ -146,7 +146,7 @@ namespace SkyRoof
       RotateTo(Path?.GetNextAntennaBearing());
       BearingToUi();
       UpdatePathOptimizerForm();
-      ctx.MainForm.ShowRotatorStatus();
+      ctx.MainWindow.ShowRotatorStatus();
       toolTip1.SetToolTip(TrackCheckbox, $"Auto track {pass.Satellite.name} orbit {pass.OrbitNumber}");
     }
 
@@ -208,7 +208,7 @@ namespace SkyRoof
       // update color
       BearingToUi();
 
-      ctx.MainForm.ShowRotatorStatus();
+      ctx.MainWindow.ShowRotatorStatus();
     }
 
     private void StopBtn_Click(object sender, EventArgs e)
@@ -268,7 +268,7 @@ namespace SkyRoof
       // ant bearing color
       BearingToUi();
 
-      ctx.MainForm.ShowRotatorStatus();
+      ctx.MainWindow.ShowRotatorStatus();
     }
 
     private void Engine_BearingChanged(object? sender, EventArgs e)

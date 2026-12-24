@@ -28,7 +28,7 @@ namespace SkyRoof
     /// </summary>
     private void InitializeComponent()
     {
-      dockPanel1 = new WeifenLuo.WinFormsUI.Docking.DockPanel();
+      dockPanel1 = new Panel();
       label1 = new Label();
       label2 = new Label();
       SatelliteComboBox = new ComboBox();
@@ -124,7 +124,7 @@ namespace SkyRoof
 
     #endregion
 
-    private WeifenLuo.WinFormsUI.Docking.DockPanel dockPanel1;
+    private Panel dockPanel1;
     private Label label1;
     private Label label2;
     private ComboBox SatelliteComboBox;

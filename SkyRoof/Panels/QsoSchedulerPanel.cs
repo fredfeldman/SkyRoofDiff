@@ -5,12 +5,11 @@ using SGPdotNET.CoordinateSystem;
 using SGPdotNET.Util;
 using VE3NEA;
 using VE3NEA.Clock;
-using WeifenLuo.WinFormsUI.Docking;
 using static System.Windows.Forms.VisualStyles.VisualStyleElement;
 
 namespace SkyRoof
 {
-  public partial class QsoSchedulerPanel : DockContent
+  public partial class QsoSchedulerPanel : DockedPanel
   {
     internal class OverlapPass
     {
@@ -50,7 +49,6 @@ namespace SkyRoof
       UiStyle.Apply(this);
 
       ctx.QsoSchedulerPanel = this;
-      ctx.MainForm.QsoSchedulerMNU.Checked = true;
 
       BoldFont = new Font(PredictionList.Font, FontStyle.Bold);
 
@@ -65,7 +63,6 @@ namespace SkyRoof
     {
       Log.Information("Closing QsoScheduler");
       ctx.QsoSchedulerPanel = null;
-      ctx.MainForm.QsoSchedulerMNU.Checked = false;
     }
 
     private void DxSquareEdit_TextChanged(object sender, EventArgs e)

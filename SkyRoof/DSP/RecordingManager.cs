@@ -127,9 +127,9 @@ namespace SkyRoof
 
         int count = Math.Min(PLAYBACK_SAMPLES_PER_TICK, samplesRemaining);
         if (audioBuffer != null)
-          ctx.MainForm.RoutePlaybackAudio(audioBuffer, playbackPosition, count);
+          ctx.MainWindow.RoutePlaybackAudio(audioBuffer, playbackPosition, count);
         else if (iqBuffer != null)
-          ctx.MainForm.RoutePlaybackIq(iqBuffer, playbackPosition, count);
+          ctx.MainWindow.RoutePlaybackIq(iqBuffer, playbackPosition, count);
 
         playbackPosition += count;
         return playbackPosition < samplesInBuffer;

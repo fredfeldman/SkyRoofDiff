@@ -34,7 +34,7 @@ namespace SkyRoof
     // as a manual override (plan §2.4)
     private bool selecting;
 
-    // set once the program is closing, so neither the stop in MainForm_FormClosing nor the Auto Selection
+    // set once the program is closing, so neither the stop in MainWindow.OnClosing nor the Auto Selection
     // panel closing right after it records auto-selection as having been off when it was in fact running
     private bool closing;
 
@@ -84,7 +84,7 @@ namespace SkyRoof
     //                                        enable / disable
     //----------------------------------------------------------------------------------------------
     // startup restore for the hidden AutoSelectionSettings.RestoreEnabledOnStartup option: re-enables
-    // auto-selection if it was running when the program was last closed. Called from MainForm_Load once the
+    // auto-selection if it was running when the program was last closed. Called from MainWindow_Loaded once the
     // docking layout is back, because the engine is only meant to run while the Auto Selection panel is
     // open - closing that panel stops it - so a restore with the panel absent would leave auto-selection
     // running with nothing to show or stop it. A missing or empty schedule for the current group makes
@@ -116,7 +116,7 @@ namespace SkyRoof
     }
 
     // Settings.WasEnabled mirrors Enabled here rather than being written once as the program closes, so a
-    // shutdown that never reaches MainForm_FormClosing - Windows killing the app at a reboot, a power loss -
+    // shutdown that never reaches MainWindow.OnClosing - Windows killing the app at a reboot, a power loss -
     // still leaves the correct state behind for RestoreEnabledIfRequested to read. The two flags change
     // together and never diverge, except between startup and the first call here, which is the window the
     // restore itself runs in.
@@ -220,7 +220,7 @@ namespace SkyRoof
     //----------------------------------------------------------------------------------------------
     //                                            tick
     //----------------------------------------------------------------------------------------------
-    // called once per second from MainForm.OneSecondTick
+    // called once per second from MainWindow.OneSecondTick
     public void Tick()
     {
       if (!Enabled) { ActivePass = null; return; }
@@ -415,12 +415,12 @@ namespace SkyRoof
       SetEnabled(false);                                    // clears ActivePass; ends recording in P4
 
       // show the warning after the current selection cascade completes, so it does not block mid-cascade
-      ctx.MainForm.BeginInvoke(new Action(ShowOverrideWarning));
+      ctx.MainWindow.BeginInvoke(new Action(ShowOverrideWarning));
     }
 
     private void ShowOverrideWarning()
     {
-      MessageBox.Show(ctx.MainForm,
+      MessageBox.Show(ctx.MainWindow,
         "Auto-selection stopped because you changed the selection manually.",
         "Auto Selection", MessageBoxButtons.OK, MessageBoxIcon.Information);
     }
@@ -431,7 +431,7 @@ namespace SkyRoof
     //----------------------------------------------------------------------------------------------
     //                                          recording
     //----------------------------------------------------------------------------------------------
-    // fed from MainForm.Slicer_Iq/AudioDataAvailable alongside the RecorderPanel feed; a no-op unless the
+    // fed from MainWindow.Slicer_Iq/AudioDataAvailable alongside the RecorderPanel feed; a no-op unless the
     // engine is currently recording a segment. a full buffer (>30-min pass) splits into sequential files.
     public void AddIqSamples(DataEventArgs<Complex32> e)
     {
@@ -490,7 +490,7 @@ namespace SkyRoof
     // the DSP thread that delivers the samples.
     private void SplitSegment()
     {
-      ctx.MainForm.BeginInvoke(new Action(() =>
+      ctx.MainWindow.BeginInvoke(new Action(() =>
       {
         if (!Enabled || ActivePass == null || segmentMode == RecordMode.Off) return;
         var mode = segmentMode;

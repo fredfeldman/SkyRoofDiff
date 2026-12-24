@@ -1,6 +1,5 @@
 using System.Runtime.InteropServices;
 using VE3NEA;
-using WeifenLuo.WinFormsUI.Docking;
 
 namespace SkyRoof
 {
@@ -21,10 +20,6 @@ namespace SkyRoof
 
       switch (control)
       {
-        // these manage their own child windows
-        case DockPanel:
-          return;
-
         case UpDownBase:
         case ComboBox:
           UiBorderPainter.Attach(control);
@@ -76,7 +71,7 @@ namespace SkyRoof
 
     private static void Control_ControlAdded(object? sender, ControlEventArgs e)
     {
-      // a dock panel applies the style in its constructor, and is re-parented when the user drags it
+      // a form applies the style in its constructor
       if (e.Control is Form) return;
 
       // likewise a control that is moved between parents must not be subscribed twice
@@ -95,7 +90,7 @@ namespace SkyRoof
     private static void ApplyColors(Control control)
     {
       var backColor = control.BackColor;
-      if (backColor.IsSystemColor && control is not DockPanel)
+      if (backColor.IsSystemColor)
         // as a background, this color is the backdrop of an image
         control.BackColor = backColor.ToKnownColor() == KnownColor.ControlDarkDark
           ? UiColors.Desk : UiColors.FromSystem(backColor);

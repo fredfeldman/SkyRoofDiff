@@ -6,11 +6,10 @@ using NAudio.Wave;
 using NAudio.Wave.SampleProviders;
 using Serilog;
 using VE3NEA;
-using WeifenLuo.WinFormsUI.Docking;
 
 namespace SkyRoof
 {
-  public partial class RecorderPanel : DockContent
+  public partial class RecorderPanel : DockedPanel
   {
     private readonly Context ctx = null!;
     private const int PLAYBACK_TIMER_INTERVAL_MS = 20;
@@ -45,7 +44,6 @@ namespace SkyRoof
       Log.Information("Creating RecorderPanel");
 
       ctx.RecorderPanel = this;
-      ctx.MainForm.RecorderMNU.Checked = true;
 
       // Initialize recording timer
       recordingTimer = new System.Windows.Forms.Timer();
@@ -92,7 +90,6 @@ namespace SkyRoof
       }
 
       ctx.RecorderPanel = null;
-      ctx.MainForm.RecorderMNU.Checked = false;
 
       // Save UI state to settings if needed
       // ctx.Settings.Recorder.SplitterDistance = SplitContainer.SplitterDistance;

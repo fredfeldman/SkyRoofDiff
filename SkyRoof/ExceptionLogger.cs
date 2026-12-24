@@ -76,7 +76,15 @@ namespace VE3NEA
     private static void Application_ThreadException(object sender, ThreadExceptionEventArgs e)
     {
       Log.Error(e.Exception, "UI thread exception occurred:");
-      if (ShowDialog(e.Exception) == DialogResult.Abort) Application.Exit();
+      if (ShowDialog(e.Exception) == DialogResult.Abort) System.Windows.Application.Current?.Shutdown();
+    }
+
+    // exceptions in the WPF event handlers
+    internal static void Dispatcher_UnhandledException(object sender, System.Windows.Threading.DispatcherUnhandledExceptionEventArgs e)
+    {
+      e.Handled = true;
+      Log.Error(e.Exception, "UI thread exception occurred:");
+      if (ShowDialog(e.Exception) == DialogResult.Abort) System.Windows.Application.Current?.Shutdown();
     }
 
     private static void TaskScheduler_UnobservedTaskException(object? sender, UnobservedTaskExceptionEventArgs e)

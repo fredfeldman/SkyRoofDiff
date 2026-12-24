@@ -1,5 +1,6 @@
-﻿using System.Text;
-using WeifenLuo.WinFormsUI.Docking;
+using System.Text;
+using System.Xml.Linq;
+using Serilog;
 
 namespace SkyRoof
 {
@@ -7,7 +8,17 @@ namespace SkyRoof
   {
     public Size MainWindowSize { get; set; }
     public Point MainWindowLocation { get; set; }
+
+    // the layout saved by the versions with the Windows Forms main window. Read once, to open the same
+    // panels, and never changed, so that such a version still finds its layout
     public string? DockingLayoutString { get; set; }
+
+    public string? DockLayout { get; set; }
+    public bool WaterfallVisible { get; set; } = true;
+
+    // the panels that already have a place chosen by the user or by the default layout
+    public HashSet<string> PlacedPanels { get; set; } = new();
+
     public bool ClockUtcMode { get; set; }
 
     // applied on startup, selected in the Tools | Theme menu. Not shown in the settings dialog,
@@ -17,7 +28,7 @@ namespace SkyRoof
     public SatelliteDetailsFormSettings SatelliteDetailsForm { get; set; } = new();
     public SatelliteDetailsPanelSettings SatelliteDetailsPanel { get; set; } = new();
     public SatellitePassesPanelSettings SatellitePassesPanel { get; set; } = new();
-    public string DefaultDockingString => Encoding.UTF8.GetString(Properties.Resources.default_docking);
+    public static string DefaultDockLayout => Encoding.UTF8.GetString(Properties.Resources.default_docking);
 
     // column widths of Details-view ListViews, keyed by a caller-supplied name so the same
     // control's widths are saved when its panel/form closes and restored when it is recreated
@@ -50,57 +61,26 @@ namespace SkyRoof
         VE3NEA.PropertyGridEx.SetLabelWidth(grid, width);
     }
 
-    public void StoreWindowPosition(Form form)
+    // null if there is no old layout
+    internal HashSet<string>? GetOpenPanelsFromOldLayout()
     {
-      if (form.WindowState == FormWindowState.Normal)
+      if (string.IsNullOrEmpty(DockingLayoutString)) return null;
+
+      try
       {
-        MainWindowLocation = form.Location;
-        MainWindowSize = form.Size;
+        // the text may start with a byte order mark
+        return XDocument.Parse(DockingLayoutString.TrimStart((char)0xFEFF)).Root!.Element("Contents")!.Elements("Content")
+          .Where(c => (string?)c.Attribute("IsHidden") == "False")
+          .Select(c => ((string)c.Attribute("PersistString")!).Replace("SkyRoof.", ""))
+          .ToHashSet();
       }
-      else
+      catch (Exception ex)
       {
-        MainWindowLocation = form.RestoreBounds.Location;
-        MainWindowSize = form.RestoreBounds.Size;
+        Log.Warning(ex, "Failed to read the old docking layout");
+        return null;
       }
-    }
-    public void RestoreWindowPosition(Form form)
-    {
-      if (MainWindowSize.Width > 0)
-      {
-        form.Location = MainWindowLocation;
-        form.Size = MainWindowSize;
-      }
-    }
-
-    internal void StoreDockingLayout(DockPanel dockHost)
-    {
-      using (var stream = new MemoryStream())
-      {
-        dockHost.SaveAsXml(stream, Encoding.UTF8);
-        DockingLayoutString = Encoding.UTF8.GetString(stream.ToArray());
-      }
-    }
-
-    internal bool RestoreDockingLayout(MainForm form)
-    {
-      if (string.IsNullOrEmpty(DockingLayoutString)) return false;
-
-      DeserializeDockContent desCont = new DeserializeDockContent(form.MakeDockContentFromPersistString);
-
-      using (var stream = new MemoryStream(Encoding.UTF8.GetBytes(DockingLayoutString)))
-        form.DockHost.LoadFromXml(stream, desCont);
-
-      return true;
-    }
-
-    internal void ResetDockingLayout(MainForm form)
-    {
-      form.ctx.ClosePanels();
-      DockingLayoutString = DefaultDockingString;
-      RestoreDockingLayout(form);
     }
   }
-  
 
   public class SatellitePassesPanelSettings
   {

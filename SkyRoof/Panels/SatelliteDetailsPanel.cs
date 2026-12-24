@@ -1,11 +1,10 @@
 ﻿using System.Data;
 using System.Diagnostics;
 using Serilog;
-using WeifenLuo.WinFormsUI.Docking;
 
 namespace SkyRoof
 {
-  public partial class SatelliteDetailsPanel : DockContent
+  public partial class SatelliteDetailsPanel : DockedPanel
   {
     private readonly Context ctx;
     private SatnogsDbSatellite? Satellite;
@@ -28,7 +27,6 @@ namespace SkyRoof
       DesignedSize = Size;
 
       ctx.SatelliteDetailsPanel = this;
-      ctx.MainForm.SatelliteDetailsMNU.Checked = true;
 
       SetSatellite();
     }
@@ -66,8 +64,7 @@ namespace SkyRoof
     {
       Log.Information("Closing SatelliteDetailsPanel");
       ctx.SatelliteDetailsPanel = null;
-      ctx.MainForm.SatelliteDetailsMNU.Checked = false;
-      ctx.Settings.Ui.SavePropertyGridLabelWidth("SatelliteDetailsPanel", SatellitePropertyGrid);
+      if (WasShown) ctx.Settings.Ui.SavePropertyGridLabelWidth("SatelliteDetailsPanel", SatellitePropertyGrid);
     }
 
     private void ImageLabel_LinkClicked(object sender, LinkLabelLinkClickedEventArgs e)

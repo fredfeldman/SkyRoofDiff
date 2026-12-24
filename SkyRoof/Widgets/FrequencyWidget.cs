@@ -258,7 +258,7 @@ namespace SkyRoof
       // refresh the LED labels so the yellow "no matching CAT band" state tracks the active RF
       var transverter = ctx.Settings.Transverter;
       if (transverter.RxCatOffsetEnabled || transverter.TxCatOffsetEnabled)
-        ctx.MainForm?.ShowCatStatus();
+        ctx.MainWindow?.ShowCatStatus();
     }
 
     private void SendCatRxFrequency(double rxRf)

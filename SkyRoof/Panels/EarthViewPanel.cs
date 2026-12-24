@@ -1,7 +1,6 @@
 ﻿using System.Text;
 using SharpGL.VertexBuffers;
 using SharpGL;
-using WeifenLuo.WinFormsUI.Docking;
 using SharpGL.Shaders;
 using VE3NEA;
 using System.Diagnostics;
@@ -11,7 +10,7 @@ using static System.Windows.Forms.AxHost;
 
 namespace SkyRoof
 {
-  public partial class EarthViewPanel : DockContent
+  public partial class EarthViewPanel : DockedPanel
   {
     private readonly Context ctx;
     private OpenGL gl;
@@ -48,7 +47,6 @@ namespace SkyRoof
       UiStyle.Apply(this);
 
       ctx.EarthViewPanel = this;
-      ctx.MainForm.EarthViewMNU.Checked = true;
 
       SetGridSquare();
       SetSatellite();
@@ -65,7 +63,6 @@ namespace SkyRoof
     {
       Log.Information("Closing EarthViewPanel");
       ctx.EarthViewPanel = null;
-      ctx.MainForm.EarthViewMNU.Checked = false;
     }
 
     private void openglControl1_Resize(object sender, EventArgs e)

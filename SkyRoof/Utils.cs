@@ -160,26 +160,21 @@ namespace VE3NEA
       return s;
     }
 
-    public static void EnsureFormVisible(Form form)
+    // moves the window bounds to the primary screen if they are not on any connected screen
+    public static Rectangle EnsureVisible(Rectangle bounds)
     {
-      Rectangle formBounds = form.Bounds;
-
-      // check if the form is visible on any connected screen
-      bool isVisible = Screen.AllScreens.Any(s => s.WorkingArea.IntersectsWith(formBounds));
-      if (isVisible) return;
+      if (Screen.AllScreens.Any(s => s.WorkingArea.IntersectsWith(bounds))) return bounds;
 
       var primaryArea = Screen.PrimaryScreen!.WorkingArea;
 
-      int newWidth = Math.Min(form.Width, primaryArea.Width);
-      int newHeight = Math.Min(form.Height, primaryArea.Height);
+      int newWidth = Math.Min(bounds.Width, primaryArea.Width);
+      int newHeight = Math.Min(bounds.Height, primaryArea.Height);
 
       int newX = primaryArea.Left + (primaryArea.Width - newWidth) / 2;
       int newY = primaryArea.Top + (primaryArea.Height - newHeight) / 2;
 
-      form.StartPosition = FormStartPosition.Manual;
-      form.SetBounds(newX, newY, newWidth, newHeight);
+      return new Rectangle(newX, newY, newWidth, newHeight);
     }
-
     public static void OpenUrl(string url)
     {
       try

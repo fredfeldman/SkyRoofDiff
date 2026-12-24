@@ -4,11 +4,10 @@ using System.Drawing.Drawing2D;
 using System.Security.Policy;
 using Serilog;
 using VE3NEA.Clock;
-using WeifenLuo.WinFormsUI.Docking;
 
 namespace SkyRoof
 {
-  public partial class TimelinePanel : DockContent
+  public partial class TimelinePanel : DockedPanel
   {
     private const double MaxPixelsPerMinute = 60; // at max zoom, 1 pixel = 1 second
     private int ScaleHeight;
@@ -36,7 +35,6 @@ namespace SkyRoof
       UiStyle.Apply(this);
       
       ctx.TimelinePanel = this;
-      ctx.MainForm.TimelineMNU.Checked = true;
 
       MouseWheel += SatelliteTimelineControl_MouseWheel;
     }
@@ -45,7 +43,6 @@ namespace SkyRoof
     {
       Log.Information("Closing TimelinePanel");
       ctx.TimelinePanel = null;
-      ctx.MainForm.TimelineMNU.Checked = false;
     }
 
     private void TimelinePanel_Resize(object sender, EventArgs e)

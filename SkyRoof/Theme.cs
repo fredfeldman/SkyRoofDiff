@@ -16,9 +16,7 @@ namespace SkyRoof
     public static ThemeMode Mode { get; private set; }
     public static bool IsDark { get; private set; }
 
-    // The theme is a startup setting: SetColorMode() and the DockPanelSuite theme must both be
-    // selected before any window exists, and the DockPanel.Theme setter throws once dock content
-    // is open. Called from Program.Main, before the settings are loaded into Settings.Ui, so the
+    // The theme is a startup setting: SetColorMode() must be called before any window exists. Called from Program.Main, before the settings are loaded into Settings.Ui, so the
     // mode is read straight from the settings file.
     public static void Initialize()
     {

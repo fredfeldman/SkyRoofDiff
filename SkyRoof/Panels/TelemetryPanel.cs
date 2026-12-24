@@ -19,11 +19,10 @@ using VE3NEA.SkyTlm.Imaging;
 using VE3NEA.SkyTlm.Imaging.RawJpeg;
 using VE3NEA.SkyTlm.Imaging.Ssdv;
 using VE3NEA.SkyTlm.Telemetry;
-using WeifenLuo.WinFormsUI.Docking;
 
 namespace SkyRoof
 {
-  public partial class TelemetryPanel : DockContent
+  public partial class TelemetryPanel : DockedPanel
   {
     private readonly Context ctx;
     private SatnogsDbSatellite? Satellite;
@@ -583,7 +582,6 @@ namespace SkyRoof
       TelemetryRegistry = new TelemetryRegistry(path);
 
       ctx.TelemetryPanel = this;
-      ctx.MainForm.TelemetryMNU.Checked = true;
 
       SatnogsUploader = new SatnogsUploader(ctx);
 
@@ -613,8 +611,7 @@ namespace SkyRoof
     {
       Log.Information("Closing TelemetryPanel");
       ctx.TelemetryPanel = null;
-      ctx.MainForm.TelemetryMNU.Checked = false;
-      ctx.Settings.Telemetry.SplitterDistance = splitContainer1.SplitterDistance;
+      if (WasShown) ctx.Settings.Telemetry.SplitterDistance = splitContainer1.SplitterDistance;
 
       // stop and free the decode pipeline (joins its worker thread and releases native FFTW memory)
       Decoder?.Dispose();

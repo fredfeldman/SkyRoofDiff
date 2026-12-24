@@ -109,7 +109,7 @@ namespace SkyRoof
       else
         MessageBox.Show("Save QSO failed: " + result, "Save QSO", MessageBoxButtons.OK, MessageBoxIcon.Error);
 
-        ctx.MainForm.BeginInvoke(() => { CheckSendAmsatStatus(qso.Utc); });
+        ctx.MainWindow.BeginInvoke(() => { CheckSendAmsatStatus(qso.Utc); });
     }
 
     public QsoInfo Augment(QsoInfo qso)

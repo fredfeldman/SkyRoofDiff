@@ -24,7 +24,7 @@
       SyncRxEngine(wantRx, rxAlsoTx, crossband);
       SyncTxEngine(wantTx, wantShare, crossband);
 
-      ctx.MainForm.ShowCatStatus();
+      ctx.MainWindow.ShowCatStatus();
     }
 
     internal void ApplySettings()
@@ -147,7 +147,7 @@
       // when this engine is shared (Tx == Rx) it also drives the uplink, so wire TxTuned too;
       // an RX-only engine never fires it, so the extra subscription is harmless there
       engine.TxTuned += (s, e) => ctx.FrequencyControl.TxTuned();
-      engine.StatusChanged += (s, e) => ctx.MainForm.ShowCatStatus();
+      engine.StatusChanged += (s, e) => ctx.MainWindow.ShowCatStatus();
       return engine;
     }
 
@@ -155,7 +155,7 @@
     {
       var engine = new CatControlEngine(ctx.Settings.Cat.TxCat, ctx.Settings.Cat);
       engine.TxTuned += (s, e) => ctx.FrequencyControl.TxTuned();
-      engine.StatusChanged += (s, e) => ctx.MainForm.ShowCatStatus();
+      engine.StatusChanged += (s, e) => ctx.MainWindow.ShowCatStatus();
       return engine;
     }
 

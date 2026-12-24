@@ -40,8 +40,8 @@ namespace VE3NEA.Clock
       localLabel.BackColor = utcMode ? Color.Teal : Color.Aqua;
       ShowTime();
 
-      // the designer assigns UtcMode before MainForm hands the widget its context
-      ctx?.MainForm?.RefreshTimeDisplay();
+      // the designer assigns UtcMode before MainWindow hands the widget its context
+      ctx?.MainWindow?.RefreshTimeDisplay();
     }
 
     public void ShowTime()

@@ -2,11 +2,10 @@
 using System.Globalization;
 using System.Text.RegularExpressions;
 using Serilog;
-using WeifenLuo.WinFormsUI.Docking;
 
 namespace SkyRoof
 {
-  public partial class TransmittersPanel : DockContent
+  public partial class TransmittersPanel : DockedPanel
   {
     private Context ctx;
     private SatnogsDbSatellite Satellite;
@@ -28,7 +27,6 @@ namespace SkyRoof
       UiStyle.Apply(this);
 
       ctx.TransmittersPanel = this;
-      ctx.MainForm.TransmittersMNU.Checked = true;
       ctx.Settings.Ui.RestoreColumnWidths("TransmittersPanel", listView1);
       SetSatellite();
     }
@@ -53,7 +51,6 @@ namespace SkyRoof
     {
       Log.Information("Closing TransmittersPanel");
       ctx.TransmittersPanel = null;
-      ctx.MainForm.TransmittersMNU.Checked = false;
       ctx.Settings.Ui.SaveColumnWidths("TransmittersPanel", listView1);
     }
 

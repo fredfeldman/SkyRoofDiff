@@ -158,7 +158,7 @@
     <value>..\Resources\img\xmark.png;System.Byte[], mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </data>
   <data name="default_docking" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\Resources\json\default_docking.xml;System.Byte[], mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+    <value>..\Resources\json\default_docking.json;System.Byte[], mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </data>
   <data name="lotw_sat_names" type="System.Resources.ResXFileRef, System.Windows.Forms">
     <value>..\Resources\json\lotw_sat_names.json;System.Byte[], mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>

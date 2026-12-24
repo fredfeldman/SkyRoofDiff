@@ -1,5 +1,4 @@
 ﻿using System.Data;
-using WeifenLuo.WinFormsUI.Docking;
 using VE3NEA;
 using VE3NEA.Clock;
 using static System.Runtime.InteropServices.JavaScript.JSType;
@@ -8,7 +7,7 @@ using Serilog;
 
 namespace SkyRoof
 {
-  public partial class PassesPanel : DockContent
+  public partial class PassesPanel : DockedPanel
   {
     private readonly Context ctx;
     private List<ListViewItem> Items = new();
@@ -33,7 +32,6 @@ namespace SkyRoof
       UiStyle.Apply(this);
 
       ctx.PassesPanel = this;
-      ctx.MainForm.SatellitePassesMNU.Checked = true;
 
       BoldFont = new Font(listViewEx1.Font, FontStyle.Bold);
 
@@ -56,7 +54,6 @@ namespace SkyRoof
     {
       Log.Information("Closing PassesPanel");
       ctx.PassesPanel = null;
-      ctx.MainForm.SatellitePassesMNU.Checked = false;
     }
 
     private void listViewEx1_RetrieveVirtualItem(object sender, RetrieveVirtualItemEventArgs e)

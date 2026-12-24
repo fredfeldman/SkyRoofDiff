@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "sides": {
+    "left": {
+      "size": 330,
+      "groups": [
+        { "panes": [ "GroupViewPanel" ], "active": "GroupViewPanel", "weight": 0.23 },
+        { "panes": [ "SatelliteDetailsPanel", "TransmittersPanel" ], "active": "TransmittersPanel", "weight": 0.29 },
+        { "panes": [ "PassesPanel" ], "active": "PassesPanel", "weight": 0.48 }
+      ]
+    },
+    "right": {
+      "size": 330,
+      "groups": [
+        { "panes": [ "SkyViewPanel" ], "active": "SkyViewPanel", "weight": 0.5 },
+        { "panes": [ "EarthViewPanel" ], "active": "EarthViewPanel", "weight": 0.5 }
+      ]
+    },
+    "bottom": {
+      "size": 185,
+      "groups": [
+        { "panes": [ "TimelinePanel" ], "active": "TimelinePanel", "weight": 1 }
+      ]
+    }
+  },
+  "floating": [],
+  "closed": [ "QsoEntryPanel", "Ft4ConsolePanel", "RecorderPanel", "QsoSchedulerPanel", "TelemetryPanel", "AutoSelectionPanel" ]
+}

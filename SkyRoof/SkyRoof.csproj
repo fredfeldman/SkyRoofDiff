@@ -5,6 +5,7 @@
     <TargetFramework>net10.0-windows7.0</TargetFramework>
     <Nullable>enable</Nullable>
     <UseWindowsForms>true</UseWindowsForms>
+    <UseWPF>true</UseWPF>
     <ImplicitUsings>enable</ImplicitUsings>
     <Title>SkyRoof</Title>
     <Description>SDR-based satellite tracking and signal processing software</Description>
@@ -52,7 +53,6 @@
     <Content Include="..\Vendor\fontawesome-free-6.4.2-web\fa-solid-900.ttf" Link="fa-solid-900.ttf">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>
-    <Content Include="SkyRoof.ico" />
   </ItemGroup>
 
   <ItemGroup>
@@ -180,8 +180,6 @@
 
   <ItemGroup>
     <PackageReference Include="CSCore" Version="1.2.1.2" />
-    <PackageReference Include="DockPanelSuite" Version="3.1.1" />
-    <PackageReference Include="DockPanelSuite.ThemeVS2015" Version="3.1.1" />
     <PackageReference Include="MathNet.Filtering" Version="0.7.0" />
     <PackageReference Include="MathNet.Numerics" Version="5.0.0" />
     <PackageReference Include="MultimediaTimer" Version="1.0.1" />
@@ -232,6 +230,39 @@
 
   <ItemGroup>
     <Folder Include="ControlsEx\ColorSpace\" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- UseWPF removes these two from the implicit usings -->
+    <Using Include="System.IO" />
+    <Using Include="System.Net.Http" />
+    <Resource Include="SkyRoof.ico" />
+  </ItemGroup>
+
+  <!-- UILibrary (the WPF controls and themes) is vendored the same way as the VE3NEA dll's: refreshed from the
+       Release build of the UILibrary sibling repo when it is newer, otherwise the committed copy is used as-is.
+       UILibrary.Data comes along because UILibrary.Wpf references it. Its own package, System.IO.Ports, is needed
+       only for Modbus connections, which SkyRoof does not use. -->
+  <PropertyGroup>
+    <UiLibraryRepoDir>$(MSBuildThisFileDirectory)..\..\UILibrary\src\UILibrary.Wpf\bin\Release\net10.0-windows\</UiLibraryRepoDir>
+    <UiLibraryVendorDir>$(MSBuildThisFileDirectory)..\Vendor\UILibrary\</UiLibraryVendorDir>
+  </PropertyGroup>
+
+  <Target Name="RefreshVendoredUiLibrary" BeforeTargets="ResolveAssemblyReferences"
+          Condition="Exists('$(UiLibraryRepoDir)UILibrary.Wpf.dll') And Exists('$(UiLibraryRepoDir)UILibrary.Data.dll')"
+          Inputs="$(UiLibraryRepoDir)UILibrary.Wpf.dll" Outputs="$(UiLibraryVendorDir)UILibrary.Wpf.dll">
+    <Copy SourceFiles="$(UiLibraryRepoDir)UILibrary.Wpf.dll;$(UiLibraryRepoDir)UILibrary.Data.dll" DestinationFolder="$(UiLibraryVendorDir)" SkipUnchangedFiles="true" />
+  </Target>
+
+  <ItemGroup>
+    <Reference Include="UILibrary.Wpf">
+      <HintPath>$(UiLibraryVendorDir)UILibrary.Wpf.dll</HintPath>
+      <Private>true</Private>
+    </Reference>
+    <Reference Include="UILibrary.Data">
+      <HintPath>$(UiLibraryVendorDir)UILibrary.Data.dll</HintPath>
+      <Private>true</Private>
+    </Reference>
   </ItemGroup>
 
   <!-- The VE3NEA.SkySignals solution owns/builds VE3NEA.SkyTlm.dll; SkyRoof never builds it, it only references

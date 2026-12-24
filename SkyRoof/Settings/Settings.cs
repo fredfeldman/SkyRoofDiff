@@ -6,7 +6,7 @@ using System.Text;
 
 namespace SkyRoof
 {
-  // outcome of reading the settings file, reported to the user by MainForm.ReportSettingsLoadResult
+  // outcome of reading the settings file, reported to the user by MainWindow.ReportSettingsLoadResult
   public enum SettingsLoadResult { Loaded, RestoredFromBackup, Reset }
 
   public class Settings
@@ -70,7 +70,7 @@ namespace SkyRoof
     public TransverterSettings Transverter { get; set; } = new();
 
 
-    // where ReadSettingsFile kept the damaged settings file, for the message that MainForm shows
+    // where ReadSettingsFile kept the damaged settings file, for the message that MainWindow shows
     internal string? DamagedFileName { get; private set; }
 
     // internal: Theme.Initialize reads the theme setting from this file before the settings are loaded
@@ -94,7 +94,7 @@ namespace SkyRoof
 
     // A settings file damaged by an unclean shutdown must not keep SkyRoof from starting: fall back to the
     // backup that SaveToFile left behind, and to the built-in defaults if that one is damaged too. The
-    // defaults leave User.Square empty, so MainForm.EnsureUserDetails asks for the required fields exactly
+    // defaults leave User.Square empty, so MainWindow.EnsureUserDetails asks for the required fields exactly
     // as it does on a first run.
     private SettingsLoadResult ReadSettingsFile()
     {
@@ -177,9 +177,6 @@ namespace SkyRoof
 
     private void SetDefaults()
     {
-      if (Ui.DockingLayoutString == null)
-        Ui.DockingLayoutString = Ui.DefaultDockingString;
-
       Satellites.Sanitize(true);
       Satellites.AutoSelection.SyncToGroups(Satellites);
       Transverter.SetDefaults();

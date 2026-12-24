@@ -143,7 +143,7 @@ namespace SkyRoof
       {
         busy = false;
         ctx.GroupViewPanel?.ShowAmsatStatuses();
-        ctx.MainForm.ShowSatDataStatus();
+        ctx.MainWindow.ShowSatDataStatus();
       }
     }
 
@@ -154,7 +154,7 @@ namespace SkyRoof
       {
         Statuses.Clear();
         ctx.GroupViewPanel?.ShowAmsatStatuses();
-        ctx.MainForm.ShowSatDataStatus();
+        ctx.MainWindow.ShowSatDataStatus();
       }
 
       GetStatusesAsync().DoNotAwait();

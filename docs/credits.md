@@ -9,8 +9,7 @@ folder and are also in [the repository](https://github.com/VE3NEA/SkyRoof/tree/m
 
 - [Visual Studio](https://visualstudio.microsoft.com/) — development tool, not redistributed
 - [SGP.NET](https://github.com/parzivail/SGP.NET) — MIT
-- [DockPanelSuite](https://github.com/dockpanelsuite/dockpanelsuite) — MIT
-- [DockPanelSuite.ThemeVS2015](https://github.com/dockpanelsuite/dockpanelsuite) — MIT
+- [UILibrary](https://github.com/fredfeldman/UILibrary) — GPL-3.0-or-later
 - [FFTW](https://www.fftw.org/) — GPL-2.0-or-later
 - [liquid-dsp](https://liquidsdr.org/) — MIT
 - [SharpGL](https://github.com/dwmkerr/sharpgl) — MIT

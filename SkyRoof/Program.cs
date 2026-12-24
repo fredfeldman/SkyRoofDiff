@@ -1,4 +1,6 @@
+using System.Windows.Forms.Integration;
 using Serilog;
+using UILibrary.Wpf.Theming;
 using VE3NEA;
 
 namespace SkyRoof
@@ -18,7 +20,13 @@ namespace SkyRoof
           ApplicationConfiguration.Initialize();
           Theme.Initialize(); // must run before any window is created
           UiStyle.Initialize();
-          Application.Run(new MainForm());
+
+          // the main window is WPF, the panels and dialogs in it are still Windows Forms
+          var app = new System.Windows.Application { ShutdownMode = System.Windows.ShutdownMode.OnMainWindowClose };
+          app.DispatcherUnhandledException += ExceptionLogger.Dispatcher_UnhandledException;
+          ThemeManager.Apply(app, Theme.IsDark ? ThemeManager.ModernDark : ThemeManager.ModernLight);
+          WindowsFormsHost.EnableWindowsFormsInterop();
+          app.Run(new MainWindow());
         }
         finally
         {

@@ -207,16 +207,16 @@ namespace SkyRoof
     {
       if (ChangedFields.Contains("SkyRoof.UserSettings.Square") ||
           ChangedFields.Contains("SkyRoof.UserSettings.Altitude"))
-        ctx.MainForm.SetLocation();
+        ctx.MainWindow.SetLocation();
 
       if (ChangedFields.Exists(s => s.StartsWith("SkyRoof.OutputStreamSettings.")))
-        ctx.MainForm.ApplyOutputStreamSettings();
+        ctx.MainWindow.ApplyOutputStreamSettings();
 
       if (ChangedFields.Exists(s => s.StartsWith("SkyRoof.KissServerSettings.")))
-        ctx.MainForm.ApplyKissServerSettings();
+        ctx.MainWindow.ApplyKissServerSettings();
 
       if (ChangedFields.Exists(s => s.StartsWith("SkyRoof.AudioSettings.")))
-        ctx.MainForm.ApplyAudioSettings();
+        ctx.MainWindow.ApplyAudioSettings();
 
       if (ChangedFields.Exists(s => s.StartsWith("SkyRoof.Announcement.Minutes")) ||
           ChangedFields.Exists(s => s.StartsWith("SkyRoof.Announcement.Enabled")))
@@ -226,7 +226,7 @@ namespace SkyRoof
         ChangedFields.Exists(s => s.StartsWith("SkyRoof.CatRadioSettings")))
       {
         ctx.CatControl.ApplySettings();
-        ctx.MainForm.ShowCatStatus();
+        ctx.MainWindow.ShowCatStatus();
       }
 
       if (ChangedFields.Exists(s => s.StartsWith("SkyRoof.RotatorSettings.")))
@@ -241,7 +241,7 @@ namespace SkyRoof
         else
         {
           ctx.GroupViewPanel?.ShowAmsatStatuses();
-          ctx.MainForm.ShowSatDataStatus();
+          ctx.MainWindow.ShowSatDataStatus();
         }
 
       if (ChangedFields.Exists(s => s.StartsWith("SkyRoof.QsoEntrySettings.")))

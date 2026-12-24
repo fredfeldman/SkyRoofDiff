@@ -2,13 +2,12 @@ using System;
 using System.Linq;
 using Serilog;
 using VE3NEA;
-using WeifenLuo.WinFormsUI.Docking;
 
 namespace SkyRoof
 {
   // Status panel for the current group's auto-selection (design-docs/auto_selection_plan.md §3.1).
   // Shows the current group, an ON/OFF toggle for the engine, Edit/Clear buttons, and live status.
-  public partial class AutoSelectionPanel : DockContent
+  public partial class AutoSelectionPanel : DockedPanel
   {
     private readonly Context ctx = null!;
 
@@ -33,7 +32,6 @@ namespace SkyRoof
       Log.Information("Creating AutoSelectionPanel");
 
       ctx.AutoSelectionPanel = this;
-      ctx.MainForm.AutoSelectionMNU.Checked = true;
 
       var tips = new VE3NEA.ToolTipEx();
       tips.SetToolTip(EnableCheck, "Turn automatic satellite selection on or off for the current group");
@@ -51,10 +49,9 @@ namespace SkyRoof
       ctx.AutoSelector.SetEnabled(false);
 
       ctx.AutoSelectionPanel = null;
-      ctx.MainForm.AutoSelectionMNU.Checked = false;
 
       if (wasEnabled)
-        MessageBox.Show(ctx.MainForm, "Auto-selection stopped because the Auto Selection panel was closed.",
+        MessageBox.Show(ctx.MainWindow, "Auto-selection stopped because the Auto Selection panel was closed.",
           "Auto Selection", MessageBoxButtons.OK, MessageBoxIcon.Information);
     }
 
@@ -92,7 +89,7 @@ namespace SkyRoof
     //----------------------------------------------------------------------------------------------
     //                                        status
     //----------------------------------------------------------------------------------------------
-    // refreshed once per second from MainForm.OneSecondTick
+    // refreshed once per second from MainWindow.OneSecondTick
     public void UpdateStatus()
     {
       updating = true;

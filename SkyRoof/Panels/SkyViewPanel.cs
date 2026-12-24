@@ -1,13 +1,12 @@
 ﻿using System.Data;
 using System.Drawing.Drawing2D;
-using WeifenLuo.WinFormsUI.Docking;
 using VE3NEA;
 using SGPdotNET.Observation;
 using Serilog;
 
 namespace SkyRoof
 {
-  public partial class SkyViewPanel : DockContent
+  public partial class SkyViewPanel : DockedPanel
   {
     private readonly Context ctx;
     private SatellitePass? Pass;
@@ -30,7 +29,6 @@ namespace SkyRoof
       UiStyle.Apply(this);
       
       ctx.SkyViewPanel = this;
-      ctx.MainForm.SkyViewMNU.Checked = true;
 
       RegularFont = new Font(OrbitRadioBtn.Font, FontStyle.Regular);
       BoldFont = new Font(OrbitRadioBtn.Font, FontStyle.Bold);
@@ -50,7 +48,6 @@ namespace SkyRoof
     {
       Log.Information("Closing SkyViewPanel");
       ctx.SkyViewPanel = null;
-      ctx.MainForm.SkyViewMNU.Checked = false;
     }
     
     private void radioButton_CheckedChanged(object sender, EventArgs e)

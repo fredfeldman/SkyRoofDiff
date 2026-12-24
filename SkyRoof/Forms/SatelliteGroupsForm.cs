@@ -11,7 +11,6 @@ using System.Windows.Forms;
 using System.Xml.Linq;
 using SGPdotNET.Observation;
 using SGPdotNET.TLE;
-using WeifenLuo.WinFormsUI.Docking;
 using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace SkyRoof

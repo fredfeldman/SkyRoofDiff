@@ -29,7 +29,7 @@ namespace SkyRoof
       progressBar1.BackColor = UiColors.ControlDark;
     }
 
-    public static bool Download(Form parent, Context ctx)
+    public static bool Download(IWin32Window parent, Context ctx)
     {
       var dlg = new DownloadDialog();
       dlg.ctx = ctx;

@@ -1,10 +1,9 @@
 ﻿using Serilog;
 using VE3NEA;
-using WeifenLuo.WinFormsUI.Docking;
 
 namespace SkyRoof
 {
-  public partial class QsoEntryPanel : DockContent
+  public partial class QsoEntryPanel : DockedPanel
   {
     private const string States = "AL,AK,AZ,AR,CA,CO,CT,DE,FL,GA,HI,ID,IL,IN,IA,KS,KY,LA,ME,MD," +
       "MA,MI,MN,MS,MO,MT,NE,NV,NH,NJ,NM,NY,NC,ND,OH,OK,OR,PA,RI,SC,SD,TN,TX,UT,VT,VA,WA,WV,WI,WY";
@@ -31,7 +30,6 @@ namespace SkyRoof
       ApplySettings();
 
       ctx.QsoEntryPanel = this;
-      ctx.MainForm.QsoEntryMNU.Checked = true;
 
       Changing = true;
       BandComboBox.DataSource = new string[] { "2m", "70cm", "23cm", "13cm" };
@@ -89,7 +87,6 @@ namespace SkyRoof
     {
       Log.Information("Closing QsoEntryPanel");
       ctx.QsoEntryPanel = null;
-      ctx.MainForm.QsoEntryMNU.Checked = false;
     }
 
     internal void ApplySettings()
@@ -244,7 +241,7 @@ namespace SkyRoof
 
       ctx.LoggerInterface.SaveQso(qso);
       ClearFields();
-      if (DockState == DockState.Float && ShouldClose) Close();
+      if (ShouldClose && ctx.MainWindow.IsFloating(this)) Close();
     }
 
     private ulong FrequencyOfBand(string band)

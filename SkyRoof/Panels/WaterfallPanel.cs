@@ -1,9 +1,8 @@
 ﻿using Serilog;
-using WeifenLuo.WinFormsUI.Docking;
 
 namespace SkyRoof
 {
-  public partial class WaterfallPanel : DockContent
+  public partial class WaterfallPanel : DockedPanel
   {
     public Context ctx;
     private double SdrCenterFrequency => ctx?.Sdr == null || !ctx.Sdr.Enabled ? 
@@ -26,12 +25,11 @@ namespace SkyRoof
       UiStyle.Apply(this);
 
       ctx.WaterfallPanel = this;
-      ctx.MainForm.WaterfallMNU.Checked = true;
 
       SplitContainer.SplitterDistance = ctx.Settings.Waterfall.SplitterDistance;
-      ctx.MainForm.CreateSpectrumAnalyzer();
+      ctx.MainWindow.CreateSpectrumAnalyzer();
       ApplySettings();
-      ctx.MainForm.ConfigureWaterfall();
+      ctx.MainWindow.ConfigureWaterfall();
 
       ScaleControl.ctx = ctx;
       ScaleControl.BuildLabels();
@@ -51,9 +49,8 @@ namespace SkyRoof
     private void WaterfallPanel_FormClosing(object sender, FormClosingEventArgs e)
     {
       Log.Information("Closing WaterfallPanel");
-      ctx.MainForm.DestroySpectrumAnalyzer();
+      ctx.MainWindow.DestroySpectrumAnalyzer();
       ctx.WaterfallPanel = null;
-      ctx.MainForm.WaterfallMNU.Checked = false;
 
       ctx.Settings.Waterfall.SplitterDistance = SplitContainer.SplitterDistance;
 
@@ -75,7 +72,7 @@ namespace SkyRoof
       WaterfallControl.SetPalette(ctx.PaletteManager.Palettes[paletteIndex]);
       WaterfallControl.Refresh();
 
-      ctx.MainForm.SetWaterfallSpeed();
+      ctx.MainWindow.SetWaterfallSpeed();
       openSlidersDlg?.SyncPerformanceCountersFromSettings();
 
       if (sett.Quality != lastAppliedQuality)
@@ -84,9 +81,9 @@ namespace SkyRoof
         if (WaterfallControl.RecreateTexturesIfNeeded())
         {
           // Spectrum analyzer depends on WaterfallControl.SpectraWidth.
-          ctx.MainForm.DestroySpectrumAnalyzer();
-          ctx.MainForm.CreateSpectrumAnalyzer();
-          ctx.MainForm.ConfigureWaterfall();
+          ctx.MainWindow.DestroySpectrumAnalyzer();
+          ctx.MainWindow.CreateSpectrumAnalyzer();
+          ctx.MainWindow.ConfigureWaterfall();
         }
       }
     }
@@ -468,7 +465,7 @@ namespace SkyRoof
     {
       var label = ScaleControl.GetLabelUnderCursor(MouseMovePos);
       var sat = label.Pass.Satellite;
-      SatelliteDetailsForm.ShowSatellite(sat, ctx.MainForm, ctx);
+      SatelliteDetailsForm.ShowSatellite(sat, ctx.MainWindow, ctx);
     }
   }
 }

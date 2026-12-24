@@ -42,10 +42,9 @@ CSCore 1.2.1.2              Copyright (c) Florian R.
                             Ms-PL ................................... Ms-PL.txt
                             https://github.com/filoe/cscore
 
-DockPanelSuite 3.1.1        Copyright (c) 2007-2020 Weifen Luo and other contributors
- (WeifenLuo.WinFormsUI.Docking, .ThemeVS2015)
-                            MIT ..................................... MIT.txt
-                            http://dockpanelsuite.com/
+UILibrary 0.1.0             Copyright (C) 2026 fredfeldman
+ (UILibrary.Wpf, .Data)     GPL-3.0-or-later ........................ GPL-3.0.txt
+                            https://github.com/fredfeldman/UILibrary
 
 MathNet.Filtering 0.7.0     Copyright (c) Math.NET Project
 MathNet.Numerics 5.0.0      MIT ..................................... MIT.txt

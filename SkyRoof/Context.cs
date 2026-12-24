@@ -19,8 +19,8 @@ namespace SkyRoof
     public AmsatStatusLoader AmsatStatusLoader = new();
     public LoggerInterface LoggerInterface;
 
-    // main form
-    public MainForm MainForm;
+    // main window
+    public MainWindow MainWindow;
     public SatelliteSelectorWidget SatelliteSelector;
     public FrequencyWidget FrequencyControl;
     public RotatorWidget RotatorControl;

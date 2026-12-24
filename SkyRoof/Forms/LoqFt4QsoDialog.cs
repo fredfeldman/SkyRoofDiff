@@ -24,7 +24,7 @@ namespace SkyRoof
     {
       var dialog = new LoqFt4QsoDialog(ctx, qso);
       dialog.label1.Text = $"Save FT4 QSO with {qso.Call}?";
-      dialog.Show(ctx.MainForm);
+      dialog.Show(ctx.MainWindow);
     }
 
     private void SetRandomLocation()
@@ -54,7 +54,7 @@ namespace SkyRoof
     {
       if (ctx.QsoEntryPanel == null)
       {
-        ctx.MainForm.ShowFloatingPanel(new QsoEntryPanel(ctx));
+        ctx.MainWindow.OpenPanel("QsoEntryPanel");
         ctx.QsoEntryPanel!.ShouldClose = true;
       }
       Hide();

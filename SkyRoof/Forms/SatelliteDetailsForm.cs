@@ -20,7 +20,7 @@ namespace SkyRoof
       UiStyle.Apply(this);
     }
 
-    internal static void ShowSatellite(SatnogsDbSatellite? satellite, Form parent, Context ctx)
+    internal static void ShowSatellite(SatnogsDbSatellite? satellite, IWin32Window parent, Context ctx)
     {
       var dlg = new SatelliteDetailsForm();
       dlg.ctx = ctx;
