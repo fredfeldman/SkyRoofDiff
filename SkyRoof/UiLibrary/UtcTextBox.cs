@@ -15,13 +15,23 @@ namespace SkyRoof
     private DateTime time;
 
     // the last valid time, if the text is not valid
-    public DateTime Value { get => time; set { time = value; Text = FormatTime(value); } }
+    public DateTime Value { get => time; set => SetValue(value); }
     public bool IsValid { get; private set; } = true;
 
     public UtcTextBox()
     {
       // the style of a TextBox does not apply to the classes derived from it
       SetResourceReference(StyleProperty, typeof(TextBox));
+    }
+
+    private void SetValue(DateTime value)
+    {
+      time = value;
+
+      // the clock changes the text while the user may be in the field. The caret tells the Up and Down keys what to change
+      (int start, int length) = (SelectionStart, SelectionLength);
+      Text = FormatTime(value);
+      Select(Math.Min(start, Text.Length), Math.Min(length, Text.Length - Math.Min(start, Text.Length)));
     }
 
     private static string FormatTime(DateTime value) => value.ToString(FORMAT, CultureInfo.InvariantCulture);

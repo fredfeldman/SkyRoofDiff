@@ -22,12 +22,12 @@
       </Grid.RowDefinitions>
 
       <TextBlock Style="{StaticResource Toolbar.Label}" Text="RF Gain" />
-      <Slider x:Name="RfGainSlider" Grid.Column="1" Margin="6,0" VerticalAlignment="Center" Maximum="100" Value="100" SmallChange="1" LargeChange="5"
+      <Slider x:Name="RfGainSlider" AutomationProperties.Name="RF Gain" Grid.Column="1" Margin="6,0" VerticalAlignment="Center" Maximum="100" Value="100" SmallChange="1" LargeChange="5"
               TickFrequency="1" IsSnapToTickEnabled="True" ToolTip="RF Gain" MouseWheel="Slider_MouseWheel" />
       <TextBlock x:Name="RfGainLabel" Grid.Column="2" Style="{StaticResource Toolbar.Label}" HorizontalAlignment="Right" Text="0" />
 
       <TextBlock Grid.Row="1" Style="{StaticResource Toolbar.Label}" Text="AF Gain" />
-      <Slider x:Name="AfGainSlider" Grid.Row="1" Grid.Column="1" Margin="6,0" VerticalAlignment="Center" Minimum="-50" Maximum="0" Value="-25"
+      <Slider x:Name="AfGainSlider" AutomationProperties.Name="AF Gain" Grid.Row="1" Grid.Column="1" Margin="6,0" VerticalAlignment="Center" Minimum="-50" Maximum="0" Value="-25"
               SmallChange="1" LargeChange="1" TickFrequency="1" IsSnapToTickEnabled="True" ToolTip="AF Gain" MouseWheel="Slider_MouseWheel" />
       <TextBlock x:Name="AfGainLabel" Grid.Row="1" Grid.Column="2" Style="{StaticResource Toolbar.Label}" HorizontalAlignment="Right" Text="-25 dB" />
     </Grid>

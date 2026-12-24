@@ -51,7 +51,7 @@
   <Border Style="{StaticResource Toolbar.Box}" Padding="8,4">
     <Grid>
       <Grid.ColumnDefinitions>
-        <ColumnDefinition Width="112" />
+        <ColumnDefinition Width="126" />
         <ColumnDefinition Width="Auto" />
         <ColumnDefinition />
       </Grid.ColumnDefinitions>
@@ -61,15 +61,15 @@
       </Grid.RowDefinitions>
 
       <TextBlock Style="{StaticResource Toolbar.Label}" Text="Group" />
-      <ComboBox x:Name="GroupComboBox" Grid.Row="1" ItemTemplate="{StaticResource ItemTemplate}" ItemContainerStyle="{StaticResource ItemStyle}"
+      <ComboBox x:Name="GroupComboBox" AutomationProperties.Name="Group" Grid.Row="1" ItemTemplate="{StaticResource ItemTemplate}" ItemContainerStyle="{StaticResource ItemStyle}"
                 SelectionChanged="GroupComboBox_SelectionChanged" />
 
       <TextBlock Grid.Column="1" Style="{StaticResource Toolbar.Label}" HorizontalAlignment="Right" Margin="10,0,6,0" Text="Satellite" />
-      <ComboBox x:Name="SatelliteComboBox" Grid.Column="2" ItemTemplate="{StaticResource ItemTemplate}" ItemContainerStyle="{StaticResource ItemStyle}"
+      <ComboBox x:Name="SatelliteComboBox" AutomationProperties.Name="Satellite" Grid.Column="2" ItemTemplate="{StaticResource ItemTemplate}" ItemContainerStyle="{StaticResource ItemStyle}"
                 SelectionChanged="SatelliteComboBox_SelectionChanged" />
 
       <TextBlock Grid.Row="1" Grid.Column="1" Style="{StaticResource Toolbar.Label}" HorizontalAlignment="Right" Margin="10,0,6,0" Text="Transmitter" />
-      <ComboBox x:Name="TransmitterComboBox" Grid.Row="1" Grid.Column="2" ItemTemplate="{StaticResource ItemTemplate}" ItemContainerStyle="{StaticResource ItemStyle}"
+      <ComboBox x:Name="TransmitterComboBox" AutomationProperties.Name="Transmitter" Grid.Row="1" Grid.Column="2" ItemTemplate="{StaticResource ItemTemplate}" ItemContainerStyle="{StaticResource ItemStyle}"
                 SelectionChanged="TransmitterComboBox_SelectionChanged" />
     </Grid>
   </Border>

@@ -28,6 +28,7 @@ namespace SkyRoof
       public ListItem(SatelliteGroup group)
       {
         Value = group;
+        GetToolTipText = () => group.Name;
         Text = group.Name;
       }
 

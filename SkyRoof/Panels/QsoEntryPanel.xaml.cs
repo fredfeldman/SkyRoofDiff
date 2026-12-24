@@ -5,6 +5,8 @@ namespace SkyRoof
 {
   // these namespaces have many names in common with System.Drawing, inside the braces they come first
   using System.Windows;
+  using System.Windows.Controls;
+  using System.Windows.Controls.Primitives;
   using System.Windows.Input;
   using System.Windows.Threading;
 
@@ -160,7 +162,7 @@ namespace SkyRoof
 
       // the ring around the field indicates that the value was entered manually
 
-      string text = sender is EditableComboBox comboBox ? comboBox.Text : ((System.Windows.Controls.TextBox)sender!).Text;
+      string text = sender is EditableComboBox comboBox ? comboBox.Text : ((TextBox)sender!).Text;
       ((QsoField)((FrameworkElement)sender).Parent).IsEdited = text != "";
 
       var qso = FieldsToQsoInfo(true);
@@ -177,7 +179,7 @@ namespace SkyRoof
       QsoInfoToStatus(qso);
     }
 
-    private void UtcEdit_TextChanged(object sender, System.Windows.Controls.TextChangedEventArgs e)
+    private void UtcEdit_TextChanged(object sender, TextChangedEventArgs e)
     {
       Field_Changed(sender, e);
     }
@@ -186,6 +188,9 @@ namespace SkyRoof
     {
       // these only move the focus
       if (e.Key is Key.Tab or Key.LeftShift or Key.RightShift) return;
+
+      // saves the QSO
+      if (e.Key == Key.Enter) return;
 
       UtcField.IsEdited = true;
     }
@@ -197,7 +202,32 @@ namespace SkyRoof
     }
 
 
+    // not IsDefault of the button, it would react to Enter in the whole window. An open list and the buttons
+    // handle the key themselves
+    private void FieldsPanel_KeyDown(object sender, KeyEventArgs e)
+    {
+      if (e.Key != Key.Enter || Keyboard.Modifiers != ModifierKeys.None) return;
+
+      e.Handled = true;
+      if (!e.IsRepeat) SaveQso();
+    }
+
+    // typing replaces the old value after moving to a field with the keyboard, as in all Windows programs
+    private void FieldsPanel_GotKeyboardFocus(object sender, KeyboardFocusChangedEventArgs e)
+    {
+      // the focus comes back from another window, a menu or a list, or a mouse click puts the caret
+      if (e.OldFocus is null or MenuBase or MenuItem or ComboBoxItem) return;
+      if (Mouse.LeftButton == MouseButtonState.Pressed || Mouse.RightButton == MouseButtonState.Pressed) return;
+
+      if (e.OriginalSource is TextBox textBox) textBox.SelectAll();
+    }
+
     private void LogBtn_Click(object sender, RoutedEventArgs e)
+    {
+      SaveQso();
+    }
+
+    private void SaveQso()
     {
       var qso = FieldsToQsoInfo();
 
@@ -217,7 +247,9 @@ namespace SkyRoof
 
       ctx.LoggerInterface.SaveQso(qso);
       ClearFields();
+
       if (ShouldClose && ctx.MainWindow.IsFloating(this)) Close();
+      else CallEdit.Focus();
     }
 
     private ulong FrequencyOfBand(string band)

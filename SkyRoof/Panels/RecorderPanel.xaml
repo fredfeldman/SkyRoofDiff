@@ -34,7 +34,7 @@
       <TextBlock x:Name="StatusLabel" Text="Ready" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
     </DockPanel>
 
-    <Slider x:Name="GainSlider" DockPanel.Dock="Right" Orientation="Vertical" Margin="4,2,2,2" Maximum="40" SmallChange="1" LargeChange="1"
+    <Slider x:Name="GainSlider" AutomationProperties.Name="Gain" DockPanel.Dock="Right" Orientation="Vertical" Margin="4,2,2,2" Maximum="40" SmallChange="1" LargeChange="1"
             TickFrequency="1" IsSnapToTickEnabled="True" ToolTip="Gain 0 dB" ValueChanged="GainSlider_ValueChanged" />
 
     <local:WaveformWidget x:Name="WaveformWidget" SeekRequested="WaveformWidget_SeekRequested" />

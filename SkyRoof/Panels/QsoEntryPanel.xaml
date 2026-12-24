@@ -38,7 +38,7 @@
   </local:WpfPanel.Resources>
 
   <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
-    <WrapPanel x:Name="FieldsPanel" Margin="2">
+    <WrapPanel x:Name="FieldsPanel" Margin="2" KeyDown="FieldsPanel_KeyDown" GotKeyboardFocus="FieldsPanel_GotKeyboardFocus">
       <local:QsoField x:Name="UtcField" Header="UTC" Field="UTC" Cursor="Hand" ToolTip="Click to stop or start the clock" MouseLeftButtonDown="UtcField_MouseLeftButtonDown">
         <local:UtcTextBox x:Name="UtcEdit" ToolTip="MM/dd HH:mm" TextChanged="UtcEdit_TextChanged" PreviewKeyDown="UtcEdit_PreviewKeyDown" />
       </local:QsoField>
