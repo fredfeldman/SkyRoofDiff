@@ -396,7 +396,7 @@ namespace SkyRoof
       else
       {
         color = Color.Red;
-        tooltip = $"{ctx.Settings.Sdr.SelectedDeviceName}   FAILED\nClick to disable";
+        tooltip = $"{ctx.Settings.Sdr.SelectedDeviceName}   {ctx.Sdr.LastError ?? "FAILED"}\nClick to disable";
       }
 
       SdrLamp.LampColor = color;

@@ -14,6 +14,7 @@ engine to interface with the SDR radios. The drivers for the following radios ar
 - LimeSDR;
 - PlutoSDR;
 - BladeRF;
+- AntSDR E200, see [below](#antsdr-e200);
 
 Radios that are not on this list can also be used, see
 [Adding Support of Other Radios](#adding-support-of-other-radios) below.
@@ -44,6 +45,25 @@ Once you install the drivers and make your radio work with its native software, 
 > `C:\Program Files\bladeRF` each time the radio is opened after a power-up, unless an image is stored
 > in the radio. SkyRoof uses the BladeRF only for reception. It does not show the driver settings that
 > erase or overwrite the flash memory of the radio, use the bladeRF software for that.
+
+## AntSDR E200
+
+The MicroPhase AntSDR E200 is connected via the network and does not need a driver. SkyRoof uses it only for reception.
+
+- The radio must run its **IIO** firmware, the one that makes it similar to a PlutoSDR. It cannot be used with
+  the UHD firmware.
+- Connect the radio by cable to a gigabit network. Its address is `192.168.1.10` unless you have changed it. The network
+  adapter of the computer needs an address in the same range, for example `192.168.1.100` with the mask `255.255.255.0`.
+- Click on **Tools / SDR Devices** in the main menu, then on **Add AntSDR...**, and enter the address of the radio.
+  If the radio cannot be used, a message tells why.
+- Select the radio in the list and click on **OK**.
+
+The radio stays in the list when it is switched off. If it does not answer, the tooltip of the SDR lamp on the status bar
+tells why, and SkyRoof connects to the radio as soon as it is back. To remove the radio from the list, right-click
+on it and click on **Delete**.
+
+> [!NOTE]
+> Only one program at a time can receive from the radio.
 
 ## Adding Support of Other Radios
 

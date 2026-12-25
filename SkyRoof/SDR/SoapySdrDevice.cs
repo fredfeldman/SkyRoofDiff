@@ -29,6 +29,9 @@ namespace VE3NEA
 
     private bool enabled;
 
+    // why the SDR is not running, if known
+    public string? LastError { get; private set; }
+
     public event EventHandler? StateChanged;
     public event EventHandler<DataEventArgs<Complex32>>? DataAvailable;
 
@@ -65,10 +68,13 @@ namespace VE3NEA
     {
       if (logErrors) Log.Information($"Starting SDR: '{Info.Name}' {JsonConvert.SerializeObject(Info)}");
 
+      if (Info.IsAntSdr && !IsOpen()) return;
+
       try
       {
         Start();
         Started = true;
+        LastError = null;
         Log.Information($"SDR started: {Info?.Name}");
         StateChanged?.Invoke(this, EventArgs.Empty);
       }
@@ -77,7 +83,60 @@ namespace VE3NEA
         Stop();
         Started = false;
         if (logErrors) Log.Error(ex, $"Error starting {Info?.Name}");
+        if (Info!.IsAntSdr) SetLastError(ex.Message);
       }
+    }
+
+    // the AntSDR is opened in the background: the driver needs 2 seconds to open it, and a radio that is not on the network
+    // takes seconds to give up. Retry is called every second, and it starts the SDR once the radio is open
+    private Task<IntPtr>? Opening;
+
+    // the driver keeps one connection for all its devices. The next one must not be opened before this one is released
+    private static Task AbandonedOpening = Task.CompletedTask;
+
+    private bool IsOpen()
+    {
+      if (Opening == null)
+      {
+        LastError ??= "Connecting...";
+        var abandoned = AbandonedOpening;
+        Opening = Task.Run(() =>
+        {
+          abandoned.Wait();
+          AntSdr.Probe(Info.KwArgs[AntSdr.ADDRESS_KEY]);
+          return SoapySdr.CreateDevice(Info.KwArgs);
+        });
+        return false;
+      }
+
+      if (!Opening.IsCompleted) return false;
+
+      var opened = Opening;
+      Opening = null;
+      if (opened.IsCompletedSuccessfully) Device = opened.Result;
+      else SetLastError(opened.Exception!.InnerException!.Message);
+      return opened.IsCompletedSuccessfully;
+    }
+
+    private void AbandonOpening()
+    {
+      if (Opening == null) return;
+
+      AbandonedOpening = Opening.ContinueWith(opened =>
+      {
+        if (opened.IsCompletedSuccessfully) SoapySdr.ReleaseDevice(opened.Result);
+        else Log.Information($"{Info.Name}: {opened.Exception?.InnerException?.Message}");
+      });
+      Opening = null;
+    }
+
+    // the start is tried again every second, log the error only once
+    private void SetLastError(string message)
+    {
+      if (message == LastError) return;
+      LastError = message;
+      Log.Error($"{Info.Name}: {message}");
+      StateChanged?.Invoke(this, EventArgs.Empty);
     }
 
     public void Retry()
@@ -109,10 +168,19 @@ namespace VE3NEA
     //----------------------------------------------------------------------------------------------
     public void Start()
     {      
-      if (!SoapySdr.DeviceExists(Info.KwArgs)) 
-        throw new Exception($"Device {Info.Name} is no longer available");
+      // the previous thread, if it has terminated
+      Thread = null;
 
-      Device = SoapySdr.CreateDevice(Info.KwArgs);
+      // the AntSDR is open already
+      if (!Info.IsAntSdr)
+      {
+        AbandonedOpening.Wait();
+        if (!SoapySdr.DeviceExists(Info.KwArgs)) 
+          throw new Exception($"Device {Info.Name} is no longer available");
+
+        Device = SoapySdr.CreateDevice(Info.KwArgs);
+      }
+
       SetAllParams();
 
       Thread = new Thread(new ThreadStart(ThreadProcedure));
@@ -125,9 +193,12 @@ namespace VE3NEA
 
     public void Stop()
     {
+      AbandonOpening();
       if (!IsRunning()) return;
 
       Stopping = true;
+      // the thread releases the device. There is no thread if the start has failed
+      if (Thread == null) SoapySdr.ReleaseDevice(Device);
       Thread?.Join();
       Thread = null;
       Device = IntPtr.Zero;
@@ -147,6 +218,7 @@ namespace VE3NEA
       catch (Exception ex)
       {
         Log.Error(ex, $"{Info.Name} stream setup failed");
+        if (Info.IsAntSdr) LastError = "Could not start receiving. Another program may be using the radio.";
       }
 
       if (Stream != null)
@@ -165,6 +237,7 @@ namespace VE3NEA
           catch (Exception ex)
           {
             Log.Error(ex, $"{Info.Name} read failed");
+            if (Info.IsAntSdr) LastError = "The radio has stopped sending samples.";
             break;
           }
 
@@ -172,6 +245,7 @@ namespace VE3NEA
       Stream?.Dispose();
       Stream = null;
       SoapySdr.ReleaseDevice(Device);
+      if (Info.IsAntSdr && Stopping) AntSdr.TurnReceiverOn(Info.KwArgs[AntSdr.ADDRESS_KEY]);
       Device = IntPtr.Zero;
 
       StateChanged?.Invoke(this, EventArgs.Empty);
@@ -226,7 +300,8 @@ namespace VE3NEA
 
       // gains
 
-      
+      // the highest gain that the AntSDR accepts depends on the frequency
+      if (Info.IsAntSdr) SetFrequency(Frequency);
 
       if (IsSingleGain)
         SetGain(Info.Gain);
@@ -267,11 +342,21 @@ namespace VE3NEA
           double correctedFrequency = frequency * (1 + Info.Ppm * 1e-6);
           SoapySDRDevice_setFrequency(Device, Direction.Rx, 0, correctedFrequency, IntPtr.Zero);
           SoapySdr.CheckError();
+
+          if (Info.IsAntSdr && AntSdr.GetMaxGain(frequency) != AntSdrMaxGain)
+          {
+            AntSdrMaxGain = AntSdr.GetMaxGain(frequency);
+            SetGain(Info.Gain);
+          }
         }
       }
       else
         Log.Error($"Attempted to set an invalid frequency for {Info.Name}: {frequency} Hz");
     }
+
+    // at the current frequency. The driver ignores the error when the radio refuses a higher gain
+    private double AntSdrMaxGain;
+    private double LimitGain(double gain) => Info.IsAntSdr ? Math.Min(gain, AntSdrMaxGain) : gain;
 
     private void SetGain(double value)
     {
@@ -283,7 +368,7 @@ namespace VE3NEA
           SetHackRfGain((int)Info.Gain);
         else
         {
-          SoapySDRDevice_setGain(Device, Direction.Rx, 0, Info.Gain);
+          SoapySDRDevice_setGain(Device, Direction.Rx, 0, LimitGain(Info.Gain));
           SoapySdr.CheckError();
         }
       }
@@ -316,7 +401,7 @@ namespace VE3NEA
 
     private void SetGainElement(string name, double value)
     {
-      SoapySDRDevice_setGainElement(Device, Direction.Rx, 0, name, value);
+      SoapySDRDevice_setGainElement(Device, Direction.Rx, 0, name, LimitGain(value));
       SoapySdr.CheckError();
     }
 

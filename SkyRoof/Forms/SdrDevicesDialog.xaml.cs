@@ -30,8 +30,12 @@ namespace SkyRoof
     {
       // previously detected devices
       Devices = Utils.DeepClone(ctx.Settings.Sdr.Devices);
+      Devices.AddRange(AddedDevices);
       var oldNames = Devices.Select(x => x.Name).ToList();
 
+      // look for the radios entered by address while the drivers look for the others
+      var antSdrs = Devices.Where(dev => dev.IsAntSdr).ToList();
+      var probes = antSdrs.Select(dev => Task.Run(() => AntSdr.Probe(dev.KwArgs[AntSdr.ADDRESS_KEY]))).ToArray();
 
       // currently available local devices
       var localDevices = SoapySdr.EnumerateDevices();
@@ -53,8 +57,13 @@ namespace SkyRoof
       var presentNames = presentDevices.Select(x => x.Name).ToList();
       foreach (var dev in Devices) dev.Present = presentNames.Contains(dev.Name);
 
-      // add new devices
-      var newDevices = presentDevices.Where(dev => !oldNames.Contains(dev.Name));
+      try { Task.WaitAll(probes); } catch (AggregateException) { }
+      for (int i = 0; i < antSdrs.Count; i++) antSdrs[i].Present = probes[i].IsCompletedSuccessfully;
+
+      // add new devices. The driver of the PlutoSDR may find a radio that was entered by address
+      var antSdrUris = antSdrs.Select(dev => dev.KwArgs["uri"]).ToList();
+      var newDevices = presentDevices.Where(dev => !oldNames.Contains(dev.Name) &&
+        !antSdrUris.Contains(dev.KwArgs.GetValueOrDefault("uri") ?? "")).ToList();
       foreach (var dev in newDevices) ctx.MainWindow.SuggestSdrSettings(dev);
       Devices.AddRange(newDevices);
 
@@ -85,6 +94,47 @@ namespace SkyRoof
       Grid.SetRows(sdr == null ? [] : PropertyRow.CreateCategories(sdr.Properties));
     }
 
+    // the devices added since the dialog was opened, they are not in the settings yet
+    private readonly List<SoapySdrDeviceInfo> AddedDevices = [];
+
+    private async void AddAntSdrBtn_Click(object sender, RoutedEventArgs e)
+    {
+      string? text = TextInputForm.PromptForText("Add AntSDR E200", "Network address", AntSdr.DefaultAddress);
+      if (string.IsNullOrEmpty(text)) return;
+
+      IsEnabled = false;
+      Mouse.OverrideCursor = Cursors.Wait;
+      try
+      {
+        var device = await Task.Run(() => AntSdr.CreateDeviceInfo(text));
+        if (!IsVisible) return;
+
+        // keep the settings of the radio if it is already in the list
+        var oldDevice = Devices.Find(dev => dev.Name == device.Name);
+        if (oldDevice != null) oldDevice.Present = true;
+        else
+        {
+          ctx.MainWindow.SuggestSdrSettings(device);
+          AddedDevices.Add(device);
+          Devices.Add(device);
+        }
+
+        SelectedDeviceName = device.Name;
+        ShowDevices();
+      }
+      catch (Exception ex)
+      {
+        Log.Error(ex, "Could not add an AntSDR");
+        Mouse.OverrideCursor = null;
+        if (IsVisible) MessageBox.Show(this, ex.Message, "SkyRoof FF", MessageBoxButton.OK, MessageBoxImage.Warning);
+      }
+      finally
+      {
+        Mouse.OverrideCursor = null;
+        IsEnabled = true;
+      }
+    }
+
     private void OkBtn_Click(object sender, RoutedEventArgs e)
     {
       ctx.Settings.Sdr.Devices = Devices;
@@ -113,7 +163,7 @@ namespace SkyRoof
       if (e.CursorLeft < 0) ClickedDevice = DeviceList.SelectedItem as SoapySdrDeviceInfo;
 
       SelectSdrMNU.IsEnabled = ClickedDevice != null;
-      DeleteSdrMNU.IsEnabled = ClickedDevice?.Present == false;
+      DeleteSdrMNU.IsEnabled = CanDelete(ClickedDevice);
     }
 
     private void SelectSdrMNU_Click(object sender, RoutedEventArgs e)
@@ -131,12 +181,15 @@ namespace SkyRoof
       if (e.Key == Key.Delete) DeleteDevice(DeviceList.SelectedItem as SoapySdrDeviceInfo);
     }
 
+    // a device that is present would be detected again, unless it was entered by address
+    private static bool CanDelete(SoapySdrDeviceInfo? device) => device != null && (!device.Present || device.IsAntSdr);
+
     private void DeleteDevice(SoapySdrDeviceInfo? device)
     {
-      // a device that is present would be detected again
-      if (device == null || device.Present) return;
+      if (!CanDelete(device)) return;
 
-      Devices.Remove(device);
+      Devices.Remove(device!);
+      AddedDevices.Remove(device!);
       ShowDevices();
     }
 

@@ -50,6 +50,7 @@ The website, the discussion group and the installers of the original project do 
   skycatd or a USB cable. The audio received by the radio can be played too. Receiver control and audio are
   tested with a real radio, transmitting and the satellite mode only with a simulated one;
 - [BladeRF support](docs/users_guide/setting_up_sdr.md), receive only;
+- [AntSDR E200 support](docs/users_guide/setting_up_sdr.md#antsdr-e200), over the network, receive only;
 - the HackRF gain is now set correctly above 65 dB.
 
 **Telemetry**

@@ -6,6 +6,8 @@
                     FocusManager.FocusedElement="{Binding ElementName=DeviceList}">
   <DockPanel Margin="16,8,16,16">
     <StackPanel Style="{StaticResource Dialog.Buttons}">
+      <Button x:Name="AddAntSdrBtn" Style="{StaticResource Dialog.Button}" Margin="0,0,24,0" Content="Add AntSDR..."
+              ToolTip="Add an AntSDR E200 by its network address" Click="AddAntSdrBtn_Click" />
       <Button Style="{StaticResource Dialog.DefaultButton}" Content="OK" Click="OkBtn_Click" />
       <Button Style="{StaticResource Dialog.Button}" Margin="8,0,0,0" Content="Cancel" IsCancel="True" />
     </StackPanel>

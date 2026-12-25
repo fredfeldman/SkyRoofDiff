@@ -36,6 +36,9 @@ namespace VE3NEA
     public bool IsBladeRf => HasDriver("bladerf");
     [JsonIgnore]
     public bool IsHackRf => HasDriver("hackrf");
+    // entered by its network address
+    [JsonIgnore]
+    public bool IsAntSdr => KwArgs.ContainsKey(AntSdr.ADDRESS_KEY);
     private bool HasDriver(string name) => KwArgs.GetValueOrDefault("driver") == name || KwArgs.GetValueOrDefault("remote:driver") == name;
 
     // the settings of the BladeRF that make sense in a receiver. The driver has others that erase or overwrite
@@ -56,7 +59,6 @@ namespace VE3NEA
         Device = SoapySdr.CreateDevice(kwArgs);
         ReadCapabilities();
         ReadProperties();
-        SoapySdr.ReleaseDevice(Device);
 
         Present = true;
       }
@@ -64,9 +66,14 @@ namespace VE3NEA
       {
         Log.Error(ex, $"Failed to create SoapySdr device for {JsonConvert.SerializeObject(kwArgs)}");
       }
+      finally
+      {
+        SoapySdr.ReleaseDevice(Device);
+        Device = IntPtr.Zero;
+      }
     }
 
-    internal void ValidateRateAndBandwidth()
+    public void ValidateRateAndBandwidth()
     {
       SampleRate = GetBestMatch(SampleRateRange, SampleRate);
 
@@ -129,8 +136,8 @@ namespace VE3NEA
       SoapySdr.CheckError();
       HardwareBandwidth = SoapySDRDevice_getBandwidth(Device, Direction.Rx, 0);
       SoapySdr.CheckError();
-      // the BladeRF starts with a filter much wider than the sampling rate, let ValidateRateAndBandwidth choose it
-      if (IsBladeRf) HardwareBandwidth = 0;
+      // these start with a filter much wider than the sampling rate, let ValidateRateAndBandwidth choose it
+      if (IsBladeRf || IsAntSdr) HardwareBandwidth = 0;
       Frequency = SoapySDRDevice_getFrequency(Device, Direction.Rx, 0);
       SoapySdr.CheckError();
       Gain = SoapySDRDevice_getGain(Device, Direction.Rx, 0);
