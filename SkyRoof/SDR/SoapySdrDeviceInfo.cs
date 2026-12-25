@@ -33,7 +33,10 @@ namespace VE3NEA
 
     // the radio may be on a remote computer
     [JsonIgnore]
-    public bool IsBladeRf => KwArgs.GetValueOrDefault("driver") == "bladerf" || KwArgs.GetValueOrDefault("remote:driver") == "bladerf";
+    public bool IsBladeRf => HasDriver("bladerf");
+    [JsonIgnore]
+    public bool IsHackRf => HasDriver("hackrf");
+    private bool HasDriver(string name) => KwArgs.GetValueOrDefault("driver") == name || KwArgs.GetValueOrDefault("remote:driver") == name;
 
     // the settings of the BladeRF that make sense in a receiver. The driver has others that erase or overwrite
     // the flash memory of the radio, reset it, or replace the factory calibration of its clock. SkyRoof writes

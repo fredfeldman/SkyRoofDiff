@@ -235,8 +235,7 @@ namespace VE3NEA
         var gainSettings = Info.Properties.Where(p => p.Category == "Stage Gains");
         foreach (var sett in gainSettings)
         {
-          SoapySDRDevice_setGainElement(Device, Direction.Rx, 0, sett.Name, double.Parse(sett.Value));
-          SoapySdr.CheckError();
+          SetGainElement(sett.Name, double.Parse(sett.Value));
         }
       }
 
@@ -280,9 +279,45 @@ namespace VE3NEA
 
       if (CanChangeGain && Device != IntPtr.Zero)
       {
-        SoapySDRDevice_setGain(Device, Direction.Rx, 0, Info.Gain);
-        SoapySdr.CheckError();
+        if (Info.IsHackRf && Info.Gain > HACKRF_DRIVER_MAX_GAIN)
+          SetHackRfGain((int)Info.Gain);
+        else
+        {
+          SoapySDRDevice_setGain(Device, Direction.Rx, 0, Info.Gain);
+          SoapySdr.CheckError();
+        }
       }
+    }
+
+    // above this gain, SoapyHackRF divides the gain between LNA and VGA in the wrong proportion. Near the maximum
+    // it asks for more VGA gain than the radio has, the radio rejects that and keeps the previous VGA gain
+    private const int HACKRF_DRIVER_MAX_GAIN = 65;
+
+    private void SetHackRfGain(int gain)
+    {
+      var (amp, lna, vga) = SplitHackRfGain(gain);
+      SetGainElement("LNA", lna);
+      SetGainElement("VGA", vga);
+      SetGainElement("AMP", amp);
+    }
+
+    // AMP is 0 or 14 dB, LNA is 0..40 dB in 8-dB steps, VGA is 0..62 dB in 2-dB steps
+    internal static (int Amp, int Lna, int Vga) SplitHackRfGain(int gain)
+    {
+      const int AMP = 14, MAX_LNA = 40, MAX_VGA = 62, LNA_STEP = 8, VGA_STEP = 2;
+
+      int rest = Math.Min(gain - AMP, MAX_LNA + MAX_VGA);
+      int lna = rest * MAX_LNA / (MAX_LNA + MAX_VGA) / LNA_STEP * LNA_STEP;
+      while (rest - lna > MAX_VGA) lna += LNA_STEP;
+      int vga = (rest - lna) / VGA_STEP * VGA_STEP;
+
+      return (AMP, lna, vga);
+    }
+
+    private void SetGainElement(string name, double value)
+    {
+      SoapySDRDevice_setGainElement(Device, Direction.Rx, 0, name, value);
+      SoapySdr.CheckError();
     }
 
     private void SetNormalizedGain(int value)
