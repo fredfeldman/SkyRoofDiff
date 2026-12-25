@@ -11,7 +11,9 @@ namespace SkyRoof
     public int PacketCount { get; init; }
     public int RepairedCount { get; init; }
     public int BadCount { get; init; }
+    // at the last packet, and the highest one
     public double SnrDb { get; init; }
+    public double BestSnrDb { get; init; } = double.NegativeInfinity;
     public double OffsetHz { get; init; }
 
     public int? SpacecraftId { get; init; }
@@ -92,8 +94,9 @@ namespace SkyRoof
         LastUtc = BlockUtc,
         PacketCount = Report.PacketCount + 1,
         RepairedCount = Report.RepairedCount + (packet.RepairedBits > 0 ? 1 : 0),
-        // these two are good only while there is a signal, so they are taken when a packet comes
+        // these are good only while there is a signal, so they are taken when a packet comes
         SnrDb = Demodulator.SnrDb,
+        BestSnrDb = Math.Max(Report.BestSnrDb, Demodulator.SnrDb),
         OffsetHz = Demodulator.OffsetHz
       };
 

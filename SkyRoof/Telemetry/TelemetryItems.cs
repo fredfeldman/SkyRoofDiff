@@ -374,7 +374,7 @@ namespace SkyRoof
       text.Append($"Status: {(Final ? "complete" : "receiving...")}\n\n");
 
       text.Append("SIGNAL:\n");
-      text.Append($"  SNR: {Report.SnrDb:F1} dB\n");
+      text.Append($"  SNR: {Report.SnrDb:F1} dB, best {Report.BestSnrDb:F1} dB\n");
       if (Report.Channel is int channel) text.Append($"  Channel: {OrbcommPacket.DownlinkChannelToMHz(channel):F4} MHz\n");
       text.Append($"  Frequency error: {Report.OffsetHz:+0;-0;0} Hz\n");
       text.Append($"  Packets: {Report.PacketCount}, repaired {Report.RepairedCount}, lost {Report.BadCount}");

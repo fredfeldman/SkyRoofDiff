@@ -85,6 +85,7 @@ namespace VE3NEA.Dsp.Tests
       report.BadCount.Should().BeLessThan(5);
       report.OffsetHz.Should().BeApproximately(offsetHz + 8.3 * driftHzPerSecond, 10);
       report.SnrDb.Should().BeApproximately(20, 1.5);
+      report.BestSnrDb.Should().BeInRange(report.SnrDb, 22);
       report.SpacecraftId.Should().Be(0x2C);
       report.Channel.Should().Be(0x073);
       report.DownlinkChannels.Should().HaveCount(12);
@@ -106,6 +107,16 @@ namespace VE3NEA.Dsp.Tests
       // most of the 20 seconds
       report.PacketCount.Should().BeGreaterThan((int)(850 * minFraction));
       updates.Should().BeInRange(25, 42);
+    }
+
+    [Fact]
+    public void FadingSignal_BestSnrIsKept()
+    {
+      var signal = MakeSignal(200, 0, 0, 0, 20, 5).Concat(MakeSignal(400, 0, 0, 0, 9, 6)).ToArray();
+      var report = Decode(signal, out _);
+      output.WriteLine($"last {report.SnrDb:F1} dB, best {report.BestSnrDb:F1} dB");
+      report.SnrDb.Should().BeApproximately(9, 2);
+      report.BestSnrDb.Should().BeApproximately(20, 2);
     }
 
     // received from FM108 on 2026-12-25 with an error that the checksum does not see: the date is in 2028
