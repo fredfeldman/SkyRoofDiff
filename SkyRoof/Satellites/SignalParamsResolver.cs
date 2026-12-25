@@ -10,6 +10,7 @@ namespace SkyRoof.Satellites
     public static SignalParams? Resolve(SatnogsDbTransmitter tx)
     {
       if (tx == null) return null;
+      if (HasOrbcomm(tx)) return new SignalParams(OrbcommDemodulator.BAUD, Modulation.Other, Framing.Unknown, AudioSampleRate);
 
       // Ordered resolution layers, highest priority first. Each layer is a partial GrSatsInfo. manual (the
       // override file) is authoritative; je9pel (mined from the JE9PEL Mode text) fills gaps below the curated
@@ -163,6 +164,22 @@ namespace SkyRoof.Satellites
       string s = $"{tx.gr_sats?.modulation} {tx.description} {tx.mode} {tx.DownlinkMode}";
       return s.Contains("SSDV", StringComparison.OrdinalIgnoreCase);
     }
+
+
+    /// <summary>True for the Orbcomm subscriber downlink, SDPSK at 4800 bps. The database describes it as DPSK, FM or
+    /// not at all, so the satellite and the frequency tell what it is. The ground station link in the same band is a
+    /// different signal, OQPSK at 57600 bps.</summary>
+    public static bool HasOrbcomm(SatnogsDbTransmitter? tx)
+    {
+      // what the user has entered by hand comes first
+      if (tx?.Satellite?.name == null || tx.manual?.modulation != null) return false;
+      return IsOrbcommSatellite(tx.Satellite)
+        && tx.downlink_low is >= 137_000_000 and < 138_000_000
+        && tx.mode?.Contains("QPSK", StringComparison.OrdinalIgnoreCase) != true;
+    }
+
+    public static bool IsOrbcommSatellite(SatnogsDbSatellite satellite) =>
+      satellite.name?.StartsWith("ORBCOMM", StringComparison.OrdinalIgnoreCase) == true;
 
 
     /// <summary>Apply CCSDS-specific carry-through facts (block variant + satyaml overrides) to the

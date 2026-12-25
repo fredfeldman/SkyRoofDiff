@@ -1,4 +1,5 @@
 using Serilog;
+using SkyRoof.Satellites;
 using VE3NEA;
 using VE3NEA.Clock;
 using VE3NEA.SkyFM;
@@ -611,6 +612,85 @@ namespace SkyRoof
 
 
     //----------------------------------------------------------------------------------------------
+    //                                           orbcomm
+    //----------------------------------------------------------------------------------------------
+    // called when the decoder is disposed. The report is saved here, not in the call that is posted: at the end of the
+    // session nothing posted is executed anymore. The packets do not go to the KISS clients nor to SatNOGS, they
+    // include the private messages of the subscribers
+    private void OrbcommCompletedHandler(OrbcommReport report, OrbcommInfo info)
+    {
+      info.Report = report;
+      info.Final = true;
+      CheckOrbcommPosition(info);
+      SaveToFile(info.Snapshot, $"Orbcomm: {report.PacketCount} packets", info.Describe());
+      BeginInvoke(() => ShowOrbcomm(report, info, true));
+    }
+
+    private void ShowOrbcomm(OrbcommReport report, OrbcommInfo info, bool final)
+    {
+      // an update that was posted before the decoder was disposed
+      if (info.Final && !final) return;
+
+      var (passNode, txPassInfo) = EnsureCurrentPassNode(info.Snapshot);
+      if (info.Node == null)
+      {
+        info.Node = new TelemetryNode { Tag = info };
+        Tree.AddLeaf(passNode, info.Node);
+      }
+      txPassInfo.HasValidFrame = true;
+      passNode.IsGrayed = false;
+
+      // the same transmitter may be selected more than once during the pass, each time with a new decoder
+      txPassInfo.FrameCount += report.PacketCount - info.CountedPackets;
+      info.CountedPackets = report.PacketCount;
+      if (double.IsNaN(txPassInfo.MaxSnrDb) || report.SnrDb > txPassInfo.MaxSnrDb) txPassInfo.MaxSnrDb = report.SnrDb;
+
+      info.Report = report;
+      CheckOrbcommPosition(info);
+      info.Node.Text = $"{ClockWidget.Stamp(report.StartUtc, "HH:mm:ss")}  Orbcomm  {report.PacketCount} packets";
+      if (!final) SetStatus("DECODING...", TelemetryStatus.Decoding);
+
+      UpdateContent(info.Node);
+      UpdateContent(passNode);
+    }
+
+    // The satellite tells where it is. That shows how good the orbital elements are, and which of the satellites
+    // is being received: several of them use the same frequencies
+    private void CheckOrbcommPosition(OrbcommInfo info)
+    {
+      const double maxErrorKm = 200;
+
+      if (info.Report.Ephemeris is not { } ephemeris || ephemeris == info.CheckedEphemeris) return;
+      info.CheckedEphemeris = ephemeris;
+      info.PositionCheck = "";
+
+      // the satellite may have lost its own position or time. A wrong time must not get to the tracker, that stops
+      // tracking the satellite when it cannot compute the position
+      if (ephemeris.ToGeodetic().Altitude is < 300 or > 2000) return;
+      if ((ephemeris.Utc - info.Report.EphemerisUtc).Duration() > TimeSpan.FromHours(1)) return;
+
+      double? distance = DistanceFrom(ephemeris, info.Snapshot.Satellite);
+      if (distance == null) return;
+      info.PositionCheck = $"  Distance from the orbital elements: {distance:F0} km\n";
+      if (distance <= maxErrorKm) return;
+
+      var other = ctx.SatnogsDb.Satellites.Where(SignalParamsResolver.IsOrbcommSatellite)
+        .Select(sat => (Name: sat.name, Distance: DistanceFrom(ephemeris, sat) ?? double.MaxValue)).MinBy(sat => sat.Distance);
+      info.PositionCheck += "  This is another satellite" + (other.Distance <= maxErrorKm ? $": {other.Name}\n" : "\n");
+    }
+
+    private static double? DistanceFrom(OrbcommEphemeris ephemeris, SatnogsDbSatellite? satellite)
+    {
+      if (satellite?.Tle == null) return null;
+      var position = satellite.Tracker.Predict(ephemeris.Utc);
+      return position == null ? null
+        : ephemeris.DistanceTo(position.Latitude.Degrees, position.Longitude.Degrees, position.Altitude);
+    }
+
+
+
+
+    //----------------------------------------------------------------------------------------------
     //                                         save to file
     //----------------------------------------------------------------------------------------------
     // mirror everything shown in the tree to the file: the date and time, satellite, transmitter
@@ -618,15 +698,18 @@ namespace SkyRoof
     // right pane
     private void SaveFrameToFile(Frame frame, string addr, string frameText, DecodeSnapshot snapshot)
     {
+      SaveToFile(snapshot, $"Frame: {frame.Length} bytes" + (addr.Length > 0 ? $"  Addr: {addr}" : ""), frameText);
+    }
+
+    private void SaveToFile(DecodeSnapshot snapshot, string title, string text)
+    {
       if (!ctx.Settings.Telemetry.ArchiveToFile) return;
 
       FrameLogger ??= TelemetryFiles.CreateFrameLogger();
 
       string identity = snapshot.Transmitter == null ? DescribeTerrestrial(snapshot.TerrestrialHz)
         : $"Sat: {snapshot.Transmitter.Satellite.name}  Tx: \"{snapshot.Transmitter.description}\"  Uuid: {snapshot.Transmitter.uuid}";
-      string header = $"{identity}  Frame: {frame.Length} bytes" +
-        (addr.Length > 0 ? $"  Addr: {addr}" : "");
-      FrameLogger.Information("{Header}\n{Body}", header, frameText);
+      FrameLogger.Information("{Header}\n{Body}", $"{identity}  {title}", text);
     }
 
   }

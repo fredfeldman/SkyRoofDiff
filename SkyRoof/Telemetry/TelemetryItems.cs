@@ -1,3 +1,4 @@
+using System.Text;
 using System.Windows.Media.Imaging;
 using VE3NEA.Clock;
 using VE3NEA.SkyFM;
@@ -345,6 +346,77 @@ namespace SkyRoof
       StartSeconds = startSeconds;
       Audio = audio;
     }
+  }
+
+  /// <summary>What an Orbcomm satellite has sent during the pass: the tree node's Tag. The satellite sends 50 packets
+  /// a second, so they are summed up in one leaf</summary>
+  internal sealed class OrbcommInfo(DecodeSnapshot snapshot)
+  {
+    internal readonly DecodeSnapshot Snapshot = snapshot;
+    internal TelemetryNode? Node;
+    internal OrbcommReport Report = new();
+    internal bool Final;
+    // how many packets are already in the total of the pass
+    internal int CountedPackets;
+    // the comparison of the last ephemeris with the orbital elements
+    internal OrbcommEphemeris? CheckedEphemeris;
+    internal string PositionCheck = "";
+
+    private double PacketsTotal => Report.PacketCount + Report.BadCount;
+
+    internal string Describe()
+    {
+      var text = new StringBuilder();
+      text.Append($"Sat: {Snapshot.Transmitter?.Satellite?.name ?? "Unknown"}\n");
+      text.Append($"Tx: {Snapshot.Transmitter?.description}\n");
+      text.Append($"First packet: {ClockWidget.Stamp(Report.StartUtc, "yyyy-MM-dd HH:mm:ss")}\n");
+      text.Append($"Last packet: {ClockWidget.Stamp(Report.LastUtc, "yyyy-MM-dd HH:mm:ss")}\n");
+      text.Append($"Status: {(Final ? "complete" : "receiving...")}\n\n");
+
+      text.Append("SIGNAL:\n");
+      text.Append($"  SNR: {Report.SnrDb:F1} dB\n");
+      text.Append($"  Frequency error: {Report.OffsetHz:+0;-0;0} Hz\n");
+      text.Append($"  Packets: {Report.PacketCount}, repaired {Report.RepairedCount}, lost {Report.BadCount}");
+      text.Append($" ({100 * Report.BadCount / Math.Max(1, PacketsTotal):F1}%)\n\n");
+
+      if (Report.SpacecraftId != null || Report.Ephemeris != null) text.Append("SATELLITE:\n");
+      if (Report.SpacecraftId is int id) text.Append($"  Spacecraft ID: {id}\n");
+      if (Report.Ephemeris is { } ephemeris)
+      {
+        var (latitude, longitude, altitude) = ephemeris.ToGeodetic();
+        text.Append($"  Time: {ephemeris.Utc:yyyy-MM-dd HH:mm:ss} UTC\n");
+        text.Append($"  Latitude: {Math.Abs(latitude):F2}\u00B0 {(latitude < 0 ? "S" : "N")}\n");
+        text.Append($"  Longitude: {Math.Abs(longitude):F2}\u00B0 {(longitude < 0 ? "W" : "E")}\n");
+        text.Append($"  Altitude: {altitude:F1} km\n");
+        text.Append($"  Speed: {ephemeris.Speed / 1000:F2} km/s\n");
+        text.Append(PositionCheck);
+      }
+      if (Report.SpacecraftId != null || Report.Ephemeris != null) text.Append('\n');
+
+      if (Report.DownlinkChannels.Count > 0)
+      {
+        text.Append("DOWNLINK CHANNELS, MHz:\n");
+        foreach (var channels in Report.DownlinkChannels.Select(OrbcommPacket.DownlinkChannelToMHz).Order().Chunk(4))
+          text.Append($"  {string.Join("  ", channels.Select(mhz => $"{mhz:F4}"))}\n");
+        text.Append('\n');
+      }
+
+      text.Append("PACKETS:\n");
+      int other = 0;
+      foreach (var (type, count) in Report.PacketCounts.OrderBy(p => p.Key))
+        if (Enum.IsDefined(type)) text.Append($"  {DescribeType(type)}: {count}\n");
+        else other += count;
+      if (other > 0) text.Append($"  Other: {other}\n");
+      return text.ToString();
+    }
+
+    private static string DescribeType(OrbcommPacketType type) => type switch
+    {
+      OrbcommPacketType.Message => "Message parts (content not shown)",
+      OrbcommPacketType.UplinkChannels => "Uplink channels",
+      OrbcommPacketType.DownlinkChannels => "Downlink channels",
+      _ => type.ToString()
+    };
   }
 
   /// <summary>Where one decoded frame's tree leaf belongs, and whether the assembler kept it. Both

@@ -32,6 +32,8 @@ nothing extra to turn on:
 - **Codec2 voice messages** — short recorded speech compressed to a few hundred bits per second and
   carried in the telemetry frames of HADES-SA. See [Receive CODEC2 Voice Messages](receive_voice.md).
 
+The packets of the **Orbcomm** satellites on 137 MHz are decoded as well, see [Orbcomm](#orbcomm) below.
+
 The rest of this page describes telemetry frame decoding.
 
 If the selected transmitter uses an unsupported modulation, or its parameters are unknown, the panel names
@@ -232,6 +234,29 @@ Select a **frame** node to see its full contents:
 - **HEX** — a hex dump of the frame bytes;
 - **META** — the carrier frequency offset (CFO), signal-to-noise ratio (SNR), CRC check result, and
   the number of corrected bits and erased bytes from forward error correction.
+
+## Orbcomm
+
+The Orbcomm satellites send data packets at 4800 bps in the band 137-138 MHz, 50 packets a second. Select
+an Orbcomm satellite and any of its transmitters in this band, there is nothing to configure. The transmitters
+are listed in the database as `FM` or `DPSK`, with frequencies that may be off by up to 2.5 kHz, SkyRoof finds
+the signal anyway.
+
+Because there are so many packets, they are not listed one by one. The tree has one line for the whole
+reception, and the detail pane shows:
+
+- **Signal** — the signal to noise ratio, the frequency error, and the numbers of received, repaired and lost packets;
+- **Satellite** — the time, position and speed that the satellite reports about itself, and how far this is
+  from the position computed from the orbital elements. Several Orbcomm satellites use the same frequencies, so
+  SkyRoof also tells if the signal comes from another satellite than the selected one;
+- **Downlink channels** — the list of the frequencies used by the satellites, as sent by the satellite;
+- **Packets** — how many packets of each type have been received.
+
+The messages of the Orbcomm subscribers are private. SkyRoof only counts them, their content is not shown
+and not saved. For the same reason the packets are not sent to KISS clients and not uploaded to SatNOGS. If saving
+to a file is enabled, the summary is saved when the pass ends or another transmitter is selected.
+
+The ground station link on 137.560 MHz is a different signal and is not decoded.
 
 ## Sharing the Frames
 

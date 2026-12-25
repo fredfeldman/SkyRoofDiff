@@ -357,7 +357,7 @@ namespace SkyRoof
     private IEnumerable<(string Name, string Value, bool Changed)> EnumSignalParamFields(SignalParams p, SignalParams? db)
     {
       if (p.Modulation != Modulation.Unknown)
-        yield return ("Modulation", p.Modulation.ToString(), false);
+        yield return ("Modulation", IsOrbcomm(p) ? "SDPSK (Orbcomm)" : p.Modulation.ToString(), false);
       if (p.Framing != Framing.Unknown)
         yield return ("Framing", p.Framing.ToString(), false);
 
@@ -398,6 +398,7 @@ namespace SkyRoof
       var telemetrySource = TelemetrySource;
       bool telemetry = telemetrySource != null;
       bool sstv = IsSstvBranchWanted();
+      bool orbcomm = IsOrbcommDecodable();
       // the FM branch runs only with the model downloaded; the engine loads lazily here (once per session,
       // then shared) so an FM transmitter with no model simply builds no FM branch (status reflects it)
       var fmEngine = decodeWanted && IsFmDecodable() ? EnsureFmEngine() : null;
@@ -405,7 +406,7 @@ namespace SkyRoof
       // the transmitter is CW/SSTV/FM or its format is unsupported — exactly the cases the operator reaches
       // for Discover in — so the search brings its own detection-only pipeline (§4.1).
       var detectParams = Discovery != null && !telemetry ? DiscoveryDetectorParams() : null;
-      bool needPipeline = decodeWanted && (telemetry || sstv || fmEngine != null || detectParams != null);
+      bool needPipeline = decodeWanted && (telemetry || sstv || orbcomm || fmEngine != null || detectParams != null);
 
       // keep the existing decoder only if it was built for the currently selected transmitter. a transmitter
       // change must rebuild the pipeline: otherwise it keeps decoding with the previous transmitter's params
@@ -422,6 +423,7 @@ namespace SkyRoof
           ? CurrentDecode.Transmitter == null && CurrentDecode.TerrestrialHz == TerrestrialHz
           : CurrentDecode.Transmitter?.uuid == identity.uuid)
         && (Decoder.Sstv != null) == sstv
+        && (Decoder.Orbcomm != null) == orbcomm
         && (Decoder.Detector != null) == (detectParams != null);
 
       if (needPipeline && matches)
@@ -466,7 +468,7 @@ namespace SkyRoof
           TerrestrialHz);
         var sstvSnapshot = SstvSnapshot(snapshot);
         CurrentDecode = snapshot;
-        Decoder = new(snapshot.SignalParams, snapshot.Satellite?.norad_cat_id, telemetry, sstv, fmEngine, detectParams);
+        Decoder = new(snapshot.SignalParams, snapshot.Satellite?.norad_cat_id, telemetry, sstv, fmEngine, detectParams, orbcomm);
         // shared by the frame handler and the two assembler subscriptions below, all of which run on the
         // decode thread and none of which outlive this decoder
         var pushed = new PushOutcome();
@@ -525,13 +527,25 @@ namespace SkyRoof
           fm.LineCompleted += (line, index) => FmLineCompletedHandler(fm, line, info);
           fm.LineUpdated += line => BeginInvoke(() => UpdateFmPending(line, info));
         }
+        if (Decoder.Orbcomm != null)
+        {
+          // the single leaf of this decoder, for the same reason as above
+          var info = new OrbcommInfo(snapshot);
+          Decoder.Orbcomm.ReportUpdated += report => BeginInvoke(() => ShowOrbcomm(report, info, false));
+          Decoder.Orbcomm.ReportCompleted += report => OrbcommCompletedHandler(report, info);
+        }
       }
     }
 
     private bool IsDecodable()
     {
-      return IsTelemetryDecodable() || IsSstvDecodable() || IsSsdvDecodable() || IsFmDecodable();
+      return IsTelemetryDecodable() || IsSstvDecodable() || IsSsdvDecodable() || IsFmDecodable() || IsOrbcommDecodable();
     }
+
+    private bool IsOrbcommDecodable() => IsOrbcomm(SignalParams);
+
+    // the resolver gives this modulation to the Orbcomm transmitters only
+    private static bool IsOrbcomm(SignalParams? p) => p?.Modulation == Modulation.Other;
 
     // FM voice is decodable to a speech transcript (§10) when the transmitter's mode is FM. Whether the
     // decoder actually runs also needs the downloaded model (see FmModelPresent / EnsureFmEngine).
@@ -706,7 +720,8 @@ namespace SkyRoof
       // §4: no parameter editing, no Discover and no Save-to-override for a transmitter the user did not
       // select, so the gear disappears while a sibling drives telemetry. To correct a wrong rank pick the
       // operator selects that telemetry transmitter, which re-adds the SSTV branch anyway (§2.2 row 1).
-      CanEditParams = Sibling == null;
+      // Nor is there anything to edit for Orbcomm, all its satellites send the same signal.
+      CanEditParams = Sibling == null && !IsOrbcommDecodable();
 
       // terrestrial is no longer a refusal: with parameters it decodes like any other signal (§4.9), so
       // only the state before the operator has entered any is reported as such
@@ -750,6 +765,7 @@ namespace SkyRoof
       // selecting the SSDV row and the parameters it resolved to would otherwise not mention it.
       if (IsSsdvDecodable() && IsImagingWanted()) names.Add("images");
       if (IsFmDecodable() && FmModelPresent) names.Add("FM speech");
+      if (IsOrbcommDecodable()) names.Add("Orbcomm");
       return names.Count == 0 ? "" : ": " + string.Join(" + ", names);
     }
 
@@ -777,7 +793,12 @@ namespace SkyRoof
 
     internal void ProcessSamples(DataEventArgs<Complex32> e)
     {
-      lock (DecoderLock) Decoder?.StartProcessing(e);
+      lock (DecoderLock)
+      {
+        // the slicer moves the signal by the offset of the mode
+        if (Decoder?.Orbcomm is { } orbcomm && ctx.Slicer is { } slicer) orbcomm.ExpectedHz = -slicer.GetModeoffset();
+        Decoder?.StartProcessing(e);
+      }
     }
 
     // waits for the samples that are coming in right now, after that the decoder gets no more of them

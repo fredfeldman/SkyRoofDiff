@@ -329,6 +329,10 @@ namespace SkyRoof
           RenderFmTranscript(info, isUpdate);
           return;
 
+        case OrbcommInfo info:
+          ShowTelemetryText(info.Describe(), isUpdate);
+          return;
+
         case TxPassInfo info:
           ShowTelemetryText(Session.DescribePass(info), isUpdate);
           return;

@@ -15,6 +15,7 @@ namespace SkyRoof
     public StreamingPipeline? Detector;
     public SstvDecoder? Sstv;
     public SkySpeechDecoder? Fm;
+    public OrbcommDecoder? Orbcomm;
     // the image assembler for this transmitter's frames (SSDV packets or raw-JPEG byte ranges), or null
     // when the satellite sends no images we can reconstruct. Unlike the branches above it consumes FRAMES,
     // not samples, so nothing feeds it here — the session's frame handler does (see TelemetrySession).
@@ -43,7 +44,7 @@ namespace SkyRoof
     // Imaging has no gate of its own: images ride the telemetry frames, so the assembler is built whenever
     // the telemetry branch is, and the factory answers with null for a satellite that sends none.
     public TelemetryDecocder(SignalParams signalParams, int? noradId, bool telemetry, bool sstv, IAsrEngine? fmEngine,
-      SignalParams? detectParams = null)
+      SignalParams? detectParams = null, bool orbcomm = false)
     {
       if (telemetry)
       {
@@ -64,6 +65,7 @@ namespace SkyRoof
       if (detectParams != null) Detector = new StreamingPipeline(detectParams, DetectOnlyOptions);
       if (sstv) Sstv = new SstvDecoder();
       if (fmEngine != null) Fm = new SkySpeechDecoder(fmEngine);
+      if (orbcomm) Orbcomm = new OrbcommDecoder();
     }
 
     protected override void Process(DataEventArgs<Complex32> args)
@@ -72,6 +74,7 @@ namespace SkyRoof
       Detector?.Push(args.Data);
       Sstv?.Process(args.Data.AsSpan(0, args.Count));
       Fm?.Process(args.Data.AsSpan(0, args.Count));
+      Orbcomm?.Process(args.Data.AsSpan(0, args.Count), args.Utc);
     }
 
     public override void Dispose()
@@ -109,6 +112,10 @@ namespace SkyRoof
       Fm?.Flush();
       Fm?.Dispose();
       Fm = null;
+
+      // send the final report of the pass
+      Orbcomm?.Flush();
+      Orbcomm = null;
     }
   }
 }
