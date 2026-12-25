@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8">
+      <title>Migration to WPF | SkyRoof </title>
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <meta name="title" content="Migration to WPF | SkyRoof ">
+      
+      
+      <link rel="icon" href="images/SkyRoof.ico">
+      <link rel="stylesheet" href="public/docfx.min.css">
+      <link rel="stylesheet" href="public/main.css">
+      <meta name="docfx:navrel" content="toc.html">
+      <meta name="docfx:tocrel" content="toc.html">
+      
+      <meta name="docfx:rel" content="">
+      
+      
+      <meta name="docfx:docurl" content="https://github.com/fredfeldman/SkyRoofDiff/blob/master/docs/wpf-migration.md/#L1">
+      <meta name="loc:inThisArticle" content="In this article">
+      <meta name="loc:searchResultsCount" content="{count} results for &quot;{query}&quot;">
+      <meta name="loc:searchNoResults" content="No results for &quot;{query}&quot;">
+      <meta name="loc:tocFilter" content="Filter by title">
+      <meta name="loc:nextArticle" content="Next">
+      <meta name="loc:prevArticle" content="Previous">
+      <meta name="loc:pagePrev" content="Previous">
+      <meta name="loc:pageNext" content="Next">
+      <meta name="loc:anchor" content="Anchor">
+      <meta name="loc:themeLight" content="Light">
+      <meta name="loc:themeDark" content="Dark">
+      <meta name="loc:themeAuto" content="Auto">
+      <meta name="loc:changeTheme" content="Change theme">
+      <meta name="loc:changeVersion" content="Change version">
+      <meta name="loc:changeLocale" content="Change locale">
+      <meta name="loc:changeMoniker" content="Change moniker">
+      <meta name="loc:copy" content="Copy">
+      <meta name="loc:downloadPdf" content="Download PDF">
+
+      <script type="module" src="./public/docfx.min.js"></script>
+
+      <script>
+        const theme = localStorage.getItem('theme') || 'auto'
+        document.documentElement.setAttribute('data-bs-theme', theme === 'auto' ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : theme)
+      </script>
+
+  </head>
+
+  <body class="tex2jax_ignore" data-layout="" data-yaml-mime="">
+    <header class="bg-body border-bottom">
+      <nav id="autocollapse" class="navbar navbar-expand-md" role="navigation">
+        <div class="container-xxl flex-nowrap">
+          <a class="navbar-brand" href="index.html">
+            <img id="logo" class="svg" src="images/s_over_the_globe.svg" alt="  kyRoof">
+              kyRoof
+          </a>
+          <button class="btn btn-lg d-md-none border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navpanel" aria-controls="navpanel" aria-expanded="false" aria-label="Toggle navigation">
+            <i class="bi bi-three-dots"></i>
+          </button>
+          <div class="collapse navbar-collapse" id="navpanel">
+            <div id="navbar">
+              <form class="search" role="search" id="search">
+                <i class="bi bi-search"></i>
+                <input class="form-control" id="search-query" type="search" disabled placeholder="Search" autocomplete="off" aria-label="Search">
+              </form>
+            </div>
+          </div>
+        </div>
+      </nav>
+    </header>
+
+    <main class="container-xxl">
+
+      <div class="content">
+        <div class="actionbar">
+
+          <nav id="breadcrumb"></nav>
+        </div>
+
+        <article data-uid="">
+<h1 id="migration-to-wpf">Migration to WPF</h1>
+
+<p>SkyRoof has been moved from Windows Forms to WPF with the controls and themes of
+<a href="https://github.com/fredfeldman/UILibrary">UILibrary</a>. The work was done in eight stages,
+this file tells what changed in each of them.</p>
+<h2 id="stage-1-main-window-done">Stage 1: main window (done)</h2>
+<ul>
+<li><code>Forms/MainWindow.xaml</code> replaces <code>MainForm</code>: title bar, menus, docking and status bar are WPF.</li>
+<li><code>UiDockHost</code> replaces DockPanelSuite. The 13 side panels are dock panes, the waterfall is the center.</li>
+<li>Panels that were still Windows Forms were shown through <code>WinFormsHost</code>. None is left after stage 7.</li>
+<li>The layout is saved in <code>Ui.DockLayout</code>. The old <code>Ui.DockingLayoutString</code> is read once, to open the same
+panels, and is left in the file for the older versions.</li>
+</ul>
+<p>Known limits:</p>
+<ul>
+<li>The waterfall can be hidden but not floated, because the center of <code>UiDockHost</code> is not a pane.</li>
+<li>A panel that creates windows or shows <code>WaitBox</code> in its constructor processes messages. <code>PanelSlot</code> is
+protected against being entered twice for this reason, new code must be too.</li>
+</ul>
+<h2 id="stage-2-panels-with-lists-and-text-done">Stage 2: panels with lists and text (done)</h2>
+<ul>
+<li>Group, Transmitters, Passes, Satellite Details, Auto Selection, Recorder and QSO Entry are WPF panels. The
+dialog that edits the auto-selection schedule followed in stage 6.</li>
+<li>The property grid of Satellite Details is a table with groups, its values can be selected and copied.</li>
+<li>The UTC field of QSO Entry is a text box (<code>UtcTextBox</code>), the drop-down calendar is gone.</li>
+<li><code>WaveformWidget</code> is a WPF element.</li>
+</ul>
+<p>Shared parts, all in <code>UiLibrary</code>:</p>
+<ul>
+<li><code>WpfPanel</code>: base class of the panels. Its <code>OnClosing</code> replaces the <code>FormClosing</code> event.</li>
+<li><code>PanelStyles.xaml</code>: row heights, tables, titles and links, merged into the resources of each panel.</li>
+<li><code>PanelTable</code>: table whose rows are picked, not selected. Change its rows inside <code>ChangeRows</code>, otherwise the
+arrow keys stop working after a refresh.</li>
+</ul>
+<h2 id="stage-3-toolbar-done">Stage 3: toolbar (done)</h2>
+<ul>
+<li><code>MainToolbar</code> and its widgets are WPF: satellite selector, photo, frequency, gain, rotator and clock. The
+dialogs that they open followed in stage 6.</li>
+<li><code>CAT/FrequencyControl</code> (<code>ctx.FrequencyControl</code>) holds the CAT, Doppler and transverter logic that was in
+<code>FrequencyWidget</code>. It has no user interface, the widget listens to its events.</li>
+<li>Each control of <code>FrequencyWidget</code> changes only its own setting. Before, any change made in the Terrestrial or
+No Uplink state replaced the saved corrections of the satellite with zeros.</li>
+<li><code>ToolbarStyles.xaml</code> in <code>UiLibrary</code> has the sizes and styles of the toolbar, merged into each widget.</li>
+<li>The CAT and rotator engines post their events to the <code>SynchronizationContext</code> that is current when they are
+created. The Windows Forms toolbar used to install one, now the constructor of <code>MainWindow</code> does it first thing.</li>
+</ul>
+<h2 id="stage-4-drawn-panels-done">Stage 4: drawn panels (done)</h2>
+<ul>
+<li>Timeline, Sky View, QSO Scheduler and FT4 Console are WPF. The windows that they open followed in
+stage 6.</li>
+<li>What was painted with GDI+ is drawn in <code>OnRender</code>: <code>TimelinePanel</code>, <code>SkyPlotWidget</code>, the bars of the FT4 Console
+and its message list. <code>WpfDrawing</code> has the shared helpers, <code>DrawingToolTip</code> shows the tooltip of a thing that is
+drawn, not a control.</li>
+<li><code>AudioWaterfallWidget</code> writes one line at a time to a <code>WriteableBitmap</code> used as a ring buffer. One line is one
+pixel of the display.</li>
+<li>A WPF element is not painted again on its own. <code>MainWindow</code> tells the QSO Scheduler once a second to update the
+wait times, and <code>RefreshTimeDisplay</code> tells the panels when the clock changes between UTC and local time.</li>
+<li>Events of the decoder, the sender and the soundcard come from other threads. They go through
+<code>Dispatcher.BeginInvoke</code>, and do nothing if the panel has been closed in the meantime.</li>
+<li>The volume of the FT4 transmitter is set when the panel opens. Before, it stayed at zero until the TX Gain slider
+was moved if the saved gain was the default one, -30 dB.</li>
+</ul>
+<h2 id="stage-5-telemetry-done">Stage 5: Telemetry (done)</h2>
+<ul>
+<li><code>TelemetryPanel</code> is WPF. The dialogs that it opens, Signal Details, Denoise Image and the AMSAT report, followed in
+stage 6. They get the area to be centered over, not a control.</li>
+<li>The decoder is in the <code>Telemetry</code> folder and has no user interface, except that it owns the Signal Details dialog
+while it is open:
+<ul>
+<li><code>TelemetrySession</code> runs the decoding pipeline of the selected transmitter, saves what is received, and has the
+state shown in the header. It posts the events of the decoding thread to the thread of the user interface, they
+do nothing after the panel is closed. An image that is being received at that moment is still saved.</li>
+<li><code>TelemetryTree</code> has the passes and what was received in them. The panel shows its flat list <code>Rows</code> in a list
+box, not in a <code>TreeView</code>: a pass may have thousands of fragments, and only the visible rows are created.</li>
+<li><code>TelemetryFiles</code> writes the images, voice and frames, and combines the image with those of the previous passes.</li>
+<li><code>AudioClipPlayer</code> plays the voice messages and the lines of the FM transcript.</li>
+</ul>
+</li>
+<li>Received JPEG files are decoded with GDI+ on purpose, they are often damaged. See <code>TelemetryImages</code>.</li>
+<li>The text no longer jumps to the top when more is received, and a selection in it is kept. A transcript follows the
+speech unless it is scrolled up. Selecting text with the mouse does not play it.</li>
+<li>Names that do not fit in the list are cut off and shown in a tooltip, there is no horizontal scroll bar.</li>
+</ul>
+<h2 id="stage-6-dialogs-done">Stage 6: dialogs (done)</h2>
+<ul>
+<li>All dialogs are WPF, derived from <code>DialogWindow</code>. It merges <code>PanelStyles.xaml</code> and <code>DialogStyles.xaml</code>, so the XAML
+of a dialog must not replace <code>Window.Resources</code>. <code>ShowDialog</code> finds the owner itself. <code>TopLeft</code> or <code>CenterOver</code> place
+the dialog at a point or over an area, in pixels.</li>
+<li>The file and folder dialogs are those of the system.</li>
+<li><code>PropertyTable</code> replaces <code>PropertyGrid</code> in Settings and SDR Devices. It shows any object with the same attributes, type
+converters and <code>Reset...</code> and <code>ShouldSerialize...</code> methods as before, so a new setting needs only its property.
+<code>PropertyRow</code> reads and writes the values and decides which editor a value gets. A setting of a new kind that is not
+text, a list of choices, a check box, a color, flags or a list of objects needs a new <code>PropertyKind</code> and a template.</li>
+<li><code>CollectionDialog</code> edits a list of objects, such as the transverter bands, on a copy of the list.</li>
+<li>The names of the settings in <code>SettingsDialog</code>, such as <code>SkyRoof.UserSettings.Call</code>, are the class and the property.
+Some of those in <code>grid_PropertyValueChanged</code> do not exist any more, <code>SkyRoof.Ft4ConsoleSettings.EnableTransmit</code> for
+one, so these values are not checked. This was so before the conversion too.</li>
+<li><code>TreeItem</code> is a node of the trees in the Satellites and Groups and the Auto Selection Schedule dialogs.</li>
+<li>A window with <code>SizeToContent</code> that WPF does not position itself has to be measured twice, see <code>DialogWindow</code>.</li>
+</ul>
+<h2 id="stage-7-opengl-done">Stage 7: OpenGL (done)</h2>
+<ul>
+<li>Waterfall and Earth View are WPF. <code>WaterfallSlidersWidget</code>, shown in a popup, replaces the window with the sliders.
+<code>FrequencyScale</code> is drawn in <code>OnRender</code>.</li>
+<li><code>OpenglView</code> is the base class of what is drawn with OpenGL: <code>WaterfallControl</code> and <code>EarthControl</code>. A derived class
+draws in <code>DrawScene</code>. The view has its own OpenGL context, call <code>gl.MakeCurrent()</code> before using it anywhere else.</li>
+<li>The picture is drawn to a surface shared with Direct3D (<code>SharedSurface</code>, <code>WGL_NV_DX_interop</code>) that WPF shows as an
+image. If the driver cannot share, the picture is copied through the memory (<code>BitmapSurface</code>).</li>
+<li>All side panels can now be collapsed to the edge of the window.</li>
+<li>Only the <code>SharpGL</code> package is needed, <code>SharpGL.WinForms</code> and <code>SharpGL.SceneGraph</code> are gone.</li>
+</ul>
+<p>The surface was chosen after a test, processor load in % of one core on a GeForce RTX 3060 Ti:</p>
+<table>
+<thead>
+<tr>
+<th>Picture</th>
+<th>Frames/s</th>
+<th>Hosted window</th>
+<th>Shared surface</th>
+<th>Copy</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1900 x 900</td>
+<td>16</td>
+<td>9.7</td>
+<td>11.9</td>
+<td>17.8</td>
+</tr>
+<tr>
+<td>3800 x 1700</td>
+<td>16</td>
+<td>10.0</td>
+<td>13.4</td>
+<td>37.5</td>
+</tr>
+<tr>
+<td>3800 x 1700</td>
+<td>60</td>
+<td>15.9</td>
+<td>21.2</td>
+<td>86.6</td>
+</tr>
+</tbody>
+</table>
+<p>A hosted window is slightly faster, but it covers the menus and panes of WPF that overlap it. Not tried yet: a real
+receiver, graphics cards of other makers, Remote Desktop.</p>
+<h2 id="stage-8-clean-up-done">Stage 8: clean-up (done)</h2>
+<ul>
+<li><code>UseWindowsForms</code> is gone from the project, and no Windows Forms assembly is loaded. The code that styled the old
+controls and hosted them in WPF is deleted, with the images that only they used and <code>Vendor/FlagEditor</code>.</li>
+<li><code>Theme</code> stays, reduced to the colors with a meaning of their own, such as the band tints. All other colors come
+from UILibrary. In the System mode it reads the color mode of Windows from the registry.</li>
+<li><code>ScreenInfo</code> replaces <code>Screen</code> and <code>Cursor.Position</code>. WPF knows only the size of the primary screen.</li>
+<li>Message boxes and file dialogs are those of the system, called through WPF.</li>
+<li>The project file imports <code>System.Drawing</code> everywhere, <code>System.Windows</code> only where a file asks for it, because the
+two have many names in common.</li>
+<li>The <code>NAudio</code> package brings <code>NAudio.WinForms</code> with it. It is excluded in the project file and in the installer.</li>
+</ul>
+<h2 id="how-a-panel-was-converted">How a panel was converted</h2>
+<ol>
+<li>Write a class derived from <code>WpfPanel</code> with the same name and the same public methods, so that its callers do
+not change. The code in <code>FormClosing</code> moves to <code>OnClosing</code>.</li>
+<li>Keep the pane id, the class name, so that saved layouts stay valid.</li>
+<li>Check both themes, closing and opening, floating, several widths, and the saved column widths and splitters.</li>
+</ol>
+<p>A floating pane is still a logical child of the main window. <code>PanelPane</code> is a focus scope for this reason, without
+it an unhandled WPF command goes back and forth between the two windows until the stack overflows.</p>
+<h2 id="to-decide">To decide</h2>
+<ul>
+<li><strong>Wine.</strong> Windows Forms works under Wine better than WPF does. Stage 1 has not been tried under Wine. Test it
+before the next release, users on Linux may have to stay on the last Windows Forms version.</li>
+</ul>
+
+</article>
+
+
+        <div class="next-article d-print-none border-top" id="nextArticle"></div>
+
+      </div>
+
+      <div class="affix">
+        <nav id="affix"></nav>
+      </div>
+    </main>
+
+    <div class="container-xxl search-results" id="search-results"></div>
+
+    <footer class="border-top text-secondary">
+      <div class="container-xxl">
+        <div class="flex-fill">
+          <span>Made with <a href="https://dotnet.github.io/docfx">docfx</a></span>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>
