@@ -160,10 +160,13 @@ namespace SkyRoof
 
       ctx.Settings.SaveToFile();
 
+      ctx.CatControl.CloseNetwork();
+
       // dispose sdr and dsp
       ctx.Sdr?.Dispose();
       ctx.Slicer?.Dispose();
       ctx.SpeakerSoundcard.Dispose();
+      ctx.RadioAudio.Dispose();
       ctx.AudioVacSoundcard?.Dispose();
       ctx.IqVacSoundcard?.Dispose();
       ctx.KissServer.Dispose();
@@ -474,9 +477,17 @@ namespace SkyRoof
     internal void ApplyAudioSettings()
     {
       ctx.SpeakerSoundcard.SetDeviceId(ctx.Settings.Audio.SpeakerSoundcard);
+      ctx.RadioAudio.SetDeviceId(ctx.Settings.Audio.SpeakerSoundcard);
       GainWidget.ApplyAfGain();
       ctx.SpeakerSoundcard.Enabled = ctx.Settings.Audio.SpeakerEnabled;
+      EnableRadioAudio();
       if (ctx.Slicer != null) ctx.Slicer.Squelch.Enabled = ctx.Settings.Audio.Squelch;
+    }
+
+    // the audio from the IC-9700 connected via the network
+    internal void EnableRadioAudio()
+    {
+      ctx.RadioAudio.Enabled = ctx.Settings.Audio.SpeakerEnabled && ctx.CatControl.HasRadioAudio;
     }
 
     internal void ApplyKissServerSettings()
@@ -832,6 +843,7 @@ namespace SkyRoof
       var sett = ctx.Settings.Audio;
       sett.SpeakerEnabled = !sett.SpeakerEnabled;
       ctx.SpeakerSoundcard.Enabled = sett.SpeakerEnabled;
+      EnableRadioAudio();
       ShowSoundcardLabels();
     }
 

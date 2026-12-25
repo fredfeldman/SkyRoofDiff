@@ -5,7 +5,9 @@ Click on **Tools / Settings** in the main menu to open the [Settings window](set
 ![Audio Settings](../images/audio_settings.png)
 
 - **Speaker Audio Device** - select the audio device that will be used to output the audio
-    received with SDR;
+    received with SDR.
+    The audio of the IC-9700 [connected via the network](setting_up_cat_control.md#ic-9700-via-the-network) is also
+    played on this device;
 - **FM Squelch** enable or disable squelch in the FM mode.
 
 The output to the soundcard can be toggled by clicking on the **Soundcard** label

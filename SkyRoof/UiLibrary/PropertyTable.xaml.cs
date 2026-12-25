@@ -219,7 +219,7 @@ namespace SkyRoof
       for (int i = 0; i < VisualTreeHelper.GetChildrenCount(parent); i++)
       {
         var child = VisualTreeHelper.GetChild(parent, i);
-        if (child is Control { Focusable: true, IsEnabled: true, IsVisible: true } control and (TextBox or ComboBox or ButtonBase)) return control;
+        if (child is Control { Focusable: true, IsEnabled: true, IsVisible: true } control and (TextBox or PasswordBox or ComboBox or ButtonBase)) return control;
         if (FindEditor(child) is Control found) return found;
       }
 
@@ -270,7 +270,18 @@ namespace SkyRoof
     private void List_PreviewTextInput(object sender, TextCompositionEventArgs e)
     {
       if (e.OriginalSource is not ListBoxItem || SelectedRow is not PropertyRow row) return;
-      if (e.Text.Length == 0 || char.IsControl(e.Text[0]) || FindEditor(row) is not TextBox { IsReadOnly: false } box) return;
+      if (e.Text.Length == 0 || char.IsControl(e.Text[0])) return;
+
+      // the caret cannot be moved in a password box, send the text to it
+      if (FindEditor(row) is PasswordBox passwordBox)
+      {
+        passwordBox.Focus();
+        TextCompositionManager.StartComposition(new TextComposition(InputManager.Current, passwordBox, e.Text));
+        e.Handled = true;
+        return;
+      }
+
+      if (FindEditor(row) is not TextBox { IsReadOnly: false } box) return;
 
       box.Focus();
       box.SetCurrentValue(TextBox.TextProperty, e.Text);
@@ -423,6 +434,41 @@ namespace SkyRoof
 
         default: return false;
       }
+    }
+
+    // the new password is set if something was entered. To delete the password, use the Reset command
+    private void SetPassword(PasswordBox box)
+    {
+      string password = box.Password;
+      box.Clear();
+      if (password != "" && box.DataContext is PropertyRow { Kind: PropertyKind.Password } row) SetValue(row, password);
+    }
+
+    private void PasswordBox_LostKeyboardFocus(object sender, KeyboardFocusChangedEventArgs e)
+    {
+      if (e.NewFocus is ContextMenu || e.NewFocus is MenuItem) return;
+      SetPassword((PasswordBox)sender);
+    }
+
+    private void PasswordBox_PreviewKeyDown(object sender, KeyEventArgs e)
+    {
+      var box = (PasswordBox)sender;
+
+      switch (e.Key)
+      {
+        // these keys close the dialog if there is nothing to apply or to discard
+        case Key.Enter when box.Password != "": SetPassword(box); break;
+        case Key.Escape when box.Password != "": box.Clear(); break;
+
+        case Key.Up or Key.Down:
+          int index = VisibleRows.IndexOf(GetRow(sender)) + (e.Key == Key.Up ? -1 : 1);
+          if (index >= 0 && index < VisibleRows.Count) SelectRow(VisibleRows[index]);
+          break;
+
+        default: return;
+      }
+
+      e.Handled = true;
     }
 
     private void ComboBox_DropDownOpened(object sender, EventArgs e)

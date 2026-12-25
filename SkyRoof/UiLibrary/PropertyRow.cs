@@ -7,7 +7,7 @@ namespace SkyRoof
   // these namespaces have many names in common with System.Drawing, inside the braces they come first
   using System.Windows.Media;
 
-  public enum PropertyKind { Category, Group, Check, Choice, Text, Color, Flags, Collection }
+  public enum PropertyKind { Category, Group, Check, Choice, Text, Password, Color, Flags, Collection }
 
   // a value that a property may have
   public class PropertyChoice(object? value, string text)
@@ -86,6 +86,7 @@ namespace SkyRoof
     {
       var type = Property!.PropertyType;
 
+      if (Property.Attributes.OfType<PasswordPropertyTextAttribute>().Any(attribute => attribute.Password)) return PropertyKind.Password;
       if (type == typeof(bool)) return PropertyKind.Check;
       if (type == typeof(System.Drawing.Color)) return PropertyKind.Color;
       if (type.IsEnum && type.IsDefined(typeof(FlagsAttribute), false)) return PropertyKind.Flags;
@@ -110,6 +111,7 @@ namespace SkyRoof
     public string Text => Kind switch
     {
       PropertyKind.Category or PropertyKind.Group => "",
+      PropertyKind.Password => string.IsNullOrEmpty(Value as string) ? "" : "\u25CF\u25CF\u25CF\u25CF\u25CF\u25CF\u25CF\u25CF",
       PropertyKind.Collection => string.Join(", ", (Value as IList ?? Array.Empty<object>()).Cast<object>()),
       _ => ValueToText(Value)
     };

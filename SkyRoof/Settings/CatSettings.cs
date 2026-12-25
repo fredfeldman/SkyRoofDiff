@@ -17,6 +17,15 @@ namespace SkyRoof
     public int ReconnectDelay { get; set; }
   }
 
+  public enum CatConnection
+  {
+    [Description("rigctld / skycatd")]
+    Rigctld,
+
+    [Description("IC-9700 network")]
+    Ic9700Network,
+  }
+
   public class CatSettings : IControlEngineSettings
   {
     [Description("Delay between the command cycles")]
@@ -55,20 +64,30 @@ namespace SkyRoof
     public int TuningStep { get; set; } = 10;
 
     [DisplayName("RX CAT")]
-    [Description("RX CAT Control via rigctld.exe")]
+    [Description("RX CAT Control via rigctld.exe, skycatd.exe or the network port of the IC-9700")]
     [TypeConverter(typeof(ExpandableObjectConverter))]
     public CatRadioSettings RxCat { get; set; } = new();
 
     [DisplayName("TX CAT")]
-    [Description("TX CAT Control via rigctld.exe")]
+    [Description("TX CAT Control via rigctld.exe, skycatd.exe or the network port of the IC-9700")]
     [TypeConverter(typeof(ExpandableObjectConverter))]
     public CatRadioSettings TxCat { get; set; } = new();
+
+    [DisplayName("IC-9700 Network")]
+    [Description("Network connection to the IC-9700, used if it is selected in RX CAT or TX CAT")]
+    [TypeConverter(typeof(ExpandableObjectConverter))]
+    public IcomNetworkSettings Ic9700 { get; set; } = new();
 
     public override string ToString() { return string.Empty; }
   }
 
   public class CatRadioSettings
   {
+    [Description("How to connect to the radio. Host and TCP Port are used only with rigctld or skycatd, the settings of the network connection are in the IC-9700 Network section")]
+    [DefaultValue(CatConnection.Rigctld)]
+    [TypeConverter(typeof(EnumDescriptionConverter))]
+    public CatConnection Connection { get; set; } = CatConnection.Rigctld;
+
     [DefaultValue("127.0.0.1")]
     [Description("rigctld host")]
     public string Host { get; set; } = "127.0.0.1";

@@ -34,6 +34,20 @@
         </TextBox>
       </DataTemplate>
 
+      <!-- the password is never shown, only that there is one. The box is empty when it gets the focus -->
+      <DataTemplate x:Key="PasswordEditor">
+        <Grid>
+          <PasswordBox x:Name="Box" Background="Transparent" BorderBrush="Transparent" Padding="7,2" AutomationProperties.Name="{Binding Name}"
+                       PreviewKeyDown="PasswordBox_PreviewKeyDown" LostKeyboardFocus="PasswordBox_LostKeyboardFocus" />
+          <TextBlock x:Name="Mask" Margin="9,0,0,0" VerticalAlignment="Center" IsHitTestVisible="False" Text="{Binding Text}" />
+        </Grid>
+        <DataTemplate.Triggers>
+          <Trigger SourceName="Box" Property="IsKeyboardFocusWithin" Value="True">
+            <Setter TargetName="Mask" Property="Visibility" Value="Hidden" />
+          </Trigger>
+        </DataTemplate.Triggers>
+      </DataTemplate>
+
       <Style x:Key="ComboBoxEditor" TargetType="ComboBox" BasedOn="{StaticResource {x:Type ComboBox}}">
         <Setter Property="Background" Value="Transparent" />
         <Setter Property="BorderBrush" Value="Transparent" />
@@ -155,6 +169,9 @@
               </DataTrigger>
               <DataTrigger Binding="{Binding Kind}" Value="Choice">
                 <Setter TargetName="Editor" Property="ContentTemplate" Value="{StaticResource ChoiceEditor}" />
+              </DataTrigger>
+              <DataTrigger Binding="{Binding Kind}" Value="Password">
+                <Setter TargetName="Editor" Property="ContentTemplate" Value="{StaticResource PasswordEditor}" />
               </DataTrigger>
               <DataTrigger Binding="{Binding Kind}" Value="Color">
                 <Setter TargetName="Editor" Property="ContentTemplate" Value="{StaticResource ColorEditor}" />

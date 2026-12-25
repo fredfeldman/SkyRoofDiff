@@ -89,7 +89,7 @@ namespace SkyRoof
           everConnected = true;
           if (!lastReportedRunning) { lastReportedRunning = true; OnStatusChanged(); }
 
-          while (!stopping && TcpClient != null && TcpClient.Connected)
+          while (!stopping && IsConnected)
             try
             {
               Cycle();
@@ -113,8 +113,9 @@ namespace SkyRoof
         if (!stopping)
         {
           string state = everConnected ? "connection lost" : "initial connection failed";
-          Log.Information($"{GetType().Name}: {state}, retrying in {reconnectDelay / 1000} seconds");
-          stopEvent.Wait(reconnectDelay);
+          int delay = GetReconnectDelay();
+          Log.Information($"{GetType().Name}: {state}, {(delay < 0 ? "not retrying" : $"retrying in {delay / 1000} seconds")}");
+          stopEvent.Wait(delay);
         }
       }
 
@@ -130,7 +131,12 @@ namespace SkyRoof
     //----------------------------------------------------------------------------------------------
     //                                    connection
     //----------------------------------------------------------------------------------------------
-    private bool Connect()
+    protected virtual bool IsConnected => TcpClient != null && TcpClient.Connected;
+
+    // in milliseconds, Timeout.Infinite to wait until the engine is stopped
+    protected virtual int GetReconnectDelay() => reconnectDelay;
+
+    protected virtual bool Connect()
     {
       TcpClient = new();
       TcpClient.SendTimeout = sendTimeout;
@@ -154,7 +160,7 @@ namespace SkyRoof
       }
     }
 
-    protected void Disconnect()
+    protected virtual void Disconnect()
     {
       try
       {
@@ -190,7 +196,7 @@ namespace SkyRoof
       syncContext.Post(s => StatusChanged?.Invoke(this, EventArgs.Empty), null);
     }
 
-    public string GetStatusString()
+    public virtual string GetStatusString()
     {
       return IsRunning ? "Connected" : "Not connected";
     }
@@ -233,7 +239,7 @@ namespace SkyRoof
       return null;
     }
 
-    protected string SendCommand(string command)
+    protected virtual string SendCommand(string command)
     {
       try
       {

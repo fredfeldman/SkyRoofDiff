@@ -29,6 +29,7 @@ namespace SkyRoof
     {
       ctx.Settings.Audio.SoundcardVolume = (int)AfGainSlider.Value;
       ctx.SpeakerSoundcard.Volume = Dsp.FromDb2(ctx.Settings.Audio.SoundcardVolume);
+      ctx.RadioAudio.Volume = ctx.SpeakerSoundcard.Volume;
       AfGainLabel.Text = $"{ctx.Settings.Audio.SoundcardVolume} dB";
     }
 

@@ -7,6 +7,12 @@
     private bool rxEngineIncludesTx;
     private bool rxEngineCrossband;
 
+    // the network connection to the IC-9700, null if it is not used
+    private IcomLink? IcomLink;
+
+    // the audio from the radio is available
+    public bool HasRadioAudio => IcomLink?.HasAudio == true;
+
     /// <summary>
     /// Ensures CAT engines match settings and link topology. Does not restart engines
     /// when only frequency/mode changed — <see cref="FrequencyControl"/> pushes those via
@@ -29,8 +35,44 @@
 
     internal void ApplySettings()
     {
-      DestroyAllEngines();
+      Shutdown();
+      CreateIcomLink();
       ApplyTune();
+      ctx.MainWindow.EnableRadioAudio();
+    }
+
+    // The network connection must be closed when the program exits, or the radio will stay busy. The engines that use rigctld
+    // or skycatd are not stopped, this may take long if the host does not reply
+    internal void CloseNetwork()
+    {
+      if (IcomLink == null) return;
+      if (Rx is IcomCatEngine) RemoveRxEngine();
+      if (Tx is IcomCatEngine) RemoveTxEngine();
+      IcomLink.Dispose();
+      IcomLink = null;
+    }
+
+    private void Shutdown()
+    {
+      DestroyAllEngines();
+      IcomLink?.Dispose();
+      IcomLink = null;
+    }
+
+    private static bool IsNetwork(CatRadioSettings settings) => settings.Enabled && settings.Connection == CatConnection.Ic9700Network;
+
+    private void CreateIcomLink()
+    {
+      var settings = ctx.Settings.Cat;
+      if (!IsNetwork(settings.RxCat) && !IsNetwork(settings.TxCat)) return;
+
+      IcomLink = new(settings.Ic9700, settings.Ic9700.ReceiveAudio && IsNetwork(settings.RxCat), new IcomLog(settings.LogTraffic));
+      IcomLink.AudioReceived += ctx.RadioAudio.AddSamples;
+    }
+
+    private CatControlEngine CreateEngine(CatRadioSettings settings)
+    {
+      return IsNetwork(settings) && IcomLink != null ? new IcomCatEngine(IcomLink, ctx.Settings.Cat) : new CatControlEngine(settings, ctx.Settings.Cat);
     }
 
     private void SyncRxEngine(bool wantRx, bool rxAlsoTx, bool crossband)
@@ -142,7 +184,7 @@
 
     private CatControlEngine CreateRxEngine()
     {
-      var engine = new CatControlEngine(ctx.Settings.Cat.RxCat, ctx.Settings.Cat);
+      var engine = CreateEngine(ctx.Settings.Cat.RxCat);
       engine.RxTuned += (s, e) => ctx.FrequencyControl.RxTuned();
       // when this engine is shared (Tx == Rx) it also drives the uplink, so wire TxTuned too;
       // an RX-only engine never fires it, so the extra subscription is harmless there
@@ -153,7 +195,7 @@
 
     private CatControlEngine CreateTxEngine()
     {
-      var engine = new CatControlEngine(ctx.Settings.Cat.TxCat, ctx.Settings.Cat);
+      var engine = CreateEngine(ctx.Settings.Cat.TxCat);
       engine.TxTuned += (s, e) => ctx.FrequencyControl.TxTuned();
       engine.StatusChanged += (s, e) => ctx.MainWindow.ShowCatStatus();
       return engine;
@@ -163,7 +205,8 @@
     {
       return rxCat.Enabled
         && txCat.Enabled
-        && IsSameHostPort(rxCat, txCat);
+        && rxCat.Connection == txCat.Connection
+        && (rxCat.Connection == CatConnection.Ic9700Network || IsSameHostPort(rxCat, txCat));
         //&& rxCat.RadioType == txCat.RadioType;
     }
 

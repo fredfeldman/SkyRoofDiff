@@ -49,6 +49,7 @@ namespace SkyRoof
 
     // soundcards
     public readonly OutputSoundcard<float> SpeakerSoundcard = new();
+    public readonly RadioAudioPlayer RadioAudio = new();
     public readonly OutputSoundcard<float> AudioVacSoundcard = new();
     public readonly OutputSoundcard<Complex32> IqVacSoundcard = new();
     public readonly Announcer Announcer = new();

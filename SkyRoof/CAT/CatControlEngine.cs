@@ -125,6 +125,23 @@ namespace SkyRoof
       CtcssPending = true;
     }
 
+    protected void CancelPtt()
+    {
+      RequestedPtt = null;
+      RequestedArmingTone = null;
+    }
+
+    // write everything to the radio again, and do not take the settings of the radio for dial knob changes
+    protected void ForgetWrittenValues()
+    {
+      LastWrittenRxFrequency = LastReadRxFrequency = NOT_ASSIGNED;
+      LastWrittenTxFrequency = LastReadTxFrequency = NOT_ASSIGNED;
+      LastWrittenRxMode = null;
+      LastWrittenTxMode = null;
+      DialKnobSpinning = false;
+      if (CtcssEnabled.HasValue) CtcssPending = true;
+    }
+
     // one-shot keyed carrier with the given tone, used to arm the SO-50 timer
     public void SendArmingTone(double toneHz)
     {
@@ -185,7 +202,7 @@ namespace SkyRoof
     private void SelectOperatingMode()
     {
         // get radio capabilities, either from SkyCAT for from a file
-        RadioCapabilities = ReadCapabilitiesFromSkyCat() ?? RadioCapabilities.LoadDefaultCapabilities();
+        RadioCapabilities = ReadCapabilities();
         Log.Information($"Loaded radio capabilities for: {RadioCapabilities.model}");
 
         // Set appropriate command set
@@ -220,6 +237,11 @@ namespace SkyRoof
         }
         else
             throw new Exception("Radio does not support any operating modes");
+    }
+
+    protected virtual RadioCapabilities ReadCapabilities()
+    {
+      return ReadCapabilitiesFromSkyCat() ?? RadioCapabilities.LoadDefaultCapabilities();
     }
 
     private RadioCapabilities? ReadCapabilitiesFromSkyCat()

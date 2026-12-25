@@ -34,6 +34,13 @@ ft4_coder                   Copyright (C) Alex Shovkoplyas, VE3NEA
                             Contains code derived from WSJT-X (GPL-3.0-or-later),
                             https://wsjt.sourceforge.io/wsjtx.html
 
+IC-9700 network control     Ported from NineTether, Copyright (C) 2026 fredfeldman
+ (part of SkyRoof FF)       The network protocol follows wfview, GPL-3.0 . GPL-3.0.txt
+                            https://gitlab.com/eliggett/wfview
+                            The CI-V command sequences follow the IC-9700 file of
+                            SkyCAT, MIT ............................. MIT.txt
+                            https://github.com/VE3NEA/SkyCAT
+
 
 .NET libraries
 --------------
