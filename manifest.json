@@ -1556,6 +1556,16 @@
     },
     {
       "type": "Conceptual",
+      "source_relative_path": "users_guide/reception_log_panel.md",
+      "output": {
+        ".html": {
+          "relative_path": "users_guide/reception_log_panel.html"
+        }
+      },
+      "version": ""
+    },
+    {
+      "type": "Conceptual",
       "source_relative_path": "users_guide/recevie_sstv.md",
       "output": {
         ".html": {
