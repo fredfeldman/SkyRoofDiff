@@ -36,15 +36,26 @@ namespace SkyRoof
 
     private void applyBtn_Click(object sender, RoutedEventArgs e)
     {
-      ctx.Settings = Utils.DeepClone(EditedSettings);
+      ReplaceSettings(Utils.DeepClone(EditedSettings));
       ApplyChangedSettings();
     }
 
     private void okBtn_Click(object sender, RoutedEventArgs e)
     {
-      ctx.Settings = EditedSettings;
+      ReplaceSettings(EditedSettings);
       DialogResult = true;
       ApplyChangedSettings();
+    }
+
+    // The settings that are not in this window stay the same objects, not copies: the list of groups, the frequency
+    // corrections of the selected satellite and the SDR refer to them
+    private void ReplaceSettings(Settings settings)
+    {
+      settings.Ui = ctx.Settings.Ui;
+      settings.Satellites = ctx.Settings.Satellites;
+      settings.Sdr = ctx.Settings.Sdr;
+      settings.LatestVersion = ctx.Settings.LatestVersion;
+      ctx.Settings = settings;
     }
 
 
