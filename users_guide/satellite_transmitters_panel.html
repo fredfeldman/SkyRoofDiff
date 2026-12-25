@@ -100,6 +100,32 @@ but is dockable for permanent visibility:</p>
 <p><img src="../images/satellite_transmitters_panel.png" alt="Satellite Transmitters Panel"></p>
 <p>Click on the transmitter in the <strong>SatNOGS</strong> section to select it. Move the mouse cursor over the transmitter name to see the details
 on the mouse tooltip.</p>
+<h2 id="signals-that-are-not-in-the-database">Signals That Are Not in the Database</h2>
+<p>Some satellites transmit on frequencies that the SatNOGS database does not list. You can add such a signal to the
+satellite, then it is tracked with the Doppler correction, decoded and logged like any other transmitter.</p>
+<ol>
+<li>Select the satellite that sends the signal.</li>
+<li>Do one of the following:
+<ul>
+<li>right-click on the signal on the <a href="frequency_scale.html">frequency scale</a>, away from the satellite names and the green
+rectangle, and click on <strong>Add Transmitter to ...</strong> in the menu;</li>
+<li>if the receiver is already tuned to the signal as a terrestrial one, right-click on the downlink frequency on the
+<a href="frequency_control.html">toolbar</a> and use the same command;</li>
+<li>click on <strong>Add...</strong> in this panel.</li>
+</ul>
+</li>
+<li>Check the frequency. It is filled in if the signal was selected on the scale or on the toolbar. If the
+satellite is above the horizon, the Doppler shift is already removed, and the value is rounded to 0.5 kHz.</li>
+<li>Enter the mode and the baud rate if you know them, and click on <strong>Add</strong>. The new transmitter is selected.</li>
+</ol>
+<p>If the satellite already has a transmitter with the same description, the frequency is added to the new one.</p>
+<p>If you do not know the parameters of a digital signal, leave the mode at <strong>Unknown</strong> and use
+<a href="telemetry_panel.html">Discover</a> in the Signal Details dialog of the Telemetry panel while the satellite is above the
+horizon. It may find the parameters if the signal is of a kind that SkyRoof FF can decode. On an Orbcomm satellite any
+signal in the band 137-138 MHz is decoded without any settings.</p>
+<p>The transmitters you have added are listed in the <strong>Added by User</strong> section. To delete one, right-click on it and click on
+<strong>Delete Transmitter</strong>. They are kept in the file <code>user-transmitters.json</code> in the <a href="data_folder.html">data folder</a> and stay
+there when a new satellite database is downloaded.</p>
 
 </article>
 
