@@ -48,8 +48,8 @@ jobs:
           # read the asset name off the release rather than reconstructing it, so that
           # switching the shipped file from .zip to .exe needs no change here
           $names = @(gh release view $tag --repo ${{ github.repository }} --json assets --jq '.assets[].name' |
-                     Where-Object { $_ -like 'SkyRoofSetup*' })
-          if ($names.Count -eq 0) { throw "no SkyRoofSetup asset on release $tag" }
+                     Where-Object { $_ -like 'SkyRoof*Setup*' })
+          if ($names.Count -eq 0) { throw "no installer on release $tag" }
 
           # older releases carry a .zip, newer ones a bare .exe; the .exe is what users run
           $name = @($names | Sort-Object { if ($_ -like '*.exe') { 0 } else { 1 } })[0]

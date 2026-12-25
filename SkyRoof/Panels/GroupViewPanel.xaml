@@ -6,7 +6,7 @@
   <local:WpfPanel.Resources>
     <ResourceDictionary>
       <ResourceDictionary.MergedDictionaries>
-        <ResourceDictionary Source="/SkyRoof;component/UiLibrary/PanelStyles.xaml" />
+        <ResourceDictionary Source="/SkyRoofFF;component/UiLibrary/PanelStyles.xaml" />
       </ResourceDictionary.MergedDictionaries>
     </ResourceDictionary>
   </local:WpfPanel.Resources>

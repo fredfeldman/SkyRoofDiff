@@ -26,7 +26,7 @@ jobs:
           $ErrorActionPreference = 'Stop'
           $xml = [xml](Get-Content Directory.Build.props -Raw)
           $version = "$($xml.Project.PropertyGroup.Version)".Trim()
-          if ($version -notmatch '^\d+\.\d+$') { throw "version '$version' is not MAJOR.MINOR" }
+          if ($version -notmatch '^\d+\.\d+\.\d+$') { throw "version '$version' is not MAJOR.MINOR.BUILD" }
           Write-Host "version: $version"
           "version=$version" | Out-File $env:GITHUB_OUTPUT -Append -Encoding utf8
 
@@ -61,40 +61,29 @@ jobs:
         id: upload-unsigned-artifact
         uses: actions/upload-artifact@v4
         with: 
-          path: 'install\Output\SkyRoofSetup.exe'
+          path: 'install\Output\SkyRoofFFSetup.exe'
 
-      - name: Sign
-        uses: signpath/github-action-submit-signing-request@v1.1
-        with:
-          api-token: '${{ secrets.SIGNPATH_API_TOKEN }}'
-          github-token: '${{ secrets.GITHUB_TOKEN }}'
-          organization-id: '3bf60771-cf88-4c93-81c6-6cc8896015c3'
-          project-slug: 'SkyRoof'
-          signing-policy-slug: 'release-signing'
-          github-artifact-id: '${{ steps.upload-unsigned-artifact.outputs.artifact-id }}'
-          wait-for-completion: true
-          output-artifact-directory: install
-
-      # the installer ships as a bare .exe on purpose. Zipping it hides the Authenticode
+      # the installer is not signed, the certificate of the original project does not cover the fork.
+      # it ships as a bare .exe on purpose. Zipping it hides the Authenticode
       # signature from Defender and SmartScreen at download time, and an executable inside
       # an archive is itself a trait the ML models weigh. Do not add the .zip back, and do
       # not offer both.
       - name: Copy Installer
         run: |
           $version = "${{ steps.get_version.outputs.version }}"
-          $versionedName = "SkyRoofSetup-v.$version"
+          $versionedName = "SkyRoofFFSetup-v.$version"
 
-          Copy-Item install\SkyRoofSetup.exe -Destination "install\$versionedName.exe"
+          Copy-Item install\Output\SkyRoofFFSetup.exe -Destination "install\$versionedName.exe"
           Get-ChildItem -Path install\*.* -recurse
         shell: pwsh
 
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          name: SkyRoof v.${{ steps.get_version.outputs.version }}
+          name: SkyRoof FF v.${{ steps.get_version.outputs.version }}
           tag_name: v.${{ steps.get_version.outputs.version }}
-          body: See [Version History](https://ve3nea.github.io/SkyRoof/download.html).
+          body: See [Release Notes](https://github.com/fredfeldman/SkyRoofFF/blob/master/docs/download.md). The installer is not signed.
           # body: This is an experimental build, please ignore.
-          files:  install/SkyRoofSetup-v.${{ steps.get_version.outputs.version }}.exe
+          files:  install/SkyRoofFFSetup-v.${{ steps.get_version.outputs.version }}.exe
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

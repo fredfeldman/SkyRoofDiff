@@ -13,6 +13,13 @@ namespace VE3NEA
   {
     public const double HalfPi = Math.PI / 2;
 
+    // this is a fork of SkyRoof by VE3NEA, all links must point to the fork so that problems are not reported there
+    internal const string RepositoryUrl = "https://github.com/fredfeldman/SkyRoofFF";
+    internal const string HelpUrl = RepositoryUrl + "/blob/master/docs/users_guide/README.md";
+    internal const string IssuesUrl = RepositoryUrl + "/issues";
+    internal const string LatestReleaseUrl = "https://api.github.com/repos/fredfeldman/SkyRoofFF/releases/latest";
+    internal const string OriginalUrl = "https://ve3nea.github.io/SkyRoof";
+
     internal static string GetAppName()
     {
       return Path.GetFileNameWithoutExtension(Environment.ProcessPath)!;
@@ -95,7 +102,7 @@ namespace VE3NEA
     internal static string GetVersionNumber()
     {
       var version = typeof(Utils).Assembly.GetName().Version!;
-     return $"{version.Major}.{version.Minor}";
+     return $"{version.Major}.{version.Minor}.{version.Build}";
     }
 
     internal static string GetProductName()

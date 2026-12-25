@@ -82,7 +82,7 @@ namespace SkyRoof
       {
         stopNotSupported = true;
         Log.Warning("The rotator controller does not reply to the Stop command. " +
-          "SkyRoof will not send this command again.");
+          "SkyRoof FF will not send this command again.");
       }
     }
 

@@ -1,6 +1,6 @@
 <center>
 
-<h1>SkyRoof v.1.60</h1>
+<h1>SkyRoof FF v.1.60.2</h1>
 
 <h4>software for Hams and satellite enthusiasts</h4>
 
@@ -14,6 +14,8 @@
 <img src="..\images\skyroof_icon.png" alt="SkyRoof Icon"/>
 
 <br><br><br><br><br><br><br><br><br><br><br><br><br><br><br>
+
+<i>A fork of SkyRoof by VE3NEA</i>
 
 <i>Copyright (c) 2025 Alex Shovkoplyas, VE3NEA</i>
 

@@ -1,9 +1,11 @@
 # Credits
 
-SkyRoof is published under the GNU Affero General Public License v3. The following libraries,
+SkyRoof FF is a fork of [SkyRoof](https://github.com/VE3NEA/SkyRoof) by Alex Shovkoplyas, VE3NEA.
+
+It is published under the GNU Affero General Public License v3. The following libraries,
 images and other resources were used in the project, under the licenses shown. The full license
-texts, with the copyright notices they require, are installed with SkyRoof in the `licenses`
-folder and are also in [the repository](https://github.com/VE3NEA/SkyRoof/tree/master/licenses).
+texts, with the copyright notices they require, are installed with SkyRoof FF in the `licenses`
+folder and are also in [the repository](https://github.com/fredfeldman/SkyRoofFF/tree/master/licenses).
 
 ## Software Tools and Libraries
 

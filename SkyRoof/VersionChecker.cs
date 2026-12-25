@@ -1,5 +1,5 @@
-﻿using System.Text.RegularExpressions;
-using Serilog;
+﻿using Serilog;
+using VE3NEA;
 
 namespace SkyRoof
 {
@@ -25,8 +25,7 @@ namespace SkyRoof
         return;
       }
 
-      if (LatestVersion.Major > currentVersion.Major ||
-          (LatestVersion.Major == currentVersion.Major && LatestVersion.Minor > currentVersion.Minor))
+      if (LatestVersion.IsNewerThan(currentVersion))
       {
         Log.Information($"VersionChecker: update available: {LatestVersion.Name})");
          UpdateAvailable?.Invoke(this, EventArgs.Empty);
@@ -37,49 +36,22 @@ namespace SkyRoof
 
     private async Task GetAvailableVersion()
     {
-      string url = "https://ve3nea.github.io/SkyRoof/download.html?update_check=true";
+      LatestVersion.ForgetOriginal();
 
       try
       {
-        string html = await new HttpClient().GetStringAsync(url);
+        // GitHub rejects requests without this header
+        using var client = new HttpClient();
+        client.DefaultRequestHeaders.UserAgent.ParseAdd($"SkyRoofFF/{Utils.GetVersionNumber()}");
+        string json = await client.GetStringAsync(Utils.LatestReleaseUrl);
 
-        if (!ParseHtml(html))
-          Log.Warning("VersionChecker could not parse downloaded html.");
+        if (!LatestVersion.ParseRelease(json))
+          Log.Warning("VersionChecker could not find the version in the latest release.");
       }
       catch (Exception ex)
       {
-        Log.Warning(ex, "VersionChecker could not download page.");
-        return;
+        Log.Warning(ex, "VersionChecker could not get the latest release.");
       }
-    }
-
-    private bool ParseHtml(string html)
-    {
-      // extract download URL and version name
-      string regex = @"Current Version<\/h3>[^a]+a href=""([^""]+)"">([^<]+)<\/a>";
-      var match = Regex.Match(html, regex, RegexOptions.Singleline);
-      if (!match.Success) return false;
-      string url = match.Groups[1].Value;
-      string name = match.Groups[2].Value.Trim();
-      if (string.IsNullOrEmpty(url) | string.IsNullOrEmpty(name))
-        return false;
-
-      // extract major and minor version numbers
-      string[] versionParts = name.Split(' ');
-      if (versionParts.Length < 2) return false;
-      versionParts = versionParts[1].Split('.');
-      if (versionParts.Length < 3) return false;
-      if (versionParts[0].ToLower() != "v") return false;
-      if (!int.TryParse(versionParts[1], out int major)) return false;
-      if (!int.TryParse(versionParts[2], out int minor)) return false;
-
-      LatestVersion.Name = name;
-      LatestVersion.Url = url;
-      LatestVersion.Major = major;
-      LatestVersion.Minor = minor;
-      LatestVersion.Known = true;
-
-      return true;
     }
   }
 }

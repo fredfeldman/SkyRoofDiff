@@ -1,9 +1,10 @@
-# Contributing to SkyRoof
+# Contributing to SkyRoof FF
 
-Contributions are welcome — but please email the author at ve3nea@gmail.com
-to discuss your idea before you start working on it - ideally, send your
-design document with proposed changes. This avoids the frustration of putting
-significant effort into a change that turns out to be against the project's direction.
+Contributions are welcome. Please open an [issue](https://github.com/fredfeldman/SkyRoofFF/issues) to discuss your idea
+before you start working on it.
+
+SkyRoof FF is a fork. Changes that are useful in the [original SkyRoof](https://github.com/VE3NEA/SkyRoof) too are
+better submitted there, see its CONTRIBUTING.md first.
 
 ## Submitting changes
 

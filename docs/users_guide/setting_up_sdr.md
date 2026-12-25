@@ -58,7 +58,7 @@ To add such a radio:
   The module must be a 64-bit build for the SoapySDR ABI version 0.8;
 
 - copy the module dll, and any dlls that it depends on, to the `lib\SoapySDR\modules0.8` folder
-  of the SkyRoof installation, usually `C:\Program Files\Afreet\SkyRoof\lib\SoapySDR\modules0.8`;
+  of the SkyRoof FF installation, usually `C:\Program Files\SkyRoof FF\lib\SoapySDR\modules0.8`;
 
 - install the manufacturer's driver for the radio as described in the previous section;
 

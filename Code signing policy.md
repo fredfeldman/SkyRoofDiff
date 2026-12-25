@@ -1,10 +1,7 @@
 # Code Signing Policy
 
-Free code signing is provided by
-[SignPath.io](https://signpath.io/), certificate by
-[SignPath Foundation](https://signpath.org/).
-
-SignPath has verified that the SkyRoof project meets the [Conditions for Open Source projects](https://signpath.org/terms).
+The installers of SkyRoof FF are **not signed**, Windows may show a warning when they are started. The certificate of the
+original SkyRoof does not cover this fork. The SHA-256 of each installer is in its release notes.
 
 ## Automatic downloads
 

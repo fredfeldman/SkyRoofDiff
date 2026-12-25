@@ -349,7 +349,7 @@ namespace SkyRoof
     {
       if (ctx.Settings.Ft4Console.Transmit.Enabled) return true;
 
-      MessageBox.Show("FT4 transmit is not enabled in Settings.", "SkyRoof", MessageBoxButton.OK, MessageBoxImage.Information);
+      MessageBox.Show("FT4 transmit is not enabled in Settings.", "SkyRoof FF", MessageBoxButton.OK, MessageBoxImage.Information);
       return false;
     }
 

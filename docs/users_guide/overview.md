@@ -1,5 +1,8 @@
 # Overview
 
+SkyRoof FF is a fork of [SkyRoof](https://ve3nea.github.io/SkyRoof) by VE3NEA, this guide calls it SkyRoof for short.
+Please report problems [here](https://github.com/fredfeldman/SkyRoofFF/issues), not to the author of the original.
+
 SkyRoof is an open source, 64-bit Windows application for Hams and satellite enthusiasts,
 available on the terms of the GPL v.3 license. It combines satellite tracking and SDR functions in one program,
 which opens some interesting possibilities. For example, all satellite traces on the waterfall are labeled

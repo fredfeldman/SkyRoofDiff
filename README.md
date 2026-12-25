@@ -1,7 +1,14 @@
-# SkyRoof
+# SkyRoof FF
 
-This is a fork of [SkyRoof](https://github.com/VE3NEA/SkyRoof) by VE3NEA, based on version 1.60. See
+SkyRoof FF is a fork of [SkyRoof](https://github.com/VE3NEA/SkyRoof) by VE3NEA, based on version 1.60. See
 [Changes in This Fork](#changes-in-this-fork) for the differences.
+
+- [Download](https://github.com/fredfeldman/SkyRoofFF/releases)
+- [User's Guide](docs/users_guide/README.md)
+- [Report a problem](https://github.com/fredfeldman/SkyRoofFF/issues)
+
+**Please do not report problems with SkyRoof FF to the author of the original.** If you are not sure whose
+problem it is, report it here.
 
 For the original project, please see:
 
@@ -17,6 +24,14 @@ For the original project, please see:
 ## Changes in This Fork
 
 The website, the discussion group and the installers of the original project do not cover these changes.
+
+**Separate from the original**
+
+- SkyRoof FF has its own name, installer and [data folder](docs/users_guide/data_folder.md), both programs can be
+  installed on the same computer. The settings, the QSO log and the satellite data of the original are copied when
+  SkyRoof FF is started for the first time;
+- the program checks for new versions of the fork, not of the original. The first two numbers of the version are
+  those of the original, the third one is the release of the fork.
 
 **User interface**
 
@@ -54,4 +69,4 @@ The website, the discussion group and the installers of the original project do 
 
 ## Building The Solution
 
-To build SkyRoof, open the solution in Visual Studio 2026 and click on Build in the menu.
+To build SkyRoof FF, open the solution in Visual Studio 2026 and click on Build in the menu.

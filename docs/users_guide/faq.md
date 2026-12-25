@@ -51,7 +51,7 @@ to a lower value.
 
 **Q: How can I run two instances of SkyRoof?**
 
-**A:** By default, only one instance of SkyRoof can run at any time, but there is a work around. Make a copy of the SkyRoof.exe file in the same folder, but with a different name, e.g., SkyRoof_2.exe. Each exe will have its own settings, its own data folder, and will run independently of the other instance.
+**A:** By default, only one instance of SkyRoof can run at any time, but there is a work around. Make a copy of the SkyRoofFF.exe file in the same folder, but with a different name, e.g., SkyRoofFF_2.exe. Each exe will have its own settings, its own data folder, and will run independently of the other instance.
 
 ---
 

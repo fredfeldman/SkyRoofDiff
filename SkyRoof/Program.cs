@@ -13,7 +13,10 @@ namespace SkyRoof
       {
         try
         {
+          // before the logger creates the data folder
+          bool imported = OriginalDataImporter.ImportOnFirstRun();
           ExceptionLogger.Initialize();
+          if (imported) Log.Information("The data of the original SkyRoof was copied to the data folder");
           Theme.Initialize(); // must run before any window is created
 
           var app = new System.Windows.Application { ShutdownMode = System.Windows.ShutdownMode.OnMainWindowClose };
@@ -23,7 +26,7 @@ namespace SkyRoof
         }
         finally
         {
-          Log.Information("Stopping SkyRoof\r\n\r\n-----------------------\r\n");
+          Log.Information("Stopping SkyRoof FF\r\n\r\n-----------------------\r\n");
           Log.CloseAndFlush();
         }
       }

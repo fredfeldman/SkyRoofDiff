@@ -7,7 +7,7 @@
   <local:WpfPanel.Resources>
     <ResourceDictionary>
       <ResourceDictionary.MergedDictionaries>
-        <ResourceDictionary Source="/SkyRoof;component/UiLibrary/PanelStyles.xaml" />
+        <ResourceDictionary Source="/SkyRoofFF;component/UiLibrary/PanelStyles.xaml" />
       </ResourceDictionary.MergedDictionaries>
 
       <Style x:Key="TreeRow" TargetType="ListBoxItem" BasedOn="{StaticResource Panel.List.Row}">

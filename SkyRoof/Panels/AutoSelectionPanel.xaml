@@ -5,7 +5,7 @@
   <local:WpfPanel.Resources>
     <ResourceDictionary>
       <ResourceDictionary.MergedDictionaries>
-        <ResourceDictionary Source="/SkyRoof;component/UiLibrary/PanelStyles.xaml" />
+        <ResourceDictionary Source="/SkyRoofFF;component/UiLibrary/PanelStyles.xaml" />
       </ResourceDictionary.MergedDictionaries>
 
       <!-- lime while auto-selection is running. It is deliberately the same in both themes, so its text must

@@ -131,7 +131,7 @@ namespace SkyRoof
 
       if (error)
       {
-        UiMessage.Show(this, "Enter your callsign before enabling FT4 transmission.", "SkyRoof", Tone.Warning);
+        UiMessage.Show(this, "Enter your callsign before enabling FT4 transmission.", "SkyRoof FF", Tone.Warning);
         e.Row.SetValue(e.OldValue);
       }
 

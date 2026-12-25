@@ -4,17 +4,31 @@
 
 ### Current Version
 
-[SkyRoof v.1.60](https://github.com/VE3NEA/SkyRoof/releases/download/v.1.60/SkyRoofSetup-v.1.60.exe)
+See the [Latest Release](https://github.com/fredfeldman/SkyRoofFF/releases/latest)
 
 <br>
 
 ### Previous Versions
 
-See [All Releases](https://github.com/VE3NEA/SkyRoof/releases)
+See [All Releases](https://github.com/fredfeldman/SkyRoofFF/releases)
 
 <br>
 
 ### Release Notes
+
+#### v.1.60.2
+
+- the fork is now called SkyRoof FF, it has its own installer, data folder and update check
+- reception log: when and which satellites were received
+
+#### v.1.60-fork.1
+
+- user interface converted to WPF, with new dark and light themes
+- support of BladeRF, receive only
+- Orbcomm decoder
+- HackRF gain set correctly above 65 dB
+
+### Release Notes of the Original SkyRoof
 
 #### v.1.60
 

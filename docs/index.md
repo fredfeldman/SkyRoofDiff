@@ -4,15 +4,15 @@ _layout: landing
 
 <center>
 
-# SkyRoof v.1.60
+# SkyRoof FF v.1.60.2
 
 A Windows application for Hams and satellite enthusiasts
 
 **open source**
 
-_Copyright &copy; 2025 - 2026 Alex Shovkoplyas, VE3NEA_
+A fork of [SkyRoof](https://ve3nea.github.io/SkyRoof) by VE3NEA
 
-![email](images/email_me.png)
+_Copyright &copy; 2025 - 2026 Alex Shovkoplyas, VE3NEA_
 
 <br><br><br>
 [
@@ -58,9 +58,10 @@ The main features of SkyRoof are:
 
 The program can work without an SDR, or even without any radio at all, but many useful functions are not available in this mode.
 
-## Discussion Group
+## Reporting Problems
 
-- [SkyRoof](https://groups.google.com/g/skyroof) at Google Groups
+- [SkyRoof FF issues](https://github.com/fredfeldman/SkyRoofFF/issues) at GitHub. Please do not report problems with SkyRoof FF to the author
+  of the original SkyRoof, or in its discussion group.
 
 ## See Also
 

@@ -4,7 +4,7 @@
   <UserControl.Resources>
     <ResourceDictionary>
       <ResourceDictionary.MergedDictionaries>
-        <ResourceDictionary Source="/SkyRoof;component/UiLibrary/ToolbarStyles.xaml" />
+        <ResourceDictionary Source="/SkyRoofFF;component/UiLibrary/ToolbarStyles.xaml" />
       </ResourceDictionary.MergedDictionaries>
 
       <DataTemplate x:Key="ItemTemplate">

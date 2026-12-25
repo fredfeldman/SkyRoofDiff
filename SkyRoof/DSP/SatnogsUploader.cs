@@ -21,7 +21,7 @@ namespace SkyRoof
 
     private static readonly HttpClient Http = new() { Timeout = TimeSpan.FromSeconds(15) };
     private static readonly string Version =
-      "SkyRoof " + (Assembly.GetExecutingAssembly().GetName().Version?.ToString() ?? "1.0");
+      "SkyRoof FF " + (Assembly.GetExecutingAssembly().GetName().Version?.ToString() ?? "1.0");
 
     private readonly Context ctx;
     private readonly BlockingCollection<Submission> Queue = new();

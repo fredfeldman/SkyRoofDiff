@@ -6,8 +6,12 @@ SkyRoof keeps all of its data in the **data folder**.
 - To open the folder when the program is not running, type this in File Explorer:
 
     ```bash
-    %appdata%\Afreet\Products\SkyRoof`
+    %appdata%\Afreet\Products\SkyRoofFF
     ```
+
+The original SkyRoof uses the folder `SkyRoof` in the same place. If it is there when SkyRoof FF is started for the
+first time, the settings, the QSO log, the reception log and the satellite data are copied from it. Recordings, saved
+images, decoded telemetry and FT4 messages are not copied. The two programs do not share any data after that.
 
 ## Data Files
 

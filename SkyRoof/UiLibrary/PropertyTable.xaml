@@ -7,7 +7,7 @@
   <UserControl.Resources>
     <ResourceDictionary>
       <ResourceDictionary.MergedDictionaries>
-        <ResourceDictionary Source="/SkyRoof;component/UiLibrary/PanelStyles.xaml" />
+        <ResourceDictionary Source="/SkyRoofFF;component/UiLibrary/PanelStyles.xaml" />
       </ResourceDictionary.MergedDictionaries>
 
       <!-- the editors have no frames until they are used, so that they do not distract from the values -->

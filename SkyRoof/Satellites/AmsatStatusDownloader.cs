@@ -73,7 +73,7 @@ namespace SkyRoof
     private static HttpClient CreateClient()
     {
       var client = new HttpClient { Timeout = TimeSpan.FromSeconds(30) };
-      client.DefaultRequestHeaders.UserAgent.ParseAdd($"SkyRoof/{Utils.GetVersionNumber()} (+https://github.com/VE3NEA/SkyRoof)");
+      client.DefaultRequestHeaders.UserAgent.ParseAdd($"SkyRoofFF/{Utils.GetVersionNumber()} (+{Utils.RepositoryUrl})");
       return client;
     }
 

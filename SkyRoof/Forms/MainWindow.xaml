@@ -3,7 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:ui="urn:uilibrary:wpf"
              xmlns:local="clr-namespace:SkyRoof"
-             Title="SkyRoof" Icon="/SkyRoof;component/SkyRoof.ico" Width="1400" Height="860" WindowStartupLocation="Manual">
+             Title="SkyRoof FF" Icon="/SkyRoofFF;component/SkyRoof.ico" Width="1400" Height="860" WindowStartupLocation="Manual">
   <ui:UiWindow.Resources>
     <Style TargetType="local:StatusLamp">
       <Setter Property="Cursor" Value="Hand" />
@@ -58,7 +58,7 @@
       </MenuItem>
       <MenuItem Header="_Help">
         <MenuItem Header="_Online Help..." Click="WebsiteMNU_Click" />
-        <MenuItem Header="_Support Group..." Click="SupportGroupMNU_Click" />
+        <MenuItem Header="_Report a Problem..." Click="ReportProblemMNU_Click" />
         <MenuItem Header="_Data Folder..." Click="DataFolderMNU_Click" />
         <Separator />
         <MenuItem Header="_About..." Click="AboutMNU_Click" />

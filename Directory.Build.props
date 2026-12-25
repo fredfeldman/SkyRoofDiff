@@ -4,8 +4,9 @@
        MSBuild applies it to every project in the solution automatically, and the CI workflow
        runs build/Set-Version.ps1 to propagate it to the installer script and the docs. -->
   <PropertyGroup>
-    <Product>SkyRoof</Product>
-    <Version>1.60</Version>
+    <!-- the first two numbers are the version of the original SkyRoof, the third one is the release of the fork -->
+    <Product>SkyRoof FF</Product>
+    <Version>1.60.2</Version>
   </PropertyGroup>
 
 </Project>

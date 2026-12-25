@@ -1,5 +1,5 @@
 pdf: false
-name: SkyRoof Wehsite
+name: SkyRoof FF Website
 items:
     - name: Download
       href: download.md
@@ -8,4 +8,4 @@ items:
     - name: Credits
       href: credits.md
     - name: Source Code
-      href: https://github.com/VE3NEA/SkyRoof
+      href: https://github.com/fredfeldman/SkyRoofFF

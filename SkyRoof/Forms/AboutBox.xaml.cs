@@ -11,14 +11,19 @@ namespace SkyRoof
     public AboutBox()
     {
       InitializeComponent();
-      Title = $"About {Utils.GetAppName()}";
+      Title = $"About {Utils.GetProductName()}";
       VersionLabel.Text = Utils.GetVersionString();
       CopyrightLabel.Text = Utils.GetCopyrightString();
     }
 
     private void WebsiteLabel_Click(object sender, RoutedEventArgs e)
     {
-      Process.Start(new ProcessStartInfo("https://ve3nea.github.io/SkyRoof") { UseShellExecute = true });
+      Process.Start(new ProcessStartInfo(Utils.RepositoryUrl) { UseShellExecute = true });
+    }
+
+    private void OriginalLabel_Click(object sender, RoutedEventArgs e)
+    {
+      Process.Start(new ProcessStartInfo(Utils.OriginalUrl) { UseShellExecute = true });
     }
   }
 }

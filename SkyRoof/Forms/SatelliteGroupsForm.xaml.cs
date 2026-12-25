@@ -548,7 +548,7 @@ namespace SkyRoof
       base.OnClosing(e);
       ctx.Settings.Ui.SaveColumnWidths("SatelliteGroupsForm", SatelliteTable);
 
-      if (Changed && UiMessage.Confirm(this, "Save changes?", "SkyRoof", "Yes", "No"))
+      if (Changed && UiMessage.Confirm(this, "Save changes?", "SkyRoof FF", "Yes", "No"))
         SaveGroups();
     }
 
@@ -606,7 +606,7 @@ namespace SkyRoof
     {
       if (sats.Any(sat => !sat.Flags.HasFlag(SatelliteFlags.Alive)))
       {
-        UiMessage.Show(this, "You can only add alive satellites to groups.", "SkyRoof", Tone.Warning);
+        UiMessage.Show(this, "You can only add alive satellites to groups.", "SkyRoof FF", Tone.Warning);
         return;
       }
 

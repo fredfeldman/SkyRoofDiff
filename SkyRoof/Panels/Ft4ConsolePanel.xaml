@@ -8,7 +8,7 @@
   <local:WpfPanel.Resources>
     <ResourceDictionary>
       <ResourceDictionary.MergedDictionaries>
-        <ResourceDictionary Source="/SkyRoof;component/UiLibrary/PanelStyles.xaml" />
+        <ResourceDictionary Source="/SkyRoofFF;component/UiLibrary/PanelStyles.xaml" />
       </ResourceDictionary.MergedDictionaries>
 
       <!-- there are many controls in a small area -->

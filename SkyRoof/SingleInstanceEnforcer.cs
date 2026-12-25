@@ -11,7 +11,7 @@
 
       if (!Mutex.WaitOne(TimeSpan.Zero, true))
       {
-        MessageBox.Show($"{appName} is already running", appName, MessageBoxButton.OK, MessageBoxImage.Warning);
+        MessageBox.Show($"{appName} is already running", Utils.GetProductName(), MessageBoxButton.OK, MessageBoxImage.Warning);
         Environment.Exit(1);
       }
     }

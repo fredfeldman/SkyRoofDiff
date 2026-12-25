@@ -186,7 +186,7 @@ namespace SkyRoof
     {
       if (item == null) return;
 
-      var answer = MessageBox.Show($"Delete this entry from the reception log?\n\n{item.Satellite}, {item.Start}", "SkyRoof",
+      var answer = MessageBox.Show($"Delete this entry from the reception log?\n\n{item.Satellite}, {item.Start}", "SkyRoof FF",
         MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No);
       if (answer == MessageBoxResult.Yes) ReceptionLog.Remove(item.Entry);
     }

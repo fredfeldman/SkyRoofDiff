@@ -6,7 +6,8 @@
   <StackPanel Margin="16,8,16,16">
     <TextBlock x:Name="VersionLabel" HorizontalAlignment="Center" FontSize="27" FontWeight="Bold" Foreground="{DynamicResource Ui.Brush.AccentText}" />
     <TextBlock x:Name="CopyrightLabel" Margin="0,14,0,4" HorizontalAlignment="Center" />
-    <TextBlock HorizontalAlignment="Center"><Hyperlink Click="WebsiteLabel_Click">web site</Hyperlink></TextBlock>
+    <TextBlock Margin="0,0,0,12" HorizontalAlignment="Center"><Hyperlink Click="WebsiteLabel_Click">SkyRoof FF on GitHub</Hyperlink></TextBlock>
+    <TextBlock HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap">This is a modified version of <Hyperlink Click="OriginalLabel_Click">SkyRoof by VE3NEA</Hyperlink>. Please do not report problems with it to the author of the original.</TextBlock>
     <Button Style="{StaticResource Dialog.DefaultButton}" Margin="0,16,0,0" HorizontalAlignment="Center" Content="Close" IsCancel="True" />
   </StackPanel>
 </local:DialogWindow>

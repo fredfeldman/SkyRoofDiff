@@ -6,8 +6,12 @@
     <Nullable>enable</Nullable>
     <UseWPF>true</UseWPF>
     <ImplicitUsings>enable</ImplicitUsings>
-    <Title>SkyRoof</Title>
-    <Description>SDR-based satellite tracking and signal processing software</Description>
+    <!-- the data folder and the log files are named after the exe file, see Utils.GetAppName -->
+    <AssemblyName>SkyRoofFF</AssemblyName>
+    <RootNamespace>SkyRoof</RootNamespace>
+    <Title>SkyRoof FF</Title>
+    <AssemblyTitle>SkyRoof FF</AssemblyTitle>
+    <Description>SDR-based satellite tracking and signal processing software, a fork of SkyRoof by VE3NEA</Description>
     <Copyright>Copyright © 2025 Alex Shovkoplyas VE3NEA</Copyright>
     <Authors>Alex VE3NEA</Authors>
 		<Platforms>x64</Platforms>

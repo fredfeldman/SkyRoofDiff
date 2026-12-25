@@ -22,7 +22,7 @@ namespace SkyRoof
     public DialogWindow()
     {
       foreach (string name in StyleFiles)
-        Resources.MergedDictionaries.Add(new() { Source = new($"/SkyRoof;component/UiLibrary/{name}.xaml", UriKind.Relative) });
+        Resources.MergedDictionaries.Add(new() { Source = new($"/SkyRoofFF;component/UiLibrary/{name}.xaml", UriKind.Relative) });
 
       ShowInTaskbar = false;
     }

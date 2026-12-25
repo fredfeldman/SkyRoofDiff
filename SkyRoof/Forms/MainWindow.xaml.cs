@@ -183,10 +183,10 @@ namespace SkyRoof
         text += $"The damaged file was kept as {Path.GetFileName(ctx.Settings.DamagedFileName)}.\r\n\r\n";
 
       text += result == SettingsLoadResult.RestoredFromBackup
-        ? "SkyRoof restored the settings saved at the previous shutdown. Settings changed after that are lost."
-        : "No usable backup was found, SkyRoof reverted to the default settings.";
+        ? "SkyRoof FF restored the settings saved at the previous shutdown. Settings changed after that are lost."
+        : "No usable backup was found, SkyRoof FF reverted to the default settings.";
 
-      MessageBox.Show(text, "SkyRoof Settings", MessageBoxButton.OK, MessageBoxImage.Warning);
+      MessageBox.Show(text, "SkyRoof FF Settings", MessageBoxButton.OK, MessageBoxImage.Warning);
     }
 
     private void EnsureUserDetails()
@@ -681,12 +681,12 @@ namespace SkyRoof
 
     private void WebsiteMNU_Click(object sender, EventArgs e)
     {
-      Process.Start(new ProcessStartInfo("https://ve3nea.github.io/SkyRoof") { UseShellExecute = true });
+      Process.Start(new ProcessStartInfo(Utils.HelpUrl) { UseShellExecute = true });
     }
 
-    private void SupportGroupMNU_Click(object sender, EventArgs e)
+    private void ReportProblemMNU_Click(object sender, EventArgs e)
     {
-      Process.Start(new ProcessStartInfo("https://groups.google.com/g/skyroof") { UseShellExecute = true });
+      Process.Start(new ProcessStartInfo(Utils.IssuesUrl) { UseShellExecute = true });
     }
 
     private void AboutMNU_Click(object sender, EventArgs e)
@@ -760,7 +760,7 @@ namespace SkyRoof
       ctx.Settings.SaveToFile();
       ShowThemeMenuChecks();
 
-      MessageBox.Show("The new theme will be applied the next time SkyRoof starts.",
+      MessageBox.Show("The new theme will be applied the next time SkyRoof FF starts.",
         "Theme", MessageBoxButton.OK, MessageBoxImage.Information);
     }
 

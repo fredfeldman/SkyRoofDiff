@@ -44,7 +44,7 @@ namespace SkyRoof
       JsonSettings.Converters.Add(new IsoDateTimeConverter { DateTimeFormat = "yyyy'-'MM'-'dd'T'HH':'mm':'ssK" });
 
       // GitHub's codeload host is happier with an explicit User-Agent.
-      DownloadHttpClient.DefaultRequestHeaders.UserAgent.ParseAdd("SkyRoof");
+      DownloadHttpClient.DefaultRequestHeaders.UserAgent.ParseAdd("SkyRoofFF");
     }
 
     public void LoadFromFile()
