@@ -237,10 +237,12 @@ namespace SkyRoof
         ctx.Sdr.DataAvailable += Sdr_DataAvailable;
 
         GainWidget.ApplyRfGain();
-        ConfigureWaterfall();
         ConfigureSlicer();
 
         if (ctx.Settings.Sdr.Enabled) ctx.Sdr.Enabled = true;
+
+        // the scale is centered on the SDR frequency only if the SDR is enabled, otherwise on the downlink
+        ConfigureWaterfall();
       }
 
       UpdateSdrLabel();

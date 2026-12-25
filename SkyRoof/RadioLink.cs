@@ -111,7 +111,7 @@ namespace SkyRoof
       }
       else
       {
-        DopplerFactor = observation.RangeRate / 3e5;
+        DopplerFactor = observation.RangeRate / SdrConst.SPEED_OF_LIGHT;
         IsAboveHorizon = observation.Elevation > 0;
         HasObservation = true;
       }

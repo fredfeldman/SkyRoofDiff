@@ -102,8 +102,7 @@ namespace SkyRoof
       ScaleControl.CenterFrequency = SdrCenterFrequency;
       ScaleControl.VisibleBandwidth = ctx.Sdr.Info.MaxBandwidth;
 
-      WaterfallControl.Zoom = ctx.Sdr.Info.SampleRate / ctx.Sdr.Info.MaxBandwidth;
-      WaterfallControl.Pan = 0;
+      SetZoomAndPan();
 
       ctx.SdrPasses.UpdateFrequencyRange();
       ScaleControl.BuildLabels();
@@ -141,7 +140,9 @@ namespace SkyRoof
     private void SetZoomAndPan()
     {
       WaterfallControl.Zoom = SamplingRate / ScaleControl.VisibleBandwidth;
-      WaterfallControl.Pan = (SdrCenterFrequency - ScaleControl.CenterFrequency) / ScaleControl.VisibleBandwidth * 2;
+
+      // the rows were received around the SDR frequency, even if the SDR is now disabled and the scale follows the downlink
+      WaterfallControl.Pan = (ctx.FrequencyControl.GetSdrRfCenter() - ScaleControl.CenterFrequency) / ScaleControl.VisibleBandwidth * 2;
     }
 
     private void ShowResolution()

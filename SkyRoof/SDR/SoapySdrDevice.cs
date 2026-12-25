@@ -142,7 +142,7 @@ namespace VE3NEA
       // is only logged, and Retry restarts the device once it is reachable again
       try
       {
-        Stream = new(Device);
+        Stream = new(Device, Info.IsBladeRf);
       }
       catch (Exception ex)
       {
@@ -188,7 +188,7 @@ namespace VE3NEA
       SdrProperty? setting;      
 
       // settings
-      var settings = Info.Properties.Where(p => !string.IsNullOrEmpty(p.ArgInfo.Key));
+      var settings = Info.Properties.Where(p => !string.IsNullOrEmpty(p.ArgInfo.Key) && Info.IsSettingAllowed(p.ArgInfo.Key));
       foreach (var sett in settings)
       {
         SoapySDRDevice_writeSetting(Device, sett.ArgInfo.Key, sett.Value);

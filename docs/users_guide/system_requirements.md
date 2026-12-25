@@ -13,6 +13,7 @@
   - RTL-SDR;
   - HackRF;
   - LimeSDR;
+  - BladeRF;
 
   Other radios can be used if a SoapySDR driver module is available for them, see
   [Setting Up SDR](setting_up_sdr.md);

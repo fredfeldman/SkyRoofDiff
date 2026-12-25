@@ -18,7 +18,13 @@ namespace VE3NEA
     private const string BUFFER_COUNT_KEY = "buffers";
     private const int TARGET_BUFFER_COUNT = 64;
 
+    // the default buffers of the BladeRF hold only 1 ms of data. The consumers downstream count the blocks and
+    // discard them when there are too many in the queue, so ask for longer ones, in samples
+    private const string BUFFER_LENGTH_KEY = "buflen";
+    private const int BLADERF_BUFFER_LENGTH = 32768;
+
     private readonly IntPtr Device;
+    private readonly bool IsBladeRf;
     private IntPtr Stream;
     private nint SamplesPerBlock;
     private GCHandle BuffHandle;
@@ -26,9 +32,10 @@ namespace VE3NEA
 
     public DataEventArgs<Complex32> Args = new();
 
-    public SoapySdrStream(IntPtr device)
+    public SoapySdrStream(IntPtr device, bool isBladeRf)
     {
       Device = device;
+      IsBladeRf = isBladeRf;
 
       // a constructor that throws leaves the caller no object to dispose, so whatever was set up
       // before the failure is released here
@@ -86,6 +93,8 @@ namespace VE3NEA
 
         args[info.Key] = ((int)count).ToString();
       }
+
+      if (IsBladeRf) args[BUFFER_LENGTH_KEY] = BLADERF_BUFFER_LENGTH.ToString();
 
       if (args.Count == 0) return IntPtr.Zero;
 

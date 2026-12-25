@@ -57,7 +57,7 @@ namespace SkyRoof
       if (cust.DownlinkDopplerCorrectionEnabled)
       {
         var obs = pass.GetObservationAt(time);
-        if (obs != null) freq *= 1 - obs.RangeRate / 3e5;
+        if (obs != null) freq *= 1 - obs.RangeRate / SdrConst.SPEED_OF_LIGHT;
       }
       if (cust.DownlinkManualCorrectionEnabled) freq += cust.DownlinkManualCorrection;
 
@@ -72,7 +72,7 @@ namespace SkyRoof
       if (cust.DownlinkDopplerCorrectionEnabled)
       {
         var obs = pass.GetObservationAt(time);
-        if (obs != null) freq /= 1 - obs.RangeRate / 3e5;
+        if (obs != null) freq /= 1 - obs.RangeRate / SdrConst.SPEED_OF_LIGHT;
       }
       if (cust.DownlinkManualCorrectionEnabled) freq -= cust.DownlinkManualCorrection;
       return freq;

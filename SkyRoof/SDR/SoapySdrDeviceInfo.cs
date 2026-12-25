@@ -31,11 +31,22 @@ namespace VE3NEA
     public double Gain;
     public double Ppm => GetPpm();
 
+    // the radio may be on a remote computer
+    [JsonIgnore]
+    public bool IsBladeRf => KwArgs.GetValueOrDefault("driver") == "bladerf" || KwArgs.GetValueOrDefault("remote:driver") == "bladerf";
+
+    // the settings of the BladeRF that make sense in a receiver. The driver has others that erase or overwrite
+    // the flash memory of the radio, reset it, or replace the factory calibration of its clock. SkyRoof writes
+    // all settings when the SDR is started, so those must be neither shown nor written
+    private static readonly string[] BladeRfSettings = ["xb200", "sampling_mode", "biastee_rx"];
+    internal bool IsSettingAllowed(string key) => !IsBladeRf || BladeRfSettings.Contains(key);
+
     public SoapySdrDeviceInfo() { }
 
     public SoapySdrDeviceInfo(SoapySdrArgs kwArgs)
     {
       KwArgs = kwArgs;
+      if (KwArgs.GetValueOrDefault("driver") == "bladerf") RemoveUsbAddress();
 
       try
       {
@@ -71,8 +82,26 @@ namespace VE3NEA
     //----------------------------------------------------------------------------------------------
     //                                 private methods
     //----------------------------------------------------------------------------------------------
+
+    // the USB address and the number of the BladeRF change when it is plugged into another port, then the saved
+    // device would not be found. The serial number is enough to find it
+    private void RemoveUsbAddress()
+    {
+      string instance = KwArgs.GetValueOrDefault("instance") ?? "";
+      KwArgs.Remove("device");
+      KwArgs.Remove("instance");
+      if (KwArgs.TryGetValue("label", out string? label)) KwArgs["label"] = label.Replace($" #{instance} ", " ");
+    }
+
     private void ReadCapabilities()
     {
+      // the gain range of the BladeRF depends on the frequency, and it starts at 2.4 GHz
+      if (IsBladeRf)
+      {
+        SoapySDRDevice_setFrequency(Device, Direction.Rx, 0, SdrConst.UHF_CENTER_FREQUENCY, IntPtr.Zero);
+        SoapySdr.CheckError();
+      }
+
       // gain range
       GainRange = SoapySDRDevice_getGainRange(Device, Direction.Rx, 0);
 
@@ -97,6 +126,8 @@ namespace VE3NEA
       SoapySdr.CheckError();
       HardwareBandwidth = SoapySDRDevice_getBandwidth(Device, Direction.Rx, 0);
       SoapySdr.CheckError();
+      // the BladeRF starts with a filter much wider than the sampling rate, let ValidateRateAndBandwidth choose it
+      if (IsBladeRf) HardwareBandwidth = 0;
       Frequency = SoapySDRDevice_getFrequency(Device, Direction.Rx, 0);
       SoapySdr.CheckError();
       Gain = SoapySDRDevice_getGain(Device, Direction.Rx, 0);
@@ -161,7 +192,7 @@ namespace VE3NEA
 
       var ptr = SoapySDRDevice_getSettingInfo(Device, out nint length);
       SoapySdr.CheckError();
-      var argsInfo = SoapySdrHelper.MarshalArgsInfoArray(ptr, length);
+      var argsInfo = SoapySdrHelper.MarshalArgsInfoArray(ptr, length).Where(s => IsSettingAllowed(s.Key));
 
       var properties = argsInfo.Select(s => new SdrProperty(s, ReadSetting(s.Key), "Model-specific")).ToList();
       foreach (SdrProperty p in properties) Properties.Add(p);

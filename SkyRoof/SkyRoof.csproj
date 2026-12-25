@@ -96,6 +96,13 @@
     <None Include="..\Vendor\SoapySDR\SDR\airspySupport.dll" Link="lib\SoapySDR\modules0.8\airspySupport.dll">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
+    <!-- BladeRF: see Vendor\SoapySDR\BladeRF\README.md. bladeRF.dll uses the libusb in the app folder -->
+    <None Include="..\Vendor\SoapySDR\BladeRF\bladeRF.dll" Link="lib\SoapySDR\modules0.8\bladeRF.dll">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
+    <None Include="..\Vendor\SoapySDR\BladeRF\bladeRFSupport.dll" Link="lib\SoapySDR\modules0.8\bladeRFSupport.dll">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
     <None Include="..\Vendor\SoapySDR\SDR\hackrf.dll" Link="lib\SoapySDR\modules0.8\hackrf.dll">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>

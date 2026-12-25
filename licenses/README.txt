@@ -157,6 +157,18 @@ LimeSuite 23.11.0           Copyright (c) Lime Microsystems and contributors
                             Includes sub-components under MIT (cpp-feather-ini-parser)
                             and BSD-3-Clause (kissFFT).
 
+SoapyBladeRF 0.4.4 (bladeRFSupport)
+                            Copyright (c) 2015-2022 Josh Blum
+                            Copyright (c) Nuand LLC and contributors
+                            LGPL-2.1 ................................ LGPL-2.1.txt
+                            https://github.com/pothosware/SoapyBladeRF
+                            Built from commit
+                            14c165ff998742b6eb2274ceaf170052714aa79d
+
+libbladeRF 2.6.0 (bladeRF)  Copyright (c) 2013-2015 Nuand LLC and contributors
+                            LGPL-2.1 ................................ LGPL-2.1.txt
+                            https://github.com/Nuand/bladeRF
+
 libairspy (airspy)          Copyright notices are per sub-component and are
                             reproduced in full in airspy.txt
                             BSD-3-Clause ............................ airspy.txt

@@ -13,6 +13,7 @@ engine to interface with the SDR radios. The drivers for the following radios ar
 - HackRF;
 - LimeSDR;
 - PlutoSDR;
+- BladeRF;
 
 Radios that are not on this list can also be used, see
 [Adding Support of Other Radios](#adding-support-of-other-radios) below.
@@ -26,7 +27,8 @@ or search on Google, for the driver installation instructions. At the time of th
 [SDRplay](https://www.sdrplay.com/api/),
 [HackRF](https://hackrf.readthedocs.io/en/latest/installing_hackrf_software.html),
 [PlutoSDR](https://wiki.analog.com/university/tools/pluto/users/quick_start),
-[LimeSDR](https://wiki.myriadrf.org/Lime_Suite).
+[LimeSDR](https://wiki.myriadrf.org/Lime_Suite),
+[BladeRF](https://github.com/Nuand/bladeRF/wiki/Getting-Started%3A-Windows).
 
 Once you install the drivers and make your radio work with its native software, proceed to the next step.
 
@@ -35,6 +37,13 @@ Once you install the drivers and make your radio work with its native software, 
 > and FTDI drivers that the LimeSuite installer sets up. If SkyRoof does not see your LimeSDR while
 > other software does, bind the device to the WinUSB driver with [Zadig](https://zadig.akeo.ie/),
 > selecting your Lime device in its device list.
+
+> [!NOTE]
+> Install the bladeRF software from Nuand even if you use the radio only with SkyRoof: it includes the
+> USB driver and the FPGA images. The library included in SkyRoof loads the FPGA image from
+> `C:\Program Files\bladeRF` each time the radio is opened after a power-up, unless an image is stored
+> in the radio. SkyRoof uses the BladeRF only for reception. It does not show the driver settings that
+> erase or overwrite the flash memory of the radio, use the bladeRF software for that.
 
 ## Adding Support of Other Radios
 
