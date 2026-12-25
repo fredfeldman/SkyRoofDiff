@@ -6,7 +6,7 @@
   <PropertyGroup>
     <!-- the first two numbers are the version of the original SkyRoof, the third one is the release of the fork -->
     <Product>SkyRoof FF</Product>
-    <Version>1.60.2</Version>
+    <Version>1.60.3</Version>
   </PropertyGroup>
 
 </Project>

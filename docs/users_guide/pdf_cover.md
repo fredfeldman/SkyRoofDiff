@@ -1,6 +1,6 @@
 <center>
 
-<h1>SkyRoof FF v.1.60.2</h1>
+<h1>SkyRoof FF v.1.60.3</h1>
 
 <h4>software for Hams and satellite enthusiasts</h4>
 

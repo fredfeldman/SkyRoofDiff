@@ -16,6 +16,12 @@ See [All Releases](https://github.com/fredfeldman/SkyRoofFF/releases)
 
 ### Release Notes
 
+#### v.1.60.3
+
+- signals that are not in the database can be added to a satellite, edited and deleted
+- fixed the blank Group box after the Settings window is used
+- fixed the duplicate nodes in the rotator path planner
+
 #### v.1.60.2
 
 - the fork is now called SkyRoof FF, it has its own installer, data folder and update check
