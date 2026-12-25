@@ -106,6 +106,7 @@ engine to interface with the SDR radios. The drivers for the following radios ar
 <li>LimeSDR;</li>
 <li>PlutoSDR;</li>
 <li>BladeRF;</li>
+<li>AntSDR E200, see <a href="#antsdr-e200">below</a>;</li>
 </ul>
 <p>Radios that are not on this list can also be used, see
 <a href="#adding-support-of-other-radios">Adding Support of Other Radios</a> below.</p>
@@ -134,6 +135,24 @@ USB driver and the FPGA images. The library included in SkyRoof loads the FPGA i
 <code>C:\Program Files\bladeRF</code> each time the radio is opened after a power-up, unless an image is stored
 in the radio. SkyRoof uses the BladeRF only for reception. It does not show the driver settings that
 erase or overwrite the flash memory of the radio, use the bladeRF software for that.</p>
+</div>
+<h2 id="antsdr-e200">AntSDR E200</h2>
+<p>The MicroPhase AntSDR E200 is connected via the network and does not need a driver. SkyRoof uses it only for reception.</p>
+<ul>
+<li>The radio must run its <strong>IIO</strong> firmware, the one that makes it similar to a PlutoSDR. It cannot be used with
+the UHD firmware.</li>
+<li>Connect the radio by cable to a gigabit network. Its address is <code>192.168.1.10</code> unless you have changed it. The network
+adapter of the computer needs an address in the same range, for example <code>192.168.1.100</code> with the mask <code>255.255.255.0</code>.</li>
+<li>Click on <strong>Tools / SDR Devices</strong> in the main menu, then on <strong>Add AntSDR...</strong>, and enter the address of the radio.
+If the radio cannot be used, a message tells why.</li>
+<li>Select the radio in the list and click on <strong>OK</strong>.</li>
+</ul>
+<p>The radio stays in the list when it is switched off. If it does not answer, the tooltip of the SDR lamp on the status bar
+tells why, and SkyRoof connects to the radio as soon as it is back. To remove the radio from the list, right-click
+on it and click on <strong>Delete</strong>.</p>
+<div class="NOTE">
+<h5>Note</h5>
+<p>Only one program at a time can receive from the radio.</p>
 </div>
 <h2 id="adding-support-of-other-radios">Adding Support of Other Radios</h2>
 <p>SkyRoof can work with any SDR that has a SoapySDR driver module, even if the module does not come with SkyRoof.
