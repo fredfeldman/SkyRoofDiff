@@ -16,6 +16,10 @@ See [All Releases](https://github.com/fredfeldman/SkyRoofFF/releases)
 
 ### Release Notes
 
+#### v.1.60.4
+
+- network control of the IC-9700, without rigctld, skycatd or a USB cable. The audio received by the radio can be played too
+
 #### v.1.60.3
 
 - signals that are not in the database can be added to a satellite, edited and deleted

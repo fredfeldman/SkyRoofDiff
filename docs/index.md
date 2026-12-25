@@ -4,7 +4,7 @@ _layout: landing
 
 <center>
 
-# SkyRoof FF v.1.60.3
+# SkyRoof FF v.1.60.4
 
 A Windows application for Hams and satellite enthusiasts
 
