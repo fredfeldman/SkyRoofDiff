@@ -46,20 +46,23 @@ namespace SkyRoof
           allCandidates.Add(newNode);
 
           if (toleranceRect.Contains((float)azu, (float)node.El))
-          {
-            if (!candidates.Contains(newNode)) candidates.Add(newNode);
-          }
+            AddIfNew(candidates, newNode);
           else
-          {
-            if (!clampedCandidates.Contains(newNode)) clampedCandidates.Add(newNode);
-          }
+            AddIfNew(clampedCandidates, newNode);
         }
 
       var minAngle = allCandidates.Min(cand => originalNode.AngleFrom(cand));
       clampedCandidates = clampedCandidates.Where(n => originalNode.AngleFrom(n) - minAngle < ANGLE_TOLERANCE).ToList();
 
-      candidates.AddRange(clampedCandidates);
+      foreach (var node in clampedCandidates) AddIfNew(candidates, node);
       return candidates;
+    }
+
+    // List.Contains() compares bearings by reference and would never find a duplicate. There are many of them
+    // when the limits of the rotator are narrow, because different nodes are clamped to the same point
+    private static void AddIfNew(List<Bearing> nodes, Bearing newNode)
+    {
+      if (!nodes.Any(node => node == newNode)) nodes.Add(newNode);
     }
 
     private void InterpolateHighElevationSegments()
@@ -96,7 +99,7 @@ namespace SkyRoof
 
                   var interpNode = new Bearing(interpAz, interpEl);
                   interpNode = interpNode.Clamp(feasibleRect);
-                  States[i].Add(interpNode);
+                  AddIfNew(States[i], interpNode);
                 }
       }
     }
