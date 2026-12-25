@@ -1,6 +1,6 @@
 {
   "docfx_version": "2.82.0+313077c44426d596596696a799f0d672bf347920",
-  "source_base_path": "/home/runner/work/SkyRoofDiff/SkyRoofDiff/docs",
+  "source_base_path": "/home/runner/work/SkyRoofFF/SkyRoofFF/docs",
   "xrefmap": "xrefmap.yml",
   "files": [
     {
@@ -1310,6 +1310,16 @@
         },
         ".json": {
           "relative_path": "toc.json"
+        }
+      },
+      "version": ""
+    },
+    {
+      "type": "Conceptual",
+      "source_relative_path": "users_guide/README.md",
+      "output": {
+        ".html": {
+          "relative_path": "users_guide/README.html"
         }
       },
       "version": ""
