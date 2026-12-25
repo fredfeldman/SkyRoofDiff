@@ -203,6 +203,7 @@ namespace SkyRoof
     //                                        sdr
     //----------------------------------------------------------------------------------------------
     internal SpectrumAnalyzer<Complex32>? WidebandSpectrumAnalyzer;
+    private readonly object WidebandAnalyzerLock = new();
 
     public void CreateSpectrumAnalyzer()
     {
@@ -216,9 +217,13 @@ namespace SkyRoof
 
     public void DestroySpectrumAnalyzer()
     {
-      WidebandSpectrumAnalyzer!.SpectrumAvailable -= Spect_SpectrumAvailable;
-      WidebandSpectrumAnalyzer.Dispose();
-      WidebandSpectrumAnalyzer = null;
+      var analyzer = WidebandSpectrumAnalyzer!;
+
+      // Sdr_DataAvailable may be using the analyzer in another thread. An exception there would stop the SDR
+      lock (WidebandAnalyzerLock) WidebandSpectrumAnalyzer = null;
+
+      analyzer.SpectrumAvailable -= Spect_SpectrumAvailable;
+      analyzer.Dispose();
     }
 
     private void Spect_SpectrumAvailable(object? sender, DataEventArgs<float> e)
@@ -269,7 +274,7 @@ namespace SkyRoof
 
     private void Sdr_DataAvailable(object? sender, DataEventArgs<Complex32> e)
     {
-      WidebandSpectrumAnalyzer?.StartProcessing(e);
+      lock (WidebandAnalyzerLock) WidebandSpectrumAnalyzer?.StartProcessing(e);
       ctx.Slicer?.StartProcessing(e);
     }
 
