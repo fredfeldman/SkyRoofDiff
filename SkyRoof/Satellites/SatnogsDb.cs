@@ -424,6 +424,16 @@ namespace SkyRoof
       ApplyTransmitterOverrides();
     }
 
+    // the parameters entered by the user for a transmitter of their own replace those saved before
+    internal void DeleteTransmitterOverride(SatnogsDbTransmitter tx)
+    {
+      string path = Path.Combine(DataFolder, "transmitters-override.json");
+      if (!File.Exists(path)) return;
+
+      var records = JsonConvert.DeserializeObject<Dictionary<string, JObject>>(File.ReadAllText(path));
+      if (records?.Remove(tx.uuid) == true) File.WriteAllText(path, JsonConvert.SerializeObject(records, Formatting.Indented));
+    }
+
     // Enum → the free text ExtractFraming classifies back to the same value. The override file stores DB-style
     // strings, not enum names, and the round trip has to survive: "AX100RS" would collapse back to AX100ASM.
     private static string FramingText(Framing framing) => framing switch

@@ -11,7 +11,7 @@ namespace SkyRoof
   using UILibrary.Wpf.Controls;
 
   /// <summary>Adds a signal that is not in the database to the transmitters of the selected satellite. After that it is
-  /// tracked, decoded and logged as any other one</summary>
+  /// tracked, decoded and logged as any other one. Also edits the transmitters added before</summary>
   internal partial class AddTransmitterDialog : DialogWindow
   {
     private const string UNKNOWN_MODE = "Unknown";
@@ -20,6 +20,8 @@ namespace SkyRoof
 
     private readonly Context ctx;
     private readonly SatnogsDbSatellite Satellite;
+    // null if a new one is being added
+    private readonly SatnogsDbTransmitter? Edited;
 
     private AddTransmitterDialog(Context ctx, double? nominalFrequency)
     {
@@ -33,6 +35,31 @@ namespace SkyRoof
       ModeComboBox.SelectedIndex = 0;
       if (nominalFrequency is double frequency) FrequencyTextBox.Text = (frequency / 1e6).ToString("F4", CultureInfo.CurrentCulture);
       ValidateAll();
+    }
+
+    private AddTransmitterDialog(Context ctx, SatnogsDbTransmitter transmitter) : this(ctx, (double?)null)
+    {
+      Satellite = transmitter.Satellite;
+      Edited = transmitter;
+
+      Title = "Edit Transmitter";
+      OkBtn.Content = "Save";
+      SatelliteLabel.Text = Satellite.name;
+      FrequencyTextBox.Text = (transmitter.DownlinkLow / 1e6).ToString("0.000###", CultureInfo.CurrentCulture);
+      DescriptionTextBox.Text = transmitter.description;
+      BaudTextBox.Text = transmitter.baud?.ToString(CultureInfo.CurrentCulture) ?? "";
+
+      // the mode may have been entered in the file by hand
+      string mode = transmitter.mode ?? UNKNOWN_MODE;
+      if (!Modes.Contains(mode)) ModeComboBox.ItemsSource = Modes.Append(mode).ToArray();
+      ModeComboBox.SelectedItem = mode;
+      ValidateAll();
+    }
+
+    /// <summary>Opens the dialog for a transmitter that was added by the user</summary>
+    internal static void Edit(Context ctx, SatnogsDbTransmitter transmitter)
+    {
+      new AddTransmitterDialog(ctx, transmitter).ShowDialog();
     }
 
     /// <summary>Opens the dialog and selects the new transmitter</summary>
@@ -59,24 +86,49 @@ namespace SkyRoof
     private void OkBtn_Click(object sender, RoutedEventArgs e)
     {
       if (GetFrequency() is not long frequency) return;
-      string mode = (string)ModeComboBox.SelectedItem;
 
       try
       {
-        var transmitter = UserTransmitters.Add(Satellite, frequency, GetDescription(frequency), mode == UNKNOWN_MODE ? null : mode, GetBaud());
+        if (Edited == null)
+        {
+          var transmitter = UserTransmitters.Add(Satellite, frequency, GetDescription(frequency), GetMode(), GetBaud());
+          ctx.MainWindow.TransmittersChanged(Satellite, transmitter);
+        }
+        else SaveEdited(frequency);
         DialogResult = true;
-        ctx.MainWindow.TransmittersChanged(transmitter);
       }
       catch (Exception ex)
       {
-        Log.Error(ex, "Failed to add a transmitter");
-        UiMessage.Show(this, $"The transmitter was not added.\n\n{ex.Message}", "SkyRoof FF", Tone.Danger);
+        Log.Error(ex, "Failed to save a transmitter");
+        UiMessage.Show(this, $"The transmitter was not saved.\n\n{ex.Message}", "SkyRoof FF", Tone.Danger);
       }
     }
+
+    private void SaveEdited(long frequency)
+    {
+      bool isSelected = Edited == ctx.SatelliteSelector.SelectedTransmitter;
+      var transmitter = UserTransmitters.Update(Edited!, frequency, GetDescription(frequency), GetMode(), GetBaud());
+
+      // the receiver mode and the parameters saved in the Signal Details belong to the old signal
+      if (ParametersChanged())
+      {
+        ctx.SatnogsDb.DeleteTransmitterOverride(Edited!);
+        ctx.Settings.Satellites.TransmitterCustomizations.Remove(Edited!.uuid);
+      }
+      ctx.SatnogsDb.ApplyTransmitterOverrides();
+      ctx.MainWindow.TransmittersChanged(Satellite, isSelected ? transmitter : ctx.SatelliteSelector.SelectedTransmitter);
+    }
+
+    private bool ParametersChanged() => Edited != null && (GetMode() != Edited.mode || GetBaud() != Edited.baud);
 
     private void TextBox_TextChanged(object sender, TextChangedEventArgs e)
     {
       // the first ones come while the dialog is being created
+      if (IsInitialized) ValidateAll();
+    }
+
+    private void ModeComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
       if (IsInitialized) ValidateAll();
     }
 
@@ -88,7 +140,9 @@ namespace SkyRoof
       Field.SetErrorText(BaudTextBox, baudOk ? null : "Enter a number, for example 9600");
       OkBtn.IsEnabled = frequency != null && baudOk && DescriptionTextBox.Text.Trim() != "";
 
-      HintLabel.Text = frequency is long hz && SignalParamsResolver.IsOrbcommDownlink(Satellite, hz)
+      HintLabel.Text = Edited?.manual != null && ParametersChanged()
+        ? "The parameters saved in the Signal Details of the Telemetry panel will be deleted."
+        : frequency is long hz && SignalParamsResolver.IsOrbcommDownlink(Satellite, hz)
         ? "This is an Orbcomm channel, it is decoded with any mode."
         : "If you do not know the parameters of the signal, start Discover in the Signal Details of the Telemetry panel during a pass.";
     }
@@ -97,14 +151,25 @@ namespace SkyRoof
     private string GetDescription(long frequency)
     {
       string description = DescriptionTextBox.Text.Trim();
-      bool taken = Satellite.Transmitters.Any(tx => string.Equals(tx.description, description, StringComparison.OrdinalIgnoreCase));
-      return taken ? $"{description} {frequency / 1e6:F3}" : description;
+
+      // the frequency that was added here before follows the change
+      string oldSuffix = $" {Edited?.DownlinkLow / 1e6:0.000#}";
+      if (Edited != null && Edited.downlink_low != frequency && description == Edited.description && description.EndsWith(oldSuffix))
+        description = description[..^oldSuffix.Length];
+
+      bool taken = Satellite.Transmitters.Any(tx => tx != Edited && string.Equals(tx.description, description, StringComparison.OrdinalIgnoreCase));
+      return taken ? $"{description} {frequency / 1e6:0.000#}" : description;
     }
 
     private long? GetFrequency()
     {
       return double.TryParse(FrequencyTextBox.Text, NumberStyles.Float, CultureInfo.CurrentCulture, out double mhz)
         && mhz is >= MIN_MHZ and <= MAX_MHZ ? (long)Math.Round(mhz * 1e6) : null;
+    }
+
+    private string? GetMode()
+    {
+      return ModeComboBox.SelectedItem is string mode && mode != UNKNOWN_MODE ? mode : null;
     }
 
     private float? GetBaud()

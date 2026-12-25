@@ -154,11 +154,15 @@ namespace SkyRoof
       ShowSelectedTransmitter();
     }
 
-    // the list of the transmitters of the satellite has changed. A null selects the first one
+    // the list of the transmitters of the satellite has changed. A null selects the first one. If the selected transmitter is
+    // the same as before, it is not selected again, because that would end the reception of a terrestrial signal
     internal void TransmittersChanged(SatnogsDbSatellite satellite, SatnogsDbTransmitter? selected)
     {
       ctx.Settings.Satellites.SatelliteCustomizations.GetOrCreate(satellite.sat_id).SelectedTransmitterId = selected?.uuid;
-      if (satellite == SelectedSatellite) LoadTransmitters();
+      if (satellite != SelectedSatellite) return;
+      LoadList(TransmitterComboBox, SelectedSatellite.Transmitters.Select(tx => new ListItem(tx)));
+      if (selected != null && selected == SelectedTransmitter) SelectValue(TransmitterComboBox, selected);
+      else ShowSelectedTransmitter();
     }
 
     public void SetSelectedPass(SatellitePass? pass)

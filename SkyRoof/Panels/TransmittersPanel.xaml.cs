@@ -107,6 +107,7 @@ namespace SkyRoof
       var selectedTransmitter = ctx.SatelliteSelector.SelectedTransmitter;
       foreach (var item in Items)
         item.IsCurrent = item.Transmitter != null && item.Transmitter == selectedTransmitter;
+      EditBtn.IsEnabled = selectedTransmitter?.IsUserAdded == true;
     }
 
     private void Table_ItemPicked(object? sender, TableItem e)
@@ -123,7 +124,17 @@ namespace SkyRoof
 
     private void Menu_Opened(object sender, RoutedEventArgs e)
     {
-      DeleteMNU.IsEnabled = (Table.ContextItem as ItemData)?.Transmitter?.IsUserAdded == true;
+      EditMNU.IsEnabled = DeleteMNU.IsEnabled = (Table.ContextItem as ItemData)?.Transmitter?.IsUserAdded == true;
+    }
+
+    private void EditBtn_Click(object sender, RoutedEventArgs e)
+    {
+      if (ctx.SatelliteSelector.SelectedTransmitter is { IsUserAdded: true } tx) AddTransmitterDialog.Edit(ctx, tx);
+    }
+
+    private void EditMNU_Click(object sender, RoutedEventArgs e)
+    {
+      if ((Table.ContextItem as ItemData)?.Transmitter is { IsUserAdded: true } tx) AddTransmitterDialog.Edit(ctx, tx);
     }
 
     private void DeleteMNU_Click(object sender, RoutedEventArgs e)
@@ -146,7 +157,7 @@ namespace SkyRoof
         UiMessage.Show(ctx.MainWindow, $"The transmitter was not deleted.\n\n{ex.Message}", "SkyRoof FF", Tone.Danger);
         return;
       }
-      ctx.MainWindow.TransmittersChanged(isSelected ? tx : ctx.SatelliteSelector.SelectedTransmitter);
+      ctx.MainWindow.TransmittersChanged(tx.Satellite, isSelected ? null : ctx.SatelliteSelector.SelectedTransmitter);
     }
   }
 }

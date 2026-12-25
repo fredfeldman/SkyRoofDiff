@@ -227,6 +227,9 @@ namespace SkyRoof
 
     internal void SetFlags()
     {
+      // the list of the transmitters may have changed
+      transmittersHint = null;
+
       // status
       if (IsAlive()) Flags = SatelliteFlags.Alive;
       else if (status == "future") Flags = SatelliteFlags.Future;

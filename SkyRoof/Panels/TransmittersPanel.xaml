@@ -14,6 +14,9 @@
     <DockPanel DockPanel.Dock="Top">
       <Button DockPanel.Dock="Right" Margin="0,3,6,3" Content="Add..." Click="AddBtn_Click"
               ToolTip="Add a transmitter that is not in the database" AutomationProperties.Name="Add Transmitter" />
+      <Button x:Name="EditBtn" DockPanel.Dock="Right" Margin="0,3,6,3" Content="Edit..." Click="EditBtn_Click"
+              ToolTip="Edit the selected transmitter, if it was added by the user" ToolTipService.ShowOnDisabled="True"
+              AutomationProperties.Name="Edit Transmitter" />
       <TextBlock x:Name="SatNameLabel" Style="{StaticResource Panel.Title}" />
     </DockPanel>
 
@@ -22,6 +25,7 @@
       <local:PanelTable.ContextMenu>
         <ContextMenu Opened="Menu_Opened">
           <MenuItem Header="Add Transmitter..." Click="AddBtn_Click" />
+          <MenuItem x:Name="EditMNU" Header="Edit Transmitter..." Click="EditMNU_Click" />
           <MenuItem x:Name="DeleteMNU" Header="Delete Transmitter..." Click="DeleteMNU_Click" />
         </ContextMenu>
       </local:PanelTable.ContextMenu>

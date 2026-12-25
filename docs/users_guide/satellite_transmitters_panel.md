@@ -33,6 +33,10 @@ If you do not know the parameters of a digital signal, leave the mode at **Unkno
 horizon. It may find the parameters if the signal is of a kind that SkyRoof FF can decode. On an Orbcomm satellite any
 signal in the band 137-138 MHz is decoded without any settings.
 
-The transmitters you have added are listed in the **Added by User** section. To delete one, right-click on it and click on
-**Delete Transmitter**. They are kept in the file `user-transmitters.json` in the [data folder](data_folder.md) and stay
+The transmitters you have added are listed in the **Added by User** section. To change one, select it and click on
+**Edit...**, or right-click on it and click on **Edit Transmitter**. If you change the mode or the baud rate, the parameters
+saved for it in the Signal Details dialog are deleted, because they belong to the old signal. To delete a transmitter,
+right-click on it and click on **Delete Transmitter**. The transmitters from the database cannot be edited or deleted here.
+
+The added transmitters are kept in the file `user-transmitters.json` in the [data folder](data_folder.md) and stay
 there when a new satellite database is downloaded.

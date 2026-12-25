@@ -14,7 +14,7 @@
       <TextBlock x:Name="SatelliteLabel" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" Margin="0,0,0,10" />
       <TextBox x:Name="FrequencyTextBox" ui:Field.Label="Downlink Frequency, MHz" TextChanged="TextBox_TextChanged" />
       <TextBox x:Name="DescriptionTextBox" Margin="0,10,0,0" ui:Field.Label="Description" Text="Telemetry" TextChanged="TextBox_TextChanged" />
-      <ComboBox x:Name="ModeComboBox" Margin="0,10,0,0" ui:Field.Label="Mode" />
+      <ComboBox x:Name="ModeComboBox" Margin="0,10,0,0" ui:Field.Label="Mode" SelectionChanged="ModeComboBox_SelectionChanged" />
       <TextBox x:Name="BaudTextBox" Margin="0,10,0,0" ui:Field.Label="Baud Rate (optional)" TextChanged="TextBox_TextChanged" />
       <TextBlock x:Name="HintLabel" Margin="0,12,0,0" TextWrapping="Wrap" Foreground="{DynamicResource Ui.Brush.TextSecondary}" />
     </StackPanel>

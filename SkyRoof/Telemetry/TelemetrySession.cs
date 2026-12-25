@@ -218,11 +218,15 @@ namespace SkyRoof
       // panel's SignalParams is replaced by a fresh copy while the still-running decoder keeps writing findings
       // (locked baud/deviation) into the old object, so the tooltip / dialog dots / gear stop reflecting them.
       bool sameTransmitter = !newTerrestrial && !Terrestrial && Transmitter != null
-        && Transmitter.uuid == newTransmitter.uuid && SignalParams != null;
+        && Transmitter.uuid == newTransmitter.uuid && SignalParams != null
+        // the user may have edited it
+        && Transmitter.downlink_low == newTransmitter.downlink_low && Transmitter.mode == newTransmitter.mode
+        && Transmitter.baud == newTransmitter.baud;
       if (sameTransmitter)
       {
         Satellite = newSatellite;
         Transmitter = newTransmitter;
+        Title = $"{Satellite!.name}  {Transmitter!.description}";
         UpdateTxStatus();
         return;
       }

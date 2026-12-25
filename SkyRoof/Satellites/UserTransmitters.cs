@@ -68,6 +68,25 @@ namespace SkyRoof
       return transmitter;
     }
 
+    /// <summary>Puts a new transmitter with the same identifier in place of the old one, so that the passes that are listed
+    /// already keep the data they were received with</summary>
+    internal static SatnogsDbTransmitter Update(SatnogsDbTransmitter old, long downlink, string description, string? mode, float? baud)
+    {
+      var entries = Load();
+      var entry = entries.FirstOrDefault(entry => entry.Uuid == old.uuid) ?? throw new Exception($"The transmitter is not in the file {GetFileName()}");
+      entry.Downlink = downlink;
+      entry.Description = description;
+      entry.Mode = mode;
+      entry.Baud = baud;
+      Save(entries);
+
+      var satellite = old.Satellite;
+      var transmitter = ToTransmitter(entry, satellite);
+      satellite.Transmitters[satellite.Transmitters.IndexOf(old)] = transmitter;
+      satellite.SetFlags();
+      return transmitter;
+    }
+
     internal static void Delete(SatnogsDbTransmitter transmitter)
     {
       var entries = Load();

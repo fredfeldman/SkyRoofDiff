@@ -1323,12 +1323,12 @@ namespace SkyRoof
       ctx.TelemetryPanel?.SetTransmitter();
     }
 
-    // the user has added a transmitter, or deleted the one that was selected
-    internal void TransmittersChanged(SatnogsDbTransmitter transmitter)
+    // the user has added, edited or deleted a transmitter
+    internal void TransmittersChanged(SatnogsDbSatellite satellite, SatnogsDbTransmitter? selected)
     {
-      bool added = transmitter.Satellite.Transmitters.Contains(transmitter);
-      SatelliteSelecionWidget.TransmittersChanged(transmitter.Satellite, added ? transmitter : null);
+      SatelliteSelecionWidget.TransmittersChanged(satellite, selected);
       ctx.TransmittersPanel?.SetSatellite();
+      ctx.WaterfallPanel?.ScaleControl?.BuildLabels();
     }
 
     private void SatelliteSelector_SelectedPassChanged(object? sender, EventArgs e)
