@@ -10,8 +10,9 @@ namespace VE3NEA.Dsp.Tests
   // Where a packet is printed there without its last byte, the byte is found from the checksum
   public class OrbcommTests(ITestOutputHelper output)
   {
-    private const string Sync = "65A8F92C";
+    private const string Sync = "65A8F92C2073";
     private const string Ephemeris = "1F2C98E3D5043B9BC34CDDF04C3CE66F98D5A307FB07E1D8";
+    private static readonly DateTime EphemerisUtc = new(2019, 3, 8, 19, 4, 53, DateTimeKind.Utc);
     private static readonly string[] Downlinks = ["1C3027310750A005640094", "1C317D000BB89010130195", "1C321D011400000000003F"];
 
 
@@ -42,7 +43,7 @@ namespace VE3NEA.Dsp.Tests
     {
       var ephemeris = new OrbcommPacket(Convert.FromHexString(Ephemeris)).GetEphemeris()!;
       ephemeris.SpacecraftId.Should().Be(0x2C);
-      ephemeris.Utc.Should().Be(new DateTime(2019, 3, 8, 19, 4, 53, DateTimeKind.Utc));
+      ephemeris.Utc.Should().Be(EphemerisUtc);
       ephemeris.Speed.Should().BeApproximately(7151.4, 0.1);
 
       var (latitude, longitude, altitude) = ephemeris.ToGeodetic();
@@ -85,6 +86,7 @@ namespace VE3NEA.Dsp.Tests
       report.OffsetHz.Should().BeApproximately(offsetHz + 8.3 * driftHzPerSecond, 10);
       report.SnrDb.Should().BeApproximately(20, 1.5);
       report.SpacecraftId.Should().Be(0x2C);
+      report.Channel.Should().Be(0x073);
       report.DownlinkChannels.Should().HaveCount(12);
       report.Ephemeris!.SpacecraftId.Should().Be(0x2C);
       report.PacketCounts.Keys.Should().OnlyContain(type => OrbcommPacket.IsKnownType((byte)type));
@@ -104,6 +106,20 @@ namespace VE3NEA.Dsp.Tests
       // most of the 20 seconds
       report.PacketCount.Should().BeGreaterThan((int)(850 * minFraction));
       updates.Should().BeInRange(25, 42);
+    }
+
+    // received from FM108 on 2026-12-25 with an error that the checksum does not see: the date is in 2028
+    [Fact]
+    public void EphemerisWithWrongDate_IsNotUsed()
+    {
+      var bad = Convert.FromHexString("1F26DCF645532C46C0EB3AE74B2768587B5FCB06D2093922");
+      OrbcommPacket.IsChecksumValid(bad).Should().BeTrue();
+
+      var random = new Random(9);
+      var bytes = MakePackets(100, random).Concat(bad).Concat(MakePackets(100, random).Skip(12 * OrbcommPacket.LENGTH));
+      var report = Decode(MakeSignal(bytes, 0, 0, 0, 20, 9), out _);
+      report.PacketCounts[OrbcommPacketType.Ephemeris].Should().BeGreaterThan(3);
+      report.Ephemeris!.SpacecraftId.Should().Be(0x2C);
     }
 
     // in the SSB modes the slicer moves the signal by up to 2.5 kHz
@@ -178,7 +194,7 @@ namespace VE3NEA.Dsp.Tests
 
       // the blocks are not whole symbols
       for (int start = 0; start < signal.Length; start += 1021)
-        decoder.Process(signal.AsSpan(start, Math.Min(1021, signal.Length - start)), DateTime.UtcNow);
+        decoder.Process(signal.AsSpan(start, Math.Min(1021, signal.Length - start)), EphemerisUtc);
       decoder.Flush();
 
       updateCount = count;
@@ -224,12 +240,15 @@ namespace VE3NEA.Dsp.Tests
       return result;
     }
 
-    private static Complex32[] MakeSignal(int packetCount, double offsetHz, double clockPpm, double driftHzPerSecond, double snrDb, int seed)
+    private static Complex32[] MakeSignal(int packetCount, double offsetHz, double clockPpm, double driftHzPerSecond, double snrDb, int seed) =>
+      MakeSignal(MakePackets(packetCount, new Random(seed)), offsetHz, clockPpm, driftHzPerSecond, snrDb, seed);
+
+    private static Complex32[] MakeSignal(IEnumerable<byte> bytes, double offsetHz, double clockPpm, double driftHzPerSecond, double snrDb, int seed)
     {
       var random = new Random(seed);
       // the reception starts in the middle of a packet
       var bits = Enumerable.Range(0, 37).Select(_ => random.Next(2))
-        .Concat(MakePackets(packetCount, random).SelectMany(b => Enumerable.Range(0, 8).Select(i => (b >> i) & 1))).ToArray();
+        .Concat(bytes.SelectMany(b => Enumerable.Range(0, 8).Select(i => (b >> i) & 1))).ToArray();
 
       var symbols = new Complex32[bits.Length];
       double phase = 1;

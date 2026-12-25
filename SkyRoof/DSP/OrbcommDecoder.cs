@@ -15,11 +15,11 @@ namespace SkyRoof
     public double OffsetHz { get; init; }
 
     public int? SpacecraftId { get; init; }
+    // the channel being received
+    public int? Channel { get; init; }
     // the channel numbers, in the order in which the satellite lists them
     public IReadOnlyList<int> DownlinkChannels { get; init; } = [];
     public OrbcommEphemeris? Ephemeris { get; init; }
-    // when the ephemeris was received
-    public DateTime EphemerisUtc { get; init; }
   }
 
 
@@ -94,13 +94,21 @@ namespace SkyRoof
         RepairedCount = Report.RepairedCount + (packet.RepairedBits > 0 ? 1 : 0),
         // these two are good only while there is a signal, so they are taken when a packet comes
         SnrDb = Demodulator.SnrDb,
-        OffsetHz = Demodulator.OffsetHz,
-        SpacecraftId = packet.SpacecraftId ?? Report.SpacecraftId
+        OffsetHz = Demodulator.OffsetHz
       };
 
-      if (packet.Type == OrbcommPacketType.DownlinkChannels) AddDownlinkChannels(packet);
-      if (packet.GetEphemeris() is { } ephemeris) Report = Report with { Ephemeris = ephemeris, EphemerisUtc = BlockUtc };
+      if (packet.IsSync) Report = Report with { SpacecraftId = packet.SpacecraftId, Channel = packet.OwnChannel };
+      // nothing tells if the numbers in a list are right, so it is only taken from a packet without errors
+      if (packet.Type == OrbcommPacketType.DownlinkChannels && packet.RepairedBits == 0) AddDownlinkChannels(packet);
+      if (packet.GetEphemeris() is { } ephemeris && IsPlausible(ephemeris)) Report = Report with { Ephemeris = ephemeris };
     }
+
+    // The checksum misses some errors. Besides, a wrong time must not get to the satellite tracker, that stops tracking
+    // the satellite when it cannot compute the position
+    private bool IsPlausible(OrbcommEphemeris ephemeris) =>
+      (ephemeris.Utc - BlockUtc).Duration() < TimeSpan.FromHours(1)
+      && ephemeris.ToGeodetic().Altitude is > 400 and < 1200
+      && ephemeris.Speed is > 6500 and < 8000;
 
     private void AddDownlinkChannels(OrbcommPacket packet)
     {

@@ -245,7 +245,7 @@ the signal anyway.
 Because there are so many packets, they are not listed one by one. The tree has one line for the whole
 reception, and the detail pane shows:
 
-- **Signal** — the signal to noise ratio, the frequency error, and the numbers of received, repaired and lost packets;
+- **Signal** — the signal to noise ratio, the exact channel frequency, the frequency error, and the numbers of received, repaired and lost packets;
 - **Satellite** — the time, position and speed that the satellite reports about itself, and how far this is
   from the position computed from the orbital elements. Several Orbcomm satellites use the same frequencies, so
   SkyRoof also tells if the signal comes from another satellite than the selected one;

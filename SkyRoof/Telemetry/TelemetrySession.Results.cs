@@ -664,11 +664,6 @@ namespace SkyRoof
       info.CheckedEphemeris = ephemeris;
       info.PositionCheck = "";
 
-      // the satellite may have lost its own position or time. A wrong time must not get to the tracker, that stops
-      // tracking the satellite when it cannot compute the position
-      if (ephemeris.ToGeodetic().Altitude is < 300 or > 2000) return;
-      if ((ephemeris.Utc - info.Report.EphemerisUtc).Duration() > TimeSpan.FromHours(1)) return;
-
       double? distance = DistanceFrom(ephemeris, info.Snapshot.Satellite);
       if (distance == null) return;
       info.PositionCheck = $"  Distance from the orbital elements: {distance:F0} km\n";

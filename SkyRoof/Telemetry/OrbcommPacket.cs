@@ -69,7 +69,8 @@ namespace SkyRoof
 
     public static bool IsKnownType(byte type) => Enum.IsDefined((OrbcommPacketType)type);
 
-    /// <summary>Fletcher checksum, both sums over a good packet are zero</summary>
+    /// <summary>Fletcher checksum, both sums over a good packet are zero. It is a weak one: two errors in the high bits
+    /// may go unnoticed, so what a packet says has to be checked for sense as well</summary>
     public static bool IsChecksumValid(ReadOnlySpan<byte> bytes)
     {
       byte sum1 = 0, sum2 = 0;
@@ -87,6 +88,12 @@ namespace SkyRoof
       OrbcommPacketType.Ephemeris => Bytes[1],
       _ => null
     };
+
+    /// <summary>The channel on which a sync packet is sent</summary>
+    public int? OwnChannel => Type == OrbcommPacketType.Sync ? (Bytes[4] & 0x0F) << 8 | Bytes[5] : null;
+
+    /// <summary>The bytes 1 and 2 of a sync packet are always the same</summary>
+    public bool IsSync => Type == OrbcommPacketType.Sync && Bytes[1] == 0xA8 && Bytes[2] == 0xF9;
 
     /// <summary>The channel numbers in a list of channels, 12 bits each</summary>
     public IEnumerable<int> Channels()
@@ -225,26 +232,22 @@ namespace SkyRoof
       var bytes = GetBytes(length, Polarity);
       if (IsValid(bytes)) return new(bytes);
 
-      // correct one or two bits, but only the least certain ones: any packet can be made valid with enough of them
+      // A wrong symbol gives two wrong bits in a row, or one at the edge of the packet. Correct one symbol, but only
+      // among the least certain ones: any packet can be made valid with enough attempts
       int[] weak = Enumerable.Range(0, 8 * length)
         .OrderBy(i => Confidences[(BitCount - 8 * length + i) % BUFFER_BITS]).Take(WEAK_BIT_COUNT).ToArray();
 
       foreach (int bit in weak)
       {
-        Flip(bytes, bit);
-        if (IsValid(bytes, true)) return new(bytes, 1);
-        Flip(bytes, bit);
-      }
+        bool isPair = weak.Contains(bit + 1);
+        if (!isPair && bit != 0 && bit != 8 * length - 1) continue;
 
-      for (int i = 0; i < weak.Length; i++)
-        for (int j = i + 1; j < weak.Length; j++)
-        {
-          Flip(bytes, weak[i]);
-          Flip(bytes, weak[j]);
-          if (IsValid(bytes, true)) return new(bytes, 2);
-          Flip(bytes, weak[i]);
-          Flip(bytes, weak[j]);
-        }
+        Flip(bytes, bit);
+        if (isPair) Flip(bytes, bit + 1);
+        if (IsValid(bytes, true)) return new(bytes, isPair ? 2 : 1);
+        Flip(bytes, bit);
+        if (isPair) Flip(bytes, bit + 1);
+      }
 
       return null;
     }
