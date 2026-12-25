@@ -26,6 +26,8 @@ images, decoded telemetry and FT4 messages are not copied. The two programs do n
     [signal parameters](satellite_data.md#signal-parameters). Ships with a default set that SkyRoof
     keeps up to date; mark an entry `"read_only": true` to protect your own edits;
 
+- **user-transmitters.json** - the [transmitters you have added](satellite_transmitters_panel.md#signals-that-are-not-in-the-database);
+
 - **cat_info.json** - lists the CAT capabilities of a generic simplex radio;
 
 - **ReceptionLog.csv** - the [reception log](reception_log_panel.md), all times are in UTC;

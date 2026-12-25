@@ -240,7 +240,8 @@ Select a **frame** node to see its full contents:
 The Orbcomm satellites send data packets at 4800 bps in the band 137-138 MHz, 50 packets a second. Select
 an Orbcomm satellite and any of its transmitters in this band, there is nothing to configure. The transmitters
 are listed in the database as `FM` or `DPSK`, with frequencies that may be off by up to 2.5 kHz, SkyRoof finds
-the signal anyway.
+the signal anyway. If the satellite is also heard on a channel that is not listed,
+[add it](satellite_transmitters_panel.md#signals-that-are-not-in-the-database).
 
 Because there are so many packets, they are not listed one by one. The tree has one line for the whole
 reception, and the detail pane shows:

@@ -19,7 +19,8 @@ namespace SkyRoof.Satellites
       // remaining sources as a single string (see ResolveModulation/ResolveFraming).
       // the JE9PEL Mode text is per-satellite, not per-transmitter, so it is ambiguous once a satellite
       // carries more than one transmitter — skip that layer entirely in the multi-transmitter case
-      var je9pel = tx.Satellite?.Transmitters.Count > 1 ? null : Je9pelParser.BuildJe9pelLayer(tx);
+      // the transmitters added by the user are not counted, they do not make it more ambiguous for the others
+      var je9pel = tx.IsUserAdded || tx.Satellite?.Transmitters.Count(t => !t.IsUserAdded) > 1 ? null : Je9pelParser.BuildJe9pelLayer(tx);
       var layers = new List<GrSatsInfo?> { tx.manual, tx.gr_sats, je9pel, BuildSatnogsLayer(tx) };
 
       // Baud: prefer the curated satyaml baudrate, then the SatNOGS DB field,
@@ -173,10 +174,12 @@ namespace SkyRoof.Satellites
     {
       // what the user has entered by hand comes first
       if (tx?.Satellite?.name == null || tx.manual?.modulation != null) return false;
-      return IsOrbcommSatellite(tx.Satellite)
-        && tx.downlink_low is >= 137_000_000 and < 138_000_000
+      return IsOrbcommDownlink(tx.Satellite, tx.downlink_low)
         && tx.mode?.Contains("QPSK", StringComparison.OrdinalIgnoreCase) != true;
     }
+
+    public static bool IsOrbcommDownlink(SatnogsDbSatellite satellite, long? frequency) =>
+      IsOrbcommSatellite(satellite) && frequency is >= 137_000_000 and < 138_000_000;
 
     public static bool IsOrbcommSatellite(SatnogsDbSatellite satellite) =>
       satellite.name?.StartsWith("ORBCOMM", StringComparison.OrdinalIgnoreCase) == true;

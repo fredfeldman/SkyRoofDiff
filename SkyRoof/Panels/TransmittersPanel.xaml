@@ -11,10 +11,21 @@
   </local:WpfPanel.Resources>
 
   <DockPanel>
-    <TextBlock x:Name="SatNameLabel" DockPanel.Dock="Top" Style="{StaticResource Panel.Title}" />
+    <DockPanel DockPanel.Dock="Top">
+      <Button DockPanel.Dock="Right" Margin="0,3,6,3" Content="Add..." Click="AddBtn_Click"
+              ToolTip="Add a transmitter that is not in the database" AutomationProperties.Name="Add Transmitter" />
+      <TextBlock x:Name="SatNameLabel" Style="{StaticResource Panel.Title}" />
+    </DockPanel>
 
     <local:PanelTable x:Name="Table" RowStyle="{StaticResource Panel.Table.Row}" CellStyle="{StaticResource Panel.Table.Cell}"
                       ColumnHeaderStyle="{StaticResource Panel.Table.Header}" ItemPicked="Table_ItemPicked">
+      <local:PanelTable.ContextMenu>
+        <ContextMenu Opened="Menu_Opened">
+          <MenuItem Header="Add Transmitter..." Click="AddBtn_Click" />
+          <MenuItem x:Name="DeleteMNU" Header="Delete Transmitter..." Click="DeleteMNU_Click" />
+        </ContextMenu>
+      </local:PanelTable.ContextMenu>
+
       <local:PanelTable.GroupStyle>
         <GroupStyle ContainerStyle="{StaticResource Panel.Table.Group}" />
       </local:PanelTable.GroupStyle>

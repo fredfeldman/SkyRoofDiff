@@ -332,6 +332,7 @@ namespace SkyRoof
     private readonly DrawingToolTip LabelToolTip;
     private SatnogsDbSatellite? ToolTipSatellite;
     private TransmitterLabel? MenuLabel;
+    private double MenuFrequency;
 
     private void HideToolTip()
     {
@@ -412,7 +413,8 @@ namespace SkyRoof
         if (!wasDragging) HandleFrequencyClick(e.GetPosition(ScaleControl).X, e.GetPosition(ScaleControl).Y);
       }
 
-      if (e.ChangedButton == MouseButton.Right) ctx.FrequencyControl.ToggleRit();
+      // in the other places the right button opens a menu
+      if (e.ChangedButton == MouseButton.Right && IsRitClick(e.GetPosition(ScaleControl))) ctx.FrequencyControl.ToggleRit();
 
       if (ScaleControl.GetTransponderUnderCursor(MouseDownX) != null)
         ScaleControl.Cursor = Cursors.ScrollS;
@@ -487,10 +489,17 @@ namespace SkyRoof
     private void ScaleControl_ContextMenuOpening(object sender, ContextMenuEventArgs e)
     {
       MenuLabel = ScaleControl.GetLabelUnderCursor(MouseMovePos);
-      e.Handled = MenuLabel == null;
+      HideToolTip();
+      e.Handled = IsRitClick(MouseMovePos);
+      if (e.Handled) return;
+
+      // an empty place of the scale, or one of the labels
+      MenuFrequency = ScaleControl.PixelToFreq(MouseMovePos.X);
+      AddTransmitterMNU.Header = new TextBlock() { Text = $"Add Transmitter to {ctx.SatelliteSelector.SelectedSatellite.name}..." };
+      foreach (var item in ScaleControl.ContextMenu.Items.OfType<MenuItem>())
+        item.Visibility = (item == AddTransmitterMNU) == (MenuLabel == null) ? Visibility.Visible : Visibility.Collapsed;
       if (MenuLabel == null) return;
 
-      HideToolTip();
       var sat = MenuLabel.Pass.Satellite;
 
       SelectTransmitterMNU.Items.Clear();
@@ -514,6 +523,19 @@ namespace SkyRoof
       item.Click += (s, e) => action();
       parent.Items.Add(item);
       return item;
+    }
+
+    // on or near the green rectangle, but not on a label
+    private bool IsRitClick(System.Windows.Point location)
+    {
+      const int MARGIN = 10;
+      return ScaleControl.GetLabelUnderCursor(location) == null
+        && ScaleControl.IsMouseInFilter(location.X, MARGIN);
+    }
+
+    private void AddTransmitterMNU_Click(object sender, RoutedEventArgs e)
+    {
+      AddTransmitterDialog.Show(ctx, MenuFrequency);
     }
 
     private void ReportToAmsatMNU_Click(object sender, RoutedEventArgs e)

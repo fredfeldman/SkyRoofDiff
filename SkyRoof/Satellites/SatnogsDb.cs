@@ -65,6 +65,8 @@ namespace SkyRoof
           foreach (var tx in sat.Transmitters)
             tx.Satellite = sat;
 
+        UserTransmitters.Apply(this);
+
         // the override file is live configuration, not a build-time artifact: apply it on every load so a
         // record saved from the Signal Params dialog takes effect at the next start without a database
         // import (discover_params_plan.md §6.2). ApplyTransmitterOverrides is idempotent, so re-applying
@@ -240,6 +242,8 @@ namespace SkyRoof
         // enrichment only — never let a satyaml problem abort the import
         try { ImportSatyaml(); }
         catch (Exception ex) { Log.Warning(ex, "satyaml import failed (enrichment skipped)"); }
+
+        UserTransmitters.Apply(this);
 
         // local hand-curated overrides on top of satyaml — enrichment only, never abort the import.
         // Kept here as well as at load time: the import writes Satellites.json, and leaving the manual

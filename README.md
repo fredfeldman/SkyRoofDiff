@@ -54,6 +54,8 @@ The website, the discussion group and the installers of the original project do 
 - [Orbcomm decoder](docs/users_guide/telemetry_panel.md#orbcomm) for the 137-138 MHz downlink. It shows the signal
   quality, the position reported by the satellite, the list of channels and the packet statistics. Tested with
   signals received from the satellites. The messages of the subscribers are only counted, never shown or saved;
+- [signals that are not in the database](docs/users_guide/satellite_transmitters_panel.md#signals-that-are-not-in-the-database)
+  can be added to a satellite, then they are tracked and decoded like the others;
 - [reception log](docs/users_guide/reception_log_panel.md): when and which satellites were received, separate from
   the QSO log.
 

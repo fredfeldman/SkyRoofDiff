@@ -16,6 +16,7 @@
                           ContextMenuOpening="ScaleControl_ContextMenuOpening">
       <local:FrequencyScale.ContextMenu>
         <ContextMenu>
+          <MenuItem x:Name="AddTransmitterMNU" Click="AddTransmitterMNU_Click" />
           <MenuItem x:Name="SelectTransmitterMNU" Header="Select Transmitter" />
           <MenuItem x:Name="AddToGroupMNU" Header="Add to Group" />
           <MenuItem x:Name="ReportToAmsatMNU" Header="Report to AMSAT..." Click="ReportToAmsatMNU_Click" />

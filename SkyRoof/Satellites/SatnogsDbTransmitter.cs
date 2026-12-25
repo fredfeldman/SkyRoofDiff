@@ -43,6 +43,7 @@ namespace SkyRoof
 
 
     internal SatnogsDbSatellite Satellite = null!;
+    internal bool IsUserAdded => uuid?.StartsWith(UserTransmitters.PREFIX) == true;
     internal long DownlinkLow => (long)downlink_low!;
 
 
@@ -51,7 +52,7 @@ namespace SkyRoof
       var sb = new StringBuilder();
 
       // all details from the SatNOGS DB (empty fields are skipped)
-      sb.Append("satnogs\n");
+      sb.Append(IsUserAdded ? "added by user\n" : "satnogs\n");
       AddLine(sb, "Description", description);
       AddLine(sb, "Type", type);
       AddLine(sb, "Status", status);

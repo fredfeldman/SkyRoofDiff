@@ -1,0 +1,22 @@
+<local:DialogWindow x:Class="SkyRoof.AddTransmitterDialog" x:ClassModifier="internal"
+                    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:ui="urn:uilibrary:wpf"
+                    xmlns:local="clr-namespace:SkyRoof"
+                    Title="Add Transmitter" Width="340" SizeToContent="Height" ResizeMode="NoResize"
+                    FocusManager.FocusedElement="{Binding ElementName=FrequencyTextBox}">
+  <DockPanel Margin="16,8,16,16">
+    <StackPanel Style="{StaticResource Dialog.Buttons}">
+      <Button x:Name="OkBtn" Style="{StaticResource Dialog.DefaultButton}" Content="Add" Click="OkBtn_Click" />
+      <Button Style="{StaticResource Dialog.Button}" Margin="8,0,0,0" Content="Cancel" IsCancel="True" />
+    </StackPanel>
+    <StackPanel>
+      <TextBlock x:Name="SatelliteLabel" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" Margin="0,0,0,10" />
+      <TextBox x:Name="FrequencyTextBox" ui:Field.Label="Downlink Frequency, MHz" TextChanged="TextBox_TextChanged" />
+      <TextBox x:Name="DescriptionTextBox" Margin="0,10,0,0" ui:Field.Label="Description" Text="Telemetry" TextChanged="TextBox_TextChanged" />
+      <ComboBox x:Name="ModeComboBox" Margin="0,10,0,0" ui:Field.Label="Mode" />
+      <TextBox x:Name="BaudTextBox" Margin="0,10,0,0" ui:Field.Label="Baud Rate (optional)" TextChanged="TextBox_TextChanged" />
+      <TextBlock x:Name="HintLabel" Margin="0,12,0,0" TextWrapping="Wrap" Foreground="{DynamicResource Ui.Brush.TextSecondary}" />
+    </StackPanel>
+  </DockPanel>
+</local:DialogWindow>

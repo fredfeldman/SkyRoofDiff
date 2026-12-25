@@ -154,6 +154,13 @@ namespace SkyRoof
       ShowSelectedTransmitter();
     }
 
+    // the list of the transmitters of the satellite has changed. A null selects the first one
+    internal void TransmittersChanged(SatnogsDbSatellite satellite, SatnogsDbTransmitter? selected)
+    {
+      ctx.Settings.Satellites.SatelliteCustomizations.GetOrCreate(satellite.sat_id).SelectedTransmitterId = selected?.uuid;
+      if (satellite == SelectedSatellite) LoadTransmitters();
+    }
+
     public void SetSelectedPass(SatellitePass? pass)
     {
       SelectedPass = pass;

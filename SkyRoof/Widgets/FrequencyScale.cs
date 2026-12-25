@@ -359,12 +359,12 @@ namespace SkyRoof
       return Labels.FirstOrDefault(label => label.Transponder != null && x >= label.x  && x <= label.endX);      
     }
 
-    internal bool IsMouseInFilter(double x)
+    internal bool IsMouseInFilter(double x, double margin = 0)
     {
       if (!HasTunedDownlink) return false;
 
       var rect = GetPassbandRect();
-      return x >= rect.Left && x <= rect.Right;
+      return x >= rect.Left - margin && x <= rect.Right + margin;
     }
   }
 }

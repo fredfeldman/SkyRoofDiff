@@ -5,6 +5,10 @@ using Serilog;
 
 namespace SkyRoof
 {
+  // these namespaces have many names in common with System.Drawing, inside the braces they come first
+  using System.Windows;
+  using UILibrary.Wpf.Controls;
+
   public partial class TransmittersPanel : WpfPanel
   {
     public class ItemData : TableItem
@@ -22,7 +26,7 @@ namespace SkyRoof
       {
         Transmitter = tx;
         ToolTipText = tx.GetTooltipText();
-        Group = "SatNOGS";
+        Group = tx.IsUserAdded ? "Added by User" : "SatNOGS";
         Name = tx.description;
         Downlink = SatnogsDbTransmitter.FormatFrequencyRange(tx.downlink_low, tx.downlink_high, tx.invert);
         Uplink = SatnogsDbTransmitter.FormatFrequencyRange(tx.uplink_low, tx.uplink_high);
@@ -55,7 +59,7 @@ namespace SkyRoof
 
       public static ItemData[] FromSatellite(SatnogsDbSatellite sat)
       {
-        return sat.Transmitters.OrderBy(tx => tx.description).Select(tx => new ItemData(tx))
+        return sat.Transmitters.OrderBy(tx => tx.IsUserAdded).ThenBy(tx => tx.description).Select(tx => new ItemData(tx))
           .Concat(sat.JE9PELtransmitters.OrderBy(tx => tx.Mode).Select(tx => new ItemData(tx)))
           .ToArray();
       }
@@ -108,6 +112,41 @@ namespace SkyRoof
     private void Table_ItemPicked(object? sender, TableItem e)
     {
       if (((ItemData)e).Transmitter is SatnogsDbTransmitter tx) ctx.SatelliteSelector.SetSelectedTransmitter(tx);
+    }
+
+    private void AddBtn_Click(object sender, RoutedEventArgs e)
+    {
+      // the user may have tuned to the signal already
+      var link = ctx.FrequencyControl.RadioLink;
+      AddTransmitterDialog.Show(ctx, link.IsTerrestrial && link.DownlinkFrequency > 0 ? link.CorrectedDownlinkFrequency : null);
+    }
+
+    private void Menu_Opened(object sender, RoutedEventArgs e)
+    {
+      DeleteMNU.IsEnabled = (Table.ContextItem as ItemData)?.Transmitter?.IsUserAdded == true;
+    }
+
+    private void DeleteMNU_Click(object sender, RoutedEventArgs e)
+    {
+      if ((Table.ContextItem as ItemData)?.Transmitter is not { IsUserAdded: true } tx) return;
+      string text = $"Delete this transmitter?\n\n{tx.Satellite.name}, {tx.description}, {SatnogsDbTransmitter.FormatFrequencyRange(tx.downlink_low, null)}";
+      if (UiMessage.Confirm(ctx.MainWindow, text, "SkyRoof FF", "Delete", "Cancel")) Delete(tx);
+    }
+
+    private void Delete(SatnogsDbTransmitter tx)
+    {
+      bool isSelected = tx == ctx.SatelliteSelector.SelectedTransmitter;
+      try
+      {
+        UserTransmitters.Delete(tx);
+      }
+      catch (Exception ex)
+      {
+        Log.Error(ex, "Failed to delete a transmitter");
+        UiMessage.Show(ctx.MainWindow, $"The transmitter was not deleted.\n\n{ex.Message}", "SkyRoof FF", Tone.Danger);
+        return;
+      }
+      ctx.MainWindow.TransmittersChanged(isSelected ? tx : ctx.SatelliteSelector.SelectedTransmitter);
     }
   }
 }

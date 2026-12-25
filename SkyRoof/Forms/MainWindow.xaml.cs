@@ -1323,6 +1323,14 @@ namespace SkyRoof
       ctx.TelemetryPanel?.SetTransmitter();
     }
 
+    // the user has added a transmitter, or deleted the one that was selected
+    internal void TransmittersChanged(SatnogsDbTransmitter transmitter)
+    {
+      bool added = transmitter.Satellite.Transmitters.Contains(transmitter);
+      SatelliteSelecionWidget.TransmittersChanged(transmitter.Satellite, added ? transmitter : null);
+      ctx.TransmittersPanel?.SetSatellite();
+    }
+
     private void SatelliteSelector_SelectedPassChanged(object? sender, EventArgs e)
     {
       SatellitePass? pass = ctx.SatelliteSelector.SelectedPass;

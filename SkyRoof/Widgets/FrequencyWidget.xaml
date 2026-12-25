@@ -48,6 +48,8 @@
             <ContextMenu Opened="DownlinkMenu_Opened">
               <MenuItem x:Name="DownlinkNominalMNU" Header="Show Nominal Frequency" Click="DownlinkNominalMNU_Click" />
               <MenuItem x:Name="DownlinkCorrectedMNU" Header="Show Corrected Frequency" Click="DownlinkCorrectedMNU_Click" />
+              <Separator x:Name="AddTransmitterSeparator" />
+              <MenuItem x:Name="AddTransmitterMNU" Click="AddTransmitterMNU_Click" />
             </ContextMenu>
           </Label.ContextMenu>
         </Label>

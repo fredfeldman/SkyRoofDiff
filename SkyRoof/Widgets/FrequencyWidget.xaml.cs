@@ -225,6 +225,15 @@ namespace SkyRoof
     {
       DownlinkCorrectedMNU.IsChecked = ctx.Settings.Cat.RxCat.ShowCorrectedFrequency;
       DownlinkNominalMNU.IsChecked = !DownlinkCorrectedMNU.IsChecked;
+
+      // the frequency may be that of a satellite signal that is not in the database
+      AddTransmitterMNU.Visibility = AddTransmitterSeparator.Visibility = RadioLink.IsTerrestrial ? Visibility.Visible : Visibility.Collapsed;
+      AddTransmitterMNU.Header = new TextBlock() { Text = $"Add Transmitter to {ctx.SatelliteSelector.SelectedSatellite.name}..." };
+    }
+
+    private void AddTransmitterMNU_Click(object sender, RoutedEventArgs e)
+    {
+      AddTransmitterDialog.Show(ctx, RadioLink.CorrectedDownlinkFrequency);
     }
 
     private void UplinkMenu_Opened(object sender, RoutedEventArgs e)
