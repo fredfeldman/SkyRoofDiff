@@ -94,6 +94,8 @@
 <h1 id="setting-up-cat-control">Setting Up CAT Control</h1>
 
 <p>SkyRoof uses an external program, either skyctld.exe from SkyCAT or rigctld.exe from HamLib, to control the transceiver. In both cases the CAT control commands are sent using the TCP protocol, so the radio may be moved to a remote computer and controlled via the network if desired.</p>
+<p>The IC-9700 can also be controlled directly via the network, without an external program and without a USB cable,
+see <a href="#ic-9700-via-the-network">IC-9700 via the Network</a>.</p>
 <h2 id="skycat">SkyCAT</h2>
 <p>SkyCAT is specifically designed for the best satellite tracking experience. It has an open architecture where support of the new radio models is added by creating the command definition files with the corresponding commands. Check the <a href="https://ve3nea.github.io/SkyCAT/index.html">SkyCAT web site</a>
 for the list of currently supported radios. If your radio model is not yet supported, either create a command definition file for it using the instructions on the SkyCAT web site, or use rigctld.exe instead (see below).</p>
@@ -150,6 +152,9 @@ both sections.</p>
 Enter this port number in the settings as well, and run two instances of <strong>rigctld.exe</strong> using both shortcuts.</p>
 <p>The settings in the RX and TX sections are:</p>
 <ul>
+<li><p><strong>Connection</strong> - <strong>rigctld / skycatd</strong> to use one of these programs, or <strong>IC-9700 network</strong> to connect to the radio
+directly. <strong>Host</strong> and <strong>TCP Port</strong> are not used in the latter case;</p>
+</li>
 <li><p><strong>Host</strong> - should be &quot;127.0.0.1&quot; or &quot;localhost&quot; if skycatd or rigctld is running on the same computer as SkyRoof. It may be changed to a different address for remote control;</p>
 </li>
 <li><p><strong>TCP Port</strong> - 4532 is the default port used by skycatd and rigctld. Use a different port in one of the sections to control different radios for RX and TX;</p>
@@ -161,6 +166,64 @@ Enter this port number in the settings as well, and run two instances of <strong
 frequency with all corrections applied. Another way to toggle this setting is via the right-click menu on the frequency display widget on the toolbar.</p>
 </li>
 </ul>
+<h2 id="ic-9700-via-the-network">IC-9700 via the Network</h2>
+<p>SkyRoof can connect to the LAN port of the IC-9700 directly. skycatd.exe, rigctld.exe, the Icom RS-BA1 software, the USB
+cable and the virtual COM ports are not needed.</p>
+<div class="NOTE">
+<h5>Note</h5>
+<p>The connection, receiver control and audio have been tested with a real IC-9700. Transmitting and the satellite mode
+have been tested only with a simulated radio so far. When you use them for the first time, check that the radio returns
+to receive when you stop transmitting.</p>
+</div>
+<h3 id="settings-in-the-radio">Settings in the Radio</h3>
+<p>Connect the radio to your network and open <strong>MENU / SET / Network</strong>:</p>
+<ul>
+<li>set <strong>Network Control</strong> to <strong>ON</strong>;</li>
+<li>set a user name and a password in <strong>Network User1</strong>;</li>
+<li>write down the <strong>IP Address</strong>. It is better to use a fixed address, or to reserve the address in the router;</li>
+<li><strong>Control Port</strong>, <strong>Serial Port</strong> and <strong>Audio Port</strong> are 50001, 50002 and 50003 by default. These are UDP ports.</li>
+</ul>
+<p>Restart the radio if it asks for it.</p>
+<h3 id="settings-in-skyroof">Settings in SkyRoof</h3>
+<ol>
+<li><p>Set <strong>Connection</strong> to <strong>IC-9700 network</strong> in the <strong>RX CAT</strong> and / or <strong>TX CAT</strong> section, and set <strong>Enabled</strong> to <strong>True</strong>.</p>
+</li>
+<li><p>Fill in the <strong>IC-9700 Network</strong> section, it is used for both RX and TX:</p>
+<ul>
+<li><strong>Address</strong> - the IP address or the host name of the radio;</li>
+<li><strong>Control Port</strong>, <strong>Serial Port</strong>, <strong>Audio Port</strong> - same as in the radio;</li>
+<li><strong>User Name</strong> and <strong>Password</strong> - same as in the radio. The password is not shown after you have entered it. It is
+encrypted for your Windows account, so it has to be entered again if you copy the settings to another computer.
+To delete it, use the <strong>Reset</strong> command in the right-click menu;</li>
+<li><strong>Receive Audio</strong> - play the audio received by the radio.</li>
+</ul>
+</li>
+</ol>
+<h3 id="how-it-works">How It Works</h3>
+<ul>
+<li>If the radio is used for both RX and TX, SkyRoof turns the satellite mode on: the <strong>Main</strong> band is used for reception,
+the <strong>Sub</strong> band for transmission. If the uplink and downlink are on the same band, it uses Split instead;</li>
+<li>SkyRoof turns off <strong>Dual Watch</strong> and <strong>Auto Repeater</strong>, and does not change the other settings in the menu of the radio;</li>
+<li>the audio of the radio is played only when <strong>RX CAT</strong> uses the network connection. It goes to the <strong>Speaker Audio Device</strong>,
+and is controlled with the <strong>Soundcard</strong> label and the AF gain slider, same as the audio of the SDR. If the SDR
+is also running, you hear both. The audio of the radio is not used by the recorder and by the decoders;</li>
+<li>the radio accepts only one network client at a time. Close RS-BA1, wfview and similar programs before you connect.
+SkyRoof closes its connection when you exit the program, or when you disable both RX CAT and TX CAT;</li>
+<li>if the connection is lost, SkyRoof connects again automatically. It never starts transmitting on its own
+after that. If the network fails while you are transmitting, SkyRoof cannot tell the radio to stop until it
+connects again, so set the <strong>Time-Out Timer</strong> in the radio.</li>
+</ul>
+<h3 id="if-it-does-not-connect">If It Does Not Connect</h3>
+<p>Hover over the <strong>RX CAT</strong> or <strong>TX CAT</strong> label on the status bar to see the reason:</p>
+<ul>
+<li><strong>No answer from the radio</strong> - check the address, the ports, the firewall and the <strong>Network Control</strong> setting in the radio;</li>
+<li><strong>The radio did not accept the user name or password</strong> - SkyRoof does not try again until you change the settings;</li>
+<li><strong>The radio is in use by</strong> ... or <strong>The radio is busy</strong> - close the other program. SkyRoof keeps trying. If SkyRoof was not
+closed normally, the radio may need a minute or so to release the old connection;</li>
+<li><strong>The radio does not reply to the CI-V commands</strong> - the radio is in standby, turn it on.</li>
+</ul>
+<p>To see the details, set <strong>Log Traffic</strong> to <strong>True</strong> and look in the log file in the <a href="data_folder.html">data folder</a>. The user
+name and password are not written to the log.</p>
 <h2 id="using-cat-with-a-transverter">Using CAT with a Transverter</h2>
 <p>If your transceiver does not understand VHF/UHF frequencies (e.g., a &quot;dumb&quot; HF rig connected
 via a transverter, or an HF rig such as the IC-7300), enable the <strong>RX CAT Offset</strong> and / or
@@ -176,7 +239,8 @@ than send a frequency the radio cannot tune. Hover over the label to see the exp
 <h3 id="ic-9700">IC-9700</h3>
 <ul>
 <li>set <strong>CI-V USB Port</strong> in the transceiver menu to <strong>Unlink from REMOTE</strong>;</li>
-<li>note that the radio is used in the Dual Watch mode, not in the Sat mode, so the upper frequency on the transceiver screen is uplink, the lower one is downlink.</li>
+<li>note that the radio is used in the Dual Watch mode, not in the Sat mode, so the upper frequency on the transceiver screen is uplink, the lower one is downlink. This does not apply to the
+<a href="#ic-9700-via-the-network">network connection</a>, which uses the satellite mode.</li>
 </ul>
 <h2 id="ic-991a">IC-991A</h2>
 <ul>
