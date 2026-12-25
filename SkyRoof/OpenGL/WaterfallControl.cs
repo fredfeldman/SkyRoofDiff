@@ -200,11 +200,20 @@ namespace SkyRoof
         _ => maxTextureSize.Width,
       };
 
+      // the width of the texture alone does not limit the spectrum: a tall texture has more rows per spectrum
+      int maxSpectraWidth = Quality switch
+      {
+        WaterfallQuality.Low => 1 << 14,
+        WaterfallQuality.Medium => 1 << 15,
+        WaterfallQuality.High => 1 << 16,
+        _ => 1 << 17, // 128K
+      };
+
       TextureWidth = Math.Min(maxTextureSize.Width, requestedWidth);
       SpectraHeight = screenHeight > 1280 ? 2048 : 1024;
       int maxTextureFold = maxTextureSize.Height / SpectraHeight;
 
-      SpectraWidth = Math.Min(1<<17, TextureWidth * maxTextureFold); // spectrum width up to 128K
+      SpectraWidth = Math.Min(maxSpectraWidth, TextureWidth * maxTextureFold);
       TextureFold = SpectraWidth / TextureWidth;
       TextureHeight = SpectraHeight * TextureFold;
 
@@ -251,6 +260,7 @@ namespace SkyRoof
 
     internal void ClearBitmap()
     {
+      DiscardPendingSpectrum();
       gl.MakeCurrent();
       IndexedTexture.ClearBitmap();
       InvalidateVisual();

@@ -87,13 +87,13 @@ namespace SkyRoof
       if (sett.Quality != lastAppliedQuality)
       {
         lastAppliedQuality = sett.Quality;
-        if (WaterfallControl.RecreateTexturesIfNeeded())
-        {
-          // Spectrum analyzer depends on WaterfallControl.SpectraWidth.
-          ctx.MainWindow.DestroySpectrumAnalyzer();
-          ctx.MainWindow.CreateSpectrumAnalyzer();
-          ctx.MainWindow.ConfigureWaterfall();
-        }
+
+        // Spectrum analyzer depends on WaterfallControl.SpectraWidth. It is stopped first, otherwise
+        // it could still send a spectrum of the old size to the new texture
+        ctx.MainWindow.DestroySpectrumAnalyzer();
+        WaterfallControl.RecreateTexturesIfNeeded();
+        ctx.MainWindow.CreateSpectrumAnalyzer();
+        ctx.MainWindow.ConfigureWaterfall();
       }
     }
 
@@ -102,6 +102,8 @@ namespace SkyRoof
       ScaleControl.CenterFrequency = SdrCenterFrequency;
       ScaleControl.VisibleBandwidth = ctx.Sdr.Info.MaxBandwidth;
 
+      // the brightness correction depends on the visible bandwidth
+      WaterfallControl.VisibleBandwidth = ScaleControl.VisibleBandwidth;
       SetZoomAndPan();
 
       ctx.SdrPasses.UpdateFrequencyRange();
@@ -143,6 +145,23 @@ namespace SkyRoof
 
       // the rows were received around the SDR frequency, even if the SDR is now disabled and the scale follows the downlink
       WaterfallControl.Pan = (ctx.FrequencyControl.GetSdrRfCenter() - ScaleControl.CenterFrequency) / ScaleControl.VisibleBandwidth * 2;
+      ClearIfRetuned();
+    }
+
+    // the band that the rows of the waterfall were received in
+    private (double Center, double SamplingRate) HistoryBand;
+
+    // a row does not know its frequencies. When the band of the SDR changes, the rows received before
+    // would be shown at wrong frequencies
+    private void ClearIfRetuned()
+    {
+      if (ctx.Sdr == null) return;
+
+      var band = (ctx.FrequencyControl.GetSdrRfCenter(), SamplingRate);
+      if (band == HistoryBand) return;
+
+      HistoryBand = band;
+      ClearWaterfall();
     }
 
     private void ShowResolution()

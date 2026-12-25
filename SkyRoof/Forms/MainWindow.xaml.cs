@@ -404,8 +404,13 @@ namespace SkyRoof
     {
       bool change = ctx.Settings.Waterfall.Speed != ctx.WaterfallPanel.WaterfallControl.ScrollSpeed;
 
+      // setting the step discards the row that is being computed. This function is called on every move of a slider,
+      // the waterfall would stop if the step was set each time
       if (ctx.Sdr != null)
-        WidebandSpectrumAnalyzer.Spectrum.Step = ctx.Sdr.Info.SampleRate / ctx.Settings.Waterfall.Speed;
+      {
+        double step = ctx.Sdr.Info.SampleRate / ctx.Settings.Waterfall.Speed;
+        if (WidebandSpectrumAnalyzer.Spectrum.Step != step) WidebandSpectrumAnalyzer.Spectrum.Step = step;
+      }
 
       if (ctx.WaterfallPanel?.WaterfallControl != null)
       {
