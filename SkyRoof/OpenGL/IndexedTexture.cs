@@ -14,7 +14,7 @@ namespace SkyRoof
     private readonly OpenGL gl;
     private readonly int Width;
     private readonly int Height;
-    private int[] IntBuffer;
+    private int[] IntBuffer = [];
     private uint[] fraameBufferIds = new uint[1];
     private bool disposed;
 
@@ -128,7 +128,7 @@ namespace SkyRoof
         throw new ArgumentException($"Expected {expectedFloats} floats (Width * rowCount), got {srcFloatCount}.", nameof(srcFloatCount));
 
       // TexSubImage2D in SharpGL accepts only int[], so give it floats in an int[] buffer
-      if ((IntBuffer?.Length ?? 0) < srcFloatCount) IntBuffer = new int[srcFloatCount];
+      if (IntBuffer.Length < srcFloatCount) IntBuffer = new int[srcFloatCount];
       Buffer.BlockCopy(data, 0, IntBuffer, 0, srcFloatCount * sizeof(float));
 
       gl.BindTexture(OpenGL.GL_TEXTURE_2D, textureIds[0]);

@@ -40,7 +40,7 @@ namespace SkyRoof
     public readonly Dictionary<int, List<AmsatTxStatus>> Statuses = [];
     public DateTime? LastSuccessTime;
     public string? LastError;
-    public Context ctx;
+    public Context ctx = null!;
 
     // API names of all transmitter entries, e.g. ISS_[SSTV]
     private List<string>? Catalog;

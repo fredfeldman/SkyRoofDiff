@@ -19,7 +19,7 @@ namespace SkyRoof
     private readonly string DataFolder, DownloadsFolder;
     private Dictionary<string, SatnogsDbSatellite> SatelliteList = new();
     private readonly HttpClient DownloadHttpClient = new();
-    private CancellationTokenSource cts;
+    private CancellationTokenSource cts = new();
     private JsonSerializerSettings JsonSettings = new();
 
     public IEnumerable<SatnogsDbSatellite> Satellites { get => SatelliteList.Values; }
@@ -58,7 +58,7 @@ namespace SkyRoof
         if (!File.Exists(path)) return;
 
         string json = File.ReadAllText(path);
-        var satellites = JsonConvert.DeserializeObject<SatnogsDbSatelliteList>(json);
+        var satellites = JsonConvert.DeserializeObject<SatnogsDbSatelliteList>(json)!;
         SatelliteList = satellites.ToDictionary(s => s.sat_id);
 
         foreach (var sat in satellites)
@@ -311,7 +311,7 @@ namespace SkyRoof
       SatnogsDbTleList tles = JsonConvert.DeserializeObject<SatnogsDbTleList>(json, JsonSettings)!;
 
       foreach (SatnogsDbTle tle in tles)
-        if (SatelliteList.TryGetValue(tle.sat_id, out SatnogsDbSatellite sat))
+        if (SatelliteList.TryGetValue(tle.sat_id, out SatnogsDbSatellite? sat))
           sat.Tle = tle;
     }
 

@@ -44,12 +44,13 @@ namespace VE3NEA
       }
     }
 
+    [return: System.Diagnostics.CodeAnalysis.NotNullIfNotNull(nameof(source))]
     public static T? DeepClone<T>(T source)
     {
       if (source == null) return default;
 
       var json = JsonConvert.SerializeObject(source);
-      return (T?)JsonConvert.DeserializeObject(json, typeof(T));
+      return (T)JsonConvert.DeserializeObject(json, typeof(T))!;
     }
 
 
@@ -109,7 +110,7 @@ namespace VE3NEA
 
     internal static string GetCopyrightString()
     {
-      return typeof(Utils).Assembly.GetCustomAttribute<AssemblyCopyrightAttribute>().Copyright;
+      return typeof(Utils).Assembly.GetCustomAttribute<AssemblyCopyrightAttribute>()!.Copyright;
     }
 
 
@@ -136,7 +137,7 @@ namespace VE3NEA
     // https://stackoverflow.com/questions/16192906
     public static TValue GetOrCreate<TKey, TValue>(this IDictionary<TKey, TValue> dict, TKey key) where TValue : new()
     {
-      if (!dict.TryGetValue(key, out TValue val))
+      if (!dict.TryGetValue(key, out TValue? val))
       {
         val = new TValue();
         dict.Add(key, val);

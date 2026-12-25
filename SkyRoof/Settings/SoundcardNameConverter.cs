@@ -14,19 +14,19 @@ namespace VE3NEA
   /// <exclude />
   public abstract class SoundcardNameConverter : StringConverter
   {
-    internal SoundcardEntry[] soundcards;
+    internal SoundcardEntry[]? soundcards;
 
     /// <exclude />
-    public override bool GetStandardValuesSupported(ITypeDescriptorContext context)
+    public override bool GetStandardValuesSupported(ITypeDescriptorContext? context)
     {
       return true;
     }
 
     /// <exclude />
-    public override StandardValuesCollection GetStandardValues(ITypeDescriptorContext context)
+    public override StandardValuesCollection GetStandardValues(ITypeDescriptorContext? context)
     {
       ListDevices();
-      return new StandardValuesCollection(soundcards.Select(s => s.Id).ToArray());
+      return new StandardValuesCollection(soundcards!.Select(s => s.Id).ToArray());
     }
 
     /// <exclude />
@@ -41,20 +41,20 @@ namespace VE3NEA
     }
 
     /// <exclude />
-    public override object ConvertFrom(ITypeDescriptorContext context, System.Globalization.CultureInfo culture, object value)
+    public override object? ConvertFrom(ITypeDescriptorContext? context, System.Globalization.CultureInfo? culture, object value)
     {
       if (soundcards == null) ListDevices();
-      return soundcards.Where(s => s.Name == value as string)?.Select(s => s.Id)?.First();
+      return soundcards!.Where(s => s.Name == value as string).Select(s => s.Id).First();
     }
 
     /// <exclude />
-    public override object ConvertTo(ITypeDescriptorContext context, CultureInfo culture, object value, Type destinationType)
+    public override object? ConvertTo(ITypeDescriptorContext? context, CultureInfo? culture, object? value, Type destinationType)
     {
       if (soundcards == null) ListDevices();
 
       try
       {
-        return soundcards.Where(s => s.Id == value as string).Select(s => s.Name).First();
+        return soundcards!.Where(s => s.Id == value as string).Select(s => s.Name).First();
       }
       catch
       {

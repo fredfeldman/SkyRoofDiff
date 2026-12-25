@@ -10,9 +10,9 @@ namespace SkyRoof
   public class PolylineRenderer
   {
     private OpenGL gl;
-    private ShaderProgram ShaderProgram;
-    private VertexBufferArray VertexBufferArray;
-    private VertexBuffer VertexBuffer;
+    private ShaderProgram ShaderProgram = null!;
+    private VertexBufferArray VertexBufferArray = null!;
+    private VertexBuffer VertexBuffer = null!;
 
     public PolylineRenderer(OpenGL gl)
     {

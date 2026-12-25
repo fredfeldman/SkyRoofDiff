@@ -11,7 +11,7 @@ namespace SkyRoof
     private const int FloatSize = sizeof(float);
     private const int ComplexSize = FloatSize * 2; 
 
-    public Context ctx;
+    public Context ctx = null!;
     private UdpClient UdpClient = new();
     private byte[] bytes = new byte[PacketSize];
     private int byteCount = 0;

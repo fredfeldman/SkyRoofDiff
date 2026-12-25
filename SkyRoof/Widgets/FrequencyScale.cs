@@ -11,7 +11,7 @@ namespace SkyRoof
   {
     private static readonly double[] TickMults = { 2, 2.5, 2 };
 
-    public Context ctx;
+    public Context ctx = null!;
     private List<TransmitterLabel> Labels = new();
     private List<TransmitterLabel> VisibleLabels = new();
 

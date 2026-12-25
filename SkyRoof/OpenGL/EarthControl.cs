@@ -12,7 +12,7 @@ namespace SkyRoof
   public class EarthControl : OpenglView
   {
     private ShaderProgram ShaderProgram;
-    private VertexBufferArray VertexBufferArray;
+    private VertexBufferArray VertexBufferArray = null!;
     private uint[] TextureIds = new uint[1];
     private int VertexCount;
     private SpriteRenderer SpriteRenderer;
@@ -111,7 +111,7 @@ namespace SkyRoof
       CreateVba();
       LoadTexture();
 
-      gl.Uniform1(ShaderProgram.GetUniformLocation(gl, "worldMapTexture"), 0);
+      gl.Uniform1(ShaderProgram!.GetUniformLocation(gl, "worldMapTexture"), 0);
       CheckError();
     }
 

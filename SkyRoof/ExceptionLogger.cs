@@ -85,7 +85,7 @@ namespace VE3NEA
 
     private static MessageBoxResult ShowDialog(Exception? e, bool allowContinue = true)
     {
-      string errorMessage = $"Exception: {e?.Message ?? e?.ToString()}\nModule: {e.Source} \nFunction: {e.TargetSite}";
+      string errorMessage = $"Exception: {e?.Message ?? e?.ToString()}\nModule: {e?.Source} \nFunction: {e?.TargetSite}";
 
       if (allowContinue)
         return MessageBox.Show(errorMessage, AppDomain.CurrentDomain.FriendlyName, MessageBoxButton.AbortRetryIgnore,

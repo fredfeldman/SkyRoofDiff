@@ -5,7 +5,7 @@ namespace VE3NEA
   internal class PaletteManager
   {
     private readonly string PaletteFolder;
-    public Palette[] Palettes;
+    public Palette[] Palettes = null!;
 
     public PaletteManager()
     {

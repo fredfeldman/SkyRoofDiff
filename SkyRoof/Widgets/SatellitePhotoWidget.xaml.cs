@@ -14,7 +14,7 @@ namespace SkyRoof
 
   public partial class SatellitePhotoWidget : UserControl
   {
-    public Context ctx;
+    public Context ctx = null!;
 
     private static readonly HttpClient Http = new HttpClient { Timeout = TimeSpan.FromSeconds(15) };
     private CancellationTokenSource? Cts;

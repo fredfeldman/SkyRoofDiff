@@ -17,8 +17,8 @@ namespace SkyRoof
   public class SpriteRenderer
   {
     private OpenGL gl;
-    private ShaderProgram ShaderProgram;
-    private VertexBufferArray VertexBufferArray;
+    private ShaderProgram ShaderProgram = null!;
+    private VertexBufferArray VertexBufferArray = null!;
 
     public SpriteRenderer(OpenGL gl)
     {

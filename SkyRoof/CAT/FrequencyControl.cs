@@ -7,7 +7,7 @@ namespace SkyRoof
   // FrequencyWidget is the display of this class
   public class FrequencyControl
   {
-    public Context ctx;
+    public Context ctx = null!;
     public RadioLink RadioLink = new();
     private readonly Slicer.Mode[] LsbModes = [Slicer.Mode.LSB, Slicer.Mode.LSB_D];
 

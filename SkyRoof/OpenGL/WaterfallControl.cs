@@ -23,7 +23,7 @@ namespace SkyRoof
     private int TextureHeight;
     
     
-    private VertexBufferArray VertexBufferArray;
+    private VertexBufferArray VertexBufferArray = null!;
     private ShaderProgram ShaderProgram;
     public IndexedTexture IndexedTexture;
     private Palette Palette = new();

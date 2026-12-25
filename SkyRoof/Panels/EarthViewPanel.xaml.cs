@@ -11,7 +11,7 @@ namespace SkyRoof
     private readonly Context ctx;
     private SatellitePass? Pass;
 
-    public SatnogsDbSatellite Satellite;
+    public SatnogsDbSatellite Satellite = null!;
 
     private bool IsPassMode => PassRadioBtn.IsChecked == true;
 

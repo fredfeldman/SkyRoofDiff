@@ -28,7 +28,7 @@ namespace SkyRoof
   public class RadioCapabilities
   {
     public int version { get; set; } = 0;
-    public string model { get; set; }
+    public string model { get; set; } = null!;
     public bool cross_band_split { get; set; }
     public AvailableCommands? simplex { get; set; }
     public AvailableCommands? split { get; set; }

@@ -13,8 +13,8 @@ namespace SkyRoof
     private readonly System.Timers.Timer Timer = new(15000);
     private readonly Context ctx;
     private byte[] HeartbeatBytes;
-    private IPEndPoint EndPoint;
-    private CancellationTokenSource CancellationTokenSource;
+    private IPEndPoint EndPoint = null!;
+    private CancellationTokenSource? CancellationTokenSource;
     
     public static readonly string UniqueId = Utils.GetAppName();
     public ushort Port = 7310;
@@ -22,7 +22,7 @@ namespace SkyRoof
     public event EventHandler<HighlightCallsignEventArgs>? HighlightCallsignReceived;
 
     public bool Active { get => UdpClient != null; }
-    public string LastError { get; protected set; }
+    public string? LastError { get; protected set; }
 
     public WsjtxUdpSender(Context ctx)
     {

@@ -18,9 +18,9 @@ namespace SkyRoof
   {
     internal class OverlapPass
     {
-      public SatnogsDbSatellite Satellite;
-      public SatellitePass MyPass;
-      public SatellitePass DxPass;
+      public SatnogsDbSatellite Satellite = null!;
+      public SatellitePass MyPass = null!;
+      public SatellitePass DxPass = null!;
       public string MySquare = "";
       public string DxSquare = "";
       public DateTime CommonStart;

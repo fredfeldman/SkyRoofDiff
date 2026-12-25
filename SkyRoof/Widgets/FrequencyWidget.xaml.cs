@@ -11,7 +11,7 @@ namespace SkyRoof
   // Shows and changes the settings in RadioLink, FrequencyControl does the tuning
   public partial class FrequencyWidget : UserControl
   {
-    private Context ctx;
+    private Context ctx = null!;
     private bool Changing;
     private readonly Slicer.Mode[] FmModes = [Slicer.Mode.FM, Slicer.Mode.FM_D];
 

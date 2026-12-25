@@ -3,14 +3,14 @@ namespace SkyRoof
 {
   public class JE9PELtransmitter
   {
-    public string Name;
+    public string Name = null!;
     public int NoradId;
-    public string Uplink;
-    public string Downlink;
-    public string Beacon;
-    public string Mode;
-    public string Call;
-    public string Status;
+    public string Uplink = null!;
+    public string Downlink = null!;
+    public string Beacon = null!;
+    public string Mode = null!;
+    public string Call = null!;
+    public string Status = null!;
 
     public JE9PELtransmitter() { }
 

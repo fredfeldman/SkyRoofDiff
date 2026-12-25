@@ -18,11 +18,11 @@ namespace VE3NEA
       var result = new SoapySDRArgInfo();
       var nativeInfo = Marshal.PtrToStructure<NativeSoapySdr.SoapySDRArgInfo>(ptr);
 
-      result.Key = Marshal.PtrToStringAnsi(nativeInfo.key);
-      result.Value = Marshal.PtrToStringAnsi(nativeInfo.value);
-      result.Name = Marshal.PtrToStringAnsi(nativeInfo.name);
-      result.Description = Marshal.PtrToStringAnsi(nativeInfo.description);
-      result.Unit = Marshal.PtrToStringAnsi(nativeInfo.units);
+      result.Key = Marshal.PtrToStringAnsi(nativeInfo.key) ?? "";
+      result.Value = Marshal.PtrToStringAnsi(nativeInfo.value) ?? "";
+      result.Name = Marshal.PtrToStringAnsi(nativeInfo.name) ?? "";
+      result.Description = Marshal.PtrToStringAnsi(nativeInfo.description) ?? "";
+      result.Unit = Marshal.PtrToStringAnsi(nativeInfo.units) ?? "";
       result.Type = nativeInfo.type;
       result.Range = nativeInfo.range;
       result.Options = SoapySdrHelper.MarshalOptions(nativeInfo.optionNames, nativeInfo.options, nativeInfo.numOptions);

@@ -100,7 +100,7 @@ namespace SkyRoof
     internal void SetPassband()
     {
       ScaleControl.CenterFrequency = SdrCenterFrequency;
-      ScaleControl.VisibleBandwidth = ctx.Sdr.Info.MaxBandwidth;
+      ScaleControl.VisibleBandwidth = ctx.Sdr!.Info.MaxBandwidth;
 
       // the brightness correction depends on the visible bandwidth
       WaterfallControl.VisibleBandwidth = ScaleControl.VisibleBandwidth;
@@ -428,8 +428,7 @@ namespace SkyRoof
     private void ScaleControl_MouseWheel(object sender, MouseWheelEventArgs e)
     {
       var freq = ctx.FrequencyControl.RadioLink.CorrectedDownlinkFrequency;
-      if (freq == null) return;
-      var x = ScaleControl.FreqToPixel((double)freq);
+      var x = ScaleControl.FreqToPixel(freq);
       if (Math.Abs(x - e.GetPosition(ScaleControl).X) > 200) return;
 
       int step = Keyboard.Modifiers.HasFlag(ModifierKeys.Alt) ? 500 : 20;

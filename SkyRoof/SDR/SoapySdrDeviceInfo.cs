@@ -18,10 +18,10 @@ namespace VE3NEA
 
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public string Name { get => KwArgs.GetValueOrDefault("label") ?? "<no label>"; }
-    public SoapySdrArgs KwArgs;
+    public SoapySdrArgs KwArgs = null!;
     public SdrProperties Properties = new();
 
-    public SoapySDRRange[] FrequencyRange, SampleRateRange, BandwidthRange;
+    public SoapySDRRange[] FrequencyRange = null!, SampleRateRange = null!, BandwidthRange = null!;
     public SoapySDRRange GainRange;
 
     public double SampleRate;
@@ -233,7 +233,7 @@ namespace VE3NEA
     {
       IntPtr ptr = SoapySDRDevice_readSetting(Device, key);
       SoapySdr.CheckError();
-      return Marshal.PtrToStringAnsi(ptr);
+      return Marshal.PtrToStringAnsi(ptr) ?? "";
     }
 
     private Dictionary<string, string>? ListAntennas(Direction rx, int v)
@@ -248,7 +248,7 @@ namespace VE3NEA
     {
       IntPtr ptr = SoapySDRDevice_getAntenna(device, direction, channel);
       SoapySdr.CheckError();
-      return Marshal.PtrToStringAnsi(ptr);
+      return Marshal.PtrToStringAnsi(ptr) ?? "";
     }
 
     private string[] ListGains(Direction rx, int v)

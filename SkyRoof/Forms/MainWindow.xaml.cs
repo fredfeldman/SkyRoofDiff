@@ -291,7 +291,7 @@ namespace SkyRoof
     {
       if (ctx.Slicer != null) ctx.Slicer?.Dispose();
 
-      var rate = ctx.Sdr.Info.SampleRate;
+      var rate = ctx.Sdr!.Info.SampleRate;
       var mode = ctx.FrequencyControl.RadioLink.DownlinkMode;
       ctx.Slicer = new Slicer(rate, 0, mode);
       ctx.Slicer.AudioDataAvailable += Slicer_AudioDataAvailable;
@@ -407,18 +407,17 @@ namespace SkyRoof
 
     internal void SetWaterfallSpeed()
     {
-      bool change = ctx.Settings.Waterfall.Speed != ctx.WaterfallPanel.WaterfallControl.ScrollSpeed;
-
       // setting the step discards the row that is being computed. This function is called on every move of a slider,
       // the waterfall would stop if the step was set each time
-      if (ctx.Sdr != null)
+      if (ctx.Sdr != null && WidebandSpectrumAnalyzer != null)
       {
         double step = ctx.Sdr.Info.SampleRate / ctx.Settings.Waterfall.Speed;
-        if (WidebandSpectrumAnalyzer.Spectrum.Step != step) WidebandSpectrumAnalyzer.Spectrum.Step = step;
+        if (WidebandSpectrumAnalyzer.Spectrum!.Step != step) WidebandSpectrumAnalyzer.Spectrum.Step = step;
       }
 
       if (ctx.WaterfallPanel?.WaterfallControl != null)
       {
+        bool change = ctx.Settings.Waterfall.Speed != ctx.WaterfallPanel.WaterfallControl.ScrollSpeed;
         ctx.WaterfallPanel.WaterfallControl.ScrollSpeed = ctx.Settings.Waterfall.Speed;
         if (change) ctx.WaterfallPanel.ClearWaterfall();
       }
@@ -577,7 +576,7 @@ namespace SkyRoof
 
       ctx.SatnogsDb.LoadFromFile();
       if (ctx.SatnogsDb.Loaded)
-        SatnogsDb_ListUpdated(null, null);
+        SatnogsDb_ListUpdated(null, EventArgs.Empty);
     }
 
     private void CheckDownloadSatelliteList()
@@ -898,7 +897,7 @@ namespace SkyRoof
         : ctx.CatControl.Rx?.GetStatusString() ?? "Disabled";
       RxCatLamp.ToolTip = rxTip;
 
-      string txTip;
+      string? txTip;
       if (!ctx.Settings.Cat.TxCat.Enabled)
         txTip = "Disabled";
       else if (!ctx.FrequencyControl.RadioLink.HasUplink)
@@ -1128,7 +1127,7 @@ namespace SkyRoof
     //----------------------------------------------------------------------------------------------
     private const int TICKS_PER_SECOND = 8;
     nuint TickCount;
-    private VersionChecker VersionChecker;
+    private VersionChecker VersionChecker = null!;
 
     private void timer_Tick(object? sender, EventArgs e)
     {

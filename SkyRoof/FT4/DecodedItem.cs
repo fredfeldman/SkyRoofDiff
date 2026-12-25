@@ -38,10 +38,10 @@ namespace SkyRoof
     public bool ToMe;
     public bool FromMe;
 
-    public string RawText;
-    public Decode Decode;
-    public WsjtxQso Parse;
-    public List<DisplayToken> Tokens;
+    public string RawText = null!;
+    public Decode Decode = null!;
+    public WsjtxQso Parse = null!;
+    public List<DisplayToken> Tokens = null!;
     public DateTime Utc;
 
     public bool IsClickable()

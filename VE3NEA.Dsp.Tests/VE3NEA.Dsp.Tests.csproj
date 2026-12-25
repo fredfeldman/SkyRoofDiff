@@ -9,6 +9,8 @@
     <Platform>x64</Platform>
     <IsPackable>false</IsPackable>
     <RootNamespace>VE3NEA.Dsp.Tests</RootNamespace>
+    <!-- CSCore, which comes with SkyRoof, was made for .NET Framework but works in .NET 10 -->
+    <NoWarn>$(NoWarn);NU1701</NoWarn>
   </PropertyGroup>
 
   <ItemGroup>

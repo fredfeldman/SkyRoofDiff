@@ -11,7 +11,7 @@ namespace SkyRoof
     internal readonly float MaxErrorDeg;
     internal Trellis? Trellis;
     internal DpTable? DpTable;
-    internal List<List<Bearing>> BestPaths;
+    internal List<List<Bearing>>? BestPaths;
     internal Bearing? CurrentDirection;
 
     public PathOptimizer(RectangleF feasibleRect, float maxErrorDeg)

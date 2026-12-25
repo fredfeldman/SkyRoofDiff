@@ -19,7 +19,7 @@ namespace VE3NEA
       for (int i = 0; i < count; i++)
       {
         IntPtr strPtr = Marshal.ReadIntPtr(ptr, i * IntPtr.Size);
-        result[i] = Marshal.PtrToStringAnsi(strPtr);
+        result[i] = Marshal.PtrToStringAnsi(strPtr) ?? "";
       }
       return result;
     }

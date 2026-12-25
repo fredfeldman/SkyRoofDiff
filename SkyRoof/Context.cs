@@ -10,19 +10,19 @@ namespace SkyRoof
 
     // data
     public Settings Settings = new();
-    public SatnogsDb SatnogsDb;
-    public GroupSatellitePasses GroupPasses;
-    public HamSatellitePasses HamPasses;
-    public SdrSatellitePasses SdrPasses;
+    public SatnogsDb SatnogsDb = null!;
+    public GroupSatellitePasses GroupPasses = null!;
+    public HamSatellitePasses HamPasses = null!;
+    public SdrSatellitePasses SdrPasses = null!;
     public AmsatStatusLoader AmsatStatusLoader = new();
-    public LoggerInterface LoggerInterface;
+    public LoggerInterface LoggerInterface = null!;
 
     // main window
-    public MainWindow MainWindow;
-    public SatelliteSelectorWidget SatelliteSelector;
+    public MainWindow MainWindow = null!;
+    public SatelliteSelectorWidget SatelliteSelector = null!;
     public readonly FrequencyControl FrequencyControl = new();
-    public RotatorWidget RotatorControl;
-    public SatellitePhotoWidget SatellitePhotoWidget;
+    public RotatorWidget RotatorControl = null!;
+    public SatellitePhotoWidget SatellitePhotoWidget = null!;
 
     // panels
     public GroupViewPanel? GroupViewPanel;

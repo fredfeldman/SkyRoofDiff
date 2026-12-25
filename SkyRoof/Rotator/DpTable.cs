@@ -12,7 +12,7 @@ namespace SkyRoof
   internal class DpTable : List<DpLayer>
   {
     private const double COST_TOLERANCE = 1e-2;
-    private List<List<Bearing>> Results;
+    private List<List<Bearing>> Results = [];
 
     public DpLayer Last => this[Count - 1];
 
@@ -22,7 +22,7 @@ namespace SkyRoof
       for (int i = 0; i < count; i++) Add(new DpLayer());
 
       // initialize first layer
-      foreach (var node in trellis[0]) this[0][node] = new() { (0, null) };
+      foreach (var node in trellis[0]) this[0][node] = new() { (0, null!) };
 
       // populate subsequent layers
       for (int i = 1; i < count; i++)

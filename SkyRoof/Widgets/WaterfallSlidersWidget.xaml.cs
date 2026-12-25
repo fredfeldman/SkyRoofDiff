@@ -14,7 +14,7 @@ namespace SkyRoof
   {
     private static readonly int[] Speeds = [1, 2, 4, 8, 16];
 
-    private Context ctx;
+    private Context ctx = null!;
     private bool changing;
     private readonly DispatcherTimer perfTimer = new() { Interval = TimeSpan.FromMilliseconds(500) };
     private WaterfallControl.WaterfallPerfSnapshot? lastSnapshot;

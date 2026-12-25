@@ -12,11 +12,10 @@ namespace SkyRoof
   {
     public readonly SatellitePass? Pass;
     internal readonly SatnogsDbSatellite? Satellite;
-    internal readonly List<Bearing> Path;
 
-    public PathOptimizer Optimizer { get; }
+    public PathOptimizer? Optimizer { get; }
 
-    private readonly List<Bearing> OptimizedPath;
+    private readonly List<Bearing> OptimizedPath = [];
     private DateTime StartTime, EndTime;
     private readonly float StepSize; // Step size in degrees
 
@@ -89,7 +88,7 @@ namespace SkyRoof
     // return point maxerror/2 ahead of current point
     internal Bearing? GetNextAntennaBearing()
     {
-      if (OptimizedPath == null || OptimizedPath.Count < 2)
+      if (OptimizedPath.Count < 2)
         return null;
 
       // Get current satellite bearing
@@ -159,7 +158,7 @@ namespace SkyRoof
     {
       // todo: use Satellite to compute current bearing
 
-      if (OptimizedPath == null) return null;
+      if (OptimizedPath.Count == 0) return null;
 
       DateTime now = DateTime.UtcNow;
       if (now < StartTime) return OptimizedPath.FirstOrDefault();

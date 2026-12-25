@@ -77,7 +77,7 @@ namespace SkyRoof
       // select group or default
       var sett = ctx.Settings.Satellites;
       var group = sett.SatelliteGroups.First(g => g.Id == sett.SelectedGroupId);
-      Items = new(group.SatelliteIds.Select(id => new ItemData(ctx.SatnogsDb.GetSatellite(id))));
+      Items = new(group.SatelliteIds.Select(id => new ItemData(ctx.SatnogsDb.GetSatellite(id)!)));
       ShowAmsatStatuses();
       ShowSelectedSat();
 

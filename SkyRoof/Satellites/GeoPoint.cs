@@ -192,6 +192,8 @@
     // exact comparison
     public static bool operator ==(GeoPoint p2, GeoPoint p1) => p2.LatitudeRad == p1.LatitudeRad && p2.LongitudeRad == p1.LongitudeRad;
     public static bool operator !=(GeoPoint p2, GeoPoint p1) => p2.LatitudeRad != p1.LatitudeRad || p2.LongitudeRad != p1.LongitudeRad;
+    public override bool Equals(object? obj) => obj is GeoPoint other && this == other;
+    public override int GetHashCode() => HashCode.Combine(LatitudeRad, LongitudeRad);
   }
 
   public class Bearing
@@ -205,6 +207,8 @@
     }
     public static bool operator ==(Bearing? b2, Bearing? b1) => b2?.Azimuth == b1?.Azimuth && b2?.Elevation == b1?.Elevation;
     public static bool operator !=(Bearing? b2, Bearing? b1) => b2?.Azimuth != b1?.Azimuth || b2?.Elevation != b1?.Elevation;
+    public override bool Equals(object? obj) => obj is Bearing other && this == other;
+    public override int GetHashCode() => HashCode.Combine(Azimuth, Elevation);
     public static double AngleBetween(Bearing b1, Bearing b2)
     {
       // haversine formula

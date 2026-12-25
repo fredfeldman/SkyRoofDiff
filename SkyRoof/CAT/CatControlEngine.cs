@@ -13,8 +13,8 @@ namespace SkyRoof
 
     private bool rx, tx, crossband;
     private OperatingMode CatMode;
-    private RadioCapabilities RadioCapabilities;
-    private AvailableCommands Caps;
+    private RadioCapabilities RadioCapabilities = null!;
+    private AvailableCommands Caps = null!;
     private readonly int TuningStep;
     private readonly bool IgnoreDialKnob;
 
@@ -571,16 +571,16 @@ namespace SkyRoof
           return string.Empty;
 
         case OperatingMode.RxOnly:
-          if (Ptt == false && Caps.Can(CatAction.write_rx_frequency, Ptt)) return commands.write_rx_frequency.Replace("{frequency}", $"{frequency}");
-          else if (Ptt == true && Caps.Can(CatAction.write_tx_frequency, Ptt)) return commands.write_tx_frequency.Replace("{frequency}", $"{frequency}");
+          if (Ptt == false && Caps.Can(CatAction.write_rx_frequency, Ptt)) return commands.write_rx_frequency!.Replace("{frequency}", $"{frequency}");
+          else if (Ptt == true && Caps.Can(CatAction.write_tx_frequency, Ptt)) return commands.write_tx_frequency!.Replace("{frequency}", $"{frequency}");
           break;
 
         case OperatingMode.Simplex:
-          if (Ptt == false && Caps.Can(CatAction.write_rx_frequency, Ptt)) return commands.write_rx_frequency.Replace("{frequency}", $"{frequency}");
+          if (Ptt == false && Caps.Can(CatAction.write_rx_frequency, Ptt)) return commands.write_rx_frequency!.Replace("{frequency}", $"{frequency}");
           break;
 
         default:
-          if (Caps.Can(CatAction.write_rx_frequency, Ptt)) return commands.write_rx_frequency.Replace("{frequency}", $"{frequency}");
+          if (Caps.Can(CatAction.write_rx_frequency, Ptt)) return commands.write_rx_frequency!.Replace("{frequency}", $"{frequency}");
           break;
       }
 

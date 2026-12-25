@@ -4,36 +4,36 @@ namespace SkyRoof
 {
   public class SatnogsDbTransmitter
   {
-    public string uuid { get; set; }
-    public string description { get; set; }
+    public string uuid { get; set; } = null!;
+    public string description { get; set; } = null!;
     public bool alive { get; set; }
-    public string type { get; set; }
+    public string type { get; set; } = null!;
     public long? uplink_low { get; set; }
     public long? uplink_high { get; set; }
     public long? uplink_drift { get; set; }
     public long? downlink_low { get; set; }
     public long? downlink_high { get; set; }
     public long? downlink_drift { get; set; }
-    public string mode { get; set; }
+    public string mode { get; set; } = null!;
     public int? mode_id { get; set; }
-    public string uplink_mode { get; set; }
+    public string uplink_mode { get; set; } = null!;
     public bool invert { get; set; }
     public float? baud { get; set; }
-    public string sat_id { get; set; }
+    public string sat_id { get; set; } = null!;
     public int? norad_cat_id { get; set; }
     public int? norad_follow_id { get; set; }
-    public string status { get; set; }
+    public string status { get; set; } = null!;
     public DateTime updated { get; set; }
-    public string citation { get; set; }
-    public string service { get; set; }
-    public string iaru_coordination { get; set; }
-    public string iaru_coordination_url { get; set; }
-    public ItuNotification itu_notification { get; set; }
+    public string citation { get; set; } = null!;
+    public string service { get; set; } = null!;
+    public string iaru_coordination { get; set; } = null!;
+    public string iaru_coordination_url { get; set; } = null!;
+    public ItuNotification itu_notification { get; set; } = null!;
     public bool frequency_violation { get; set; }
     public bool unconfirmed { get; set; }
 
     // canonical downlink mode name mapped from mode_id at import (see ModeMnemonic.ToModeName)
-    public string DownlinkMode { get; set; }
+    public string DownlinkMode { get; set; } = null!;
 
     // Enrichment from the gr-satellites satyaml DB, matched by NORAD + nearest baud.
     public GrSatsInfo? gr_sats { get; set; }
@@ -42,7 +42,7 @@ namespace SkyRoof
     public GrSatsInfo? manual { get; set; }
 
 
-    internal SatnogsDbSatellite Satellite;
+    internal SatnogsDbSatellite Satellite = null!;
     internal long DownlinkLow => (long)downlink_low!;
 
 
@@ -246,7 +246,7 @@ namespace SkyRoof
     public static string ToModeName(int? modeId, string? fallbackName)
     {
       if (modeId != null && ModeIdToName.TryGetValue(modeId.Value, out string? name)) return name;
-      return fallbackName;
+      return fallbackName!;
     }
 
     public static Slicer.Mode ToSlicerMode(int? modeId, string? modeName, bool invert)

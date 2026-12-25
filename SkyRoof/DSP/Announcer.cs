@@ -155,7 +155,7 @@ namespace SkyRoof
         culture = voice.Culture.Name;
       }
 
-      Synth.Volume = ctx.Settings.Announcements.Volume;
+      Synth.Volume = ctx!.Settings.Announcements.Volume;
       Speak(string.Format(SsmlMessage, culture, message));
     }
 
@@ -167,7 +167,7 @@ namespace SkyRoof
       if (voice == null) return;
 
       Synth.SelectVoice(voice.Name);
-      Synth.Volume = ctx.Settings.Announcements.Volume;
+      Synth.Volume = ctx!.Settings.Announcements.Volume;
       string ssml = string.Format(SsmlMessage, voice.Culture.Name, voice.Name);
       Speak(ssml);
     }

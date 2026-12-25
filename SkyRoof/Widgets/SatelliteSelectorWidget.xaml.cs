@@ -61,13 +61,13 @@ namespace SkyRoof
       public override string ToString() => Text;
     }
 
-    public Context ctx;
+    public Context ctx = null!;
     private bool changing;
-    private SatelliteGroup SelectedGroup;
+    private SatelliteGroup SelectedGroup = null!;
 
     public SatnogsDbSatellite[] GroupSatellites { get; private set; } = [];
-    public SatnogsDbSatellite SelectedSatellite { get; private set; }
-    public SatnogsDbTransmitter SelectedTransmitter { get; private set; }
+    public SatnogsDbSatellite SelectedSatellite { get; private set; } = null!;
+    public SatnogsDbTransmitter SelectedTransmitter { get; private set; } = null!;
     public SatellitePass? SelectedPass { get; private set; }
 
     public event EventHandler? SelectedGroupChanged;
@@ -187,11 +187,11 @@ namespace SkyRoof
       // read settings
       var sett = ctx.Settings.Satellites;
       sett.SelectedSatelliteId ??= SelectedGroup.SelectedSatId;
-      SelectedSatellite = ctx.SatnogsDb.GetSatellite(sett.SelectedSatelliteId);
+      SelectedSatellite = ctx.SatnogsDb.GetSatellite(sett.SelectedSatelliteId!)!;
       if (SelectedSatellite == null)
       {
         sett.SelectedSatelliteId = SelectedGroup.SatelliteIds[0];
-        SelectedSatellite = ctx.SatnogsDb.GetSatellite(sett.SelectedSatelliteId);
+        SelectedSatellite = ctx.SatnogsDb.GetSatellite(sett.SelectedSatelliteId!)!;
       }
 
       SetSatelliteInCombobox();
@@ -207,7 +207,7 @@ namespace SkyRoof
     {
       var cust = ctx.Settings.Satellites.SatelliteCustomizations.GetOrCreate(SelectedSatellite.sat_id);
       cust.SelectedTransmitterId ??= SelectedSatellite.Transmitters[0].uuid;
-      SelectedTransmitter = SelectedSatellite.Transmitters.FirstOrDefault(t => t.uuid == cust.SelectedTransmitterId);
+      SelectedTransmitter = SelectedSatellite.Transmitters.FirstOrDefault(t => t.uuid == cust.SelectedTransmitterId)!;
       SelectedTransmitter ??= SelectedSatellite.Transmitters[0];
 
       SelectValue(TransmitterComboBox, SelectedTransmitter);

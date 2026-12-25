@@ -8,7 +8,7 @@ namespace SkyRoof
 
   public partial class GainWidget : UserControl
   {
-    public Context ctx;
+    public Context ctx = null!;
 
     public GainWidget()
     {

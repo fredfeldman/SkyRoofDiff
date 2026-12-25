@@ -94,6 +94,11 @@ namespace SkyRoof
       return !(b1 == b2);
     }
 
+    // unlike ==, collections compare bearings by reference. The path optimizer uses them as dictionary keys,
+    // comparing them by value could change the paths that it selects
+    public override bool Equals(object? obj) => ReferenceEquals(this, obj);
+    public override int GetHashCode() => System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(this);
+
     public override string ToString()
     {
       return $"Az: {AzDeg:F1}°, El: {ElDeg:F1}°";

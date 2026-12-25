@@ -12,7 +12,7 @@ namespace SkyRoof
   {
     public class Telemetry
     {
-      public string decoder;
+      public string decoder = null!;
       public override string ToString() => decoder;
     }
 
@@ -25,7 +25,7 @@ namespace SkyRoof
 
     [ReadOnly(true)]
     [Category("SatNOGS Database")]
-    public string sat_id { get; set; }
+    public string sat_id { get; set; } = null!;
 
     [ReadOnly(true)]
     [Category("SatNOGS Database")]
@@ -39,22 +39,22 @@ namespace SkyRoof
     [Category("Names")]
     [DisplayName("SatNOGS")]
     [Description("Name in the SatNOGS DB")]
-    public string name { get; set; }
+    public string name { get; set; } = null!;
 
     [ReadOnly(true)]
     [Category("Names")]
     [DisplayName("SatNOGS Alt")]
     [Description("Alternative names in the SatNOGS DB")]
-    public string names { get; set; }
+    public string names { get; set; } = null!;
 
     [Browsable(false)]
     [ReadOnly(true)]
     [Category("SatNOGS Database")]
-    public string image { get; set; }
+    public string image { get; set; } = null!;
 
     [ReadOnly(true)]
     [Category("SatNOGS Database")]
-    public string status { get; set; }
+    public string status { get; set; } = null!;
 
     [ReadOnly(true)]
     [Category("SatNOGS Database")]
@@ -71,20 +71,20 @@ namespace SkyRoof
     [Browsable(false)]
     [ReadOnly(true)]
     [Category("SatNOGS Database")]
-    public string website { get; set; }
+    public string website { get; set; } = null!;
 
     [ReadOnly(true)]
     [Category("SatNOGS Database")]
-    public string @operator { get; set; }
+    public string @operator { get; set; } = null!;
 
     [ReadOnly(true)]
     [Category("SatNOGS Database")]
-    public string countries { get; set; }
+    public string countries { get; set; } = null!;
 
     [ReadOnly(true)]
     [Category("SatNOGS Database")]
     [TypeConverter(typeof(TelemetriesTypeConverter))]
-    public Telemetries telemetries { get; set; }
+    public Telemetries telemetries { get; set; } = null!;
 
     [ReadOnly(true)]
     [Category("SatNOGS Database")]
@@ -92,7 +92,7 @@ namespace SkyRoof
 
     [ReadOnly(true)]
     [Category("SatNOGS Database")]
-    public string citation { get; set; }
+    public string citation { get; set; } = null!;
 
     [ReadOnly(true)]
     [Category("SatNOGS Database")]
@@ -101,7 +101,7 @@ namespace SkyRoof
     [ReadOnly(true)]
     [Category("SatNOGS Database")]
     [TypeConverter(typeof(CsvTypeConverter))]
-    public List<string> associated_satellites { get; set; }
+    public List<string> associated_satellites { get; set; } = null!;
 
 
 
@@ -174,10 +174,10 @@ namespace SkyRoof
     public List<SatnogsDbTransmitter> Transmitters = new();
 
     [Browsable(false)]
-    public SatnogsDbTle Tle;
+    public SatnogsDbTle Tle = null!;
 
     [Browsable(false)]
-    public string SearchText;
+    public string SearchText = null!;
 
     [Browsable(false)]
     public List<string> AllNames = new();
@@ -311,17 +311,17 @@ namespace SkyRoof
 
   public class CsvTypeConverter : StringConverter
   {
-    public override object ConvertTo(ITypeDescriptorContext context, CultureInfo culture, object value, Type destinationType)
+    public override object? ConvertTo(ITypeDescriptorContext? context, CultureInfo? culture, object? value, Type destinationType)
     {
-      return string.Join(", ", (List<string>)value);
+      return string.Join(", ", (List<string>)value!);
     }
   }
 
   public class TelemetriesTypeConverter : StringConverter
   {
-    public override object ConvertTo(ITypeDescriptorContext context, CultureInfo culture, object value, Type destinationType)
+    public override object? ConvertTo(ITypeDescriptorContext? context, CultureInfo? culture, object? value, Type destinationType)
     {
-      return ((Telemetries)value).ToString();
+      return ((Telemetries)value!).ToString();
     }
   }
 }

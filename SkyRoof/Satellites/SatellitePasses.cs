@@ -131,7 +131,7 @@ namespace SkyRoof
   public abstract class SatellitePasses
   {
     protected List<SatnogsDbSatellite> Satellites = new();
-    private GroundStation GroundStation;
+    private GroundStation GroundStation = null!;
     protected readonly Context ctx;
     protected TimeSpan PredictionTimeSpan;
     private readonly TimeSpan HistoryTimeSpan = TimeSpan.FromMinutes(30);

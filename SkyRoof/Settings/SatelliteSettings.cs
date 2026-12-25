@@ -65,8 +65,8 @@ namespace SkyRoof
     }
 
     public List<SatelliteGroup> SatelliteGroups = new();
-    public string SelectedGroupId;
-    public string SelectedSatelliteId;
+    public string SelectedGroupId = null!;
+    public string? SelectedSatelliteId;
 
     public void DeleteInvalidData(SatnogsDb db)
     {
@@ -117,7 +117,7 @@ namespace SkyRoof
   public class SatelliteGroup
   {
     public string Id = Guid.NewGuid().ToString();
-    public string Name { get; set; }
+    public string Name { get; set; } = null!;
     public List<string> SatelliteIds = new();
     public string? SelectedSatId;
   }
@@ -141,7 +141,7 @@ namespace SkyRoof
 
   public class TransmitterCustomization
   {
-    public string uuid;
+    public string uuid = null!;
     public Slicer.Mode DownlinkMode;
     public Slicer.Mode UplinkMode;
     public double TransponderOffset;

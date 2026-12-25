@@ -74,13 +74,13 @@ namespace SkyRoof
 
   public class ScheduledSat
   {
-    public string SatId;
-    public string TransmitterUuid;
+    public string SatId = null!;
+    public string? TransmitterUuid;
   }
 
   public class ScheduledPass
   {
-    public string SatId;
+    public string SatId = null!;
     public int OrbitNumber;
   }
 }

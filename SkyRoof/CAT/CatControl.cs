@@ -2,7 +2,7 @@
 {
   public class CatControl
   {
-    public Context ctx;
+    public Context ctx = null!;
     public CatControlEngine? Rx, Tx;
     private bool rxEngineIncludesTx;
     private bool rxEngineCrossband;

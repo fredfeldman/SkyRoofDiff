@@ -29,8 +29,8 @@ namespace SkyRoof
     private SatelliteVisibilityPeriod SatelliteVisibilityPeriod;
 
     public PointF[]? MiniPath;
-    private PointF[] hump;
-    private List<TrackPoint> track;
+    private PointF[] hump = [];
+    private List<TrackPoint>? track;
     public List<TrackPoint> Track { get => track ?? MakeTrack(); }
 
 
@@ -128,7 +128,7 @@ namespace SkyRoof
       for (int i = 0; i < Track.Count; i++)
         hump[i] = new(
           x0 + (float)(Track[i].Utc - StartTime).TotalMinutes * scaleX, 
-          y0 - (float)Track[i].Observation.Elevation.Degrees * scaleY);
+          y0 - (float)Track[i].Observation!.Elevation.Degrees * scaleY);
 
       return hump;
     }

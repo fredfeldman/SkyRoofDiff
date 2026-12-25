@@ -9,7 +9,7 @@ namespace SkyRoof
 
   public partial class RotatorWidget : UserControl
   {
-    public Context ctx;
+    public Context ctx = null!;
     private RotatorControlEngine? engine;
     private OptimizedRotationPath? Path;
     private Bearing? SatBearing;

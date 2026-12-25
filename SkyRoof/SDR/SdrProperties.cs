@@ -121,12 +121,12 @@ namespace VE3NEA
     public override string Category => Property.Category;
 
 
-    public SdrPropertyDescriptor(ref SdrProperty property, Attribute[] attrs) : base(property.Name, attrs)
+    public SdrPropertyDescriptor(ref SdrProperty property, Attribute[]? attrs) : base(property.Name, attrs)
     {
       Property = property;
     }
 
-    public override Type ComponentType => null;
+    public override Type ComponentType => null!;
 
     public override bool IsReadOnly => false;
 
@@ -174,14 +174,14 @@ namespace VE3NEA
           break;
 
         case SoapySDRArgInfoType.Int:
-          Property.Value = NumericToString((int)value);
+          Property.Value = NumericToString((int)value!);
           break;
         case SoapySDRArgInfoType.Float:
-          Property.Value = NumericToString((float)value);
+          Property.Value = NumericToString((float)value!);
           break;
 
         default:
-          Property.Value = NameToOption((string)value);
+          Property.Value = NameToOption((string)value!);
           break;
       }
     }

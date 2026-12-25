@@ -13,7 +13,7 @@ namespace VE3NEA.Clock
     // through the static helpers below, so the field is static and the widget is just its view
     private static bool utcMode;
 
-    public Context ctx;
+    public Context ctx = null!;
 
     public bool UtcMode { get => utcMode; set => SetUtcMode(value); }
 
