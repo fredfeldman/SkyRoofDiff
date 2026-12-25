@@ -18,6 +18,11 @@ namespace SkyRoof
     //----------------------------------------------------------------------------------------------
     //                                       treeview
     //----------------------------------------------------------------------------------------------
+    private void LogReception(DecodeSnapshot snapshot, string name, int count = 1)
+    {
+      ctx.ReceptionMonitor.AddDecoded(snapshot.Satellite, snapshot.Transmitter, snapshot.Orbit, name, count);
+    }
+
     private void AddFrame(Frame frame, DecodeSnapshot snapshot, FrameRouting routing)
     {
       var (passNode, txPassInfo) = EnsureCurrentPassNode(snapshot);
@@ -50,6 +55,7 @@ namespace SkyRoof
       string frameText = BuildFrameText(frame, snapshot, addr, addrLen, imageCheck);
       frameNode.Tag = frameText;
       txPassInfo.FrameCount++;
+      if (frame.CrcValid != false) LogReception(snapshot, "frame");
 
       SaveFrameToFile(frame, addr, frameText, snapshot);
 
@@ -313,6 +319,7 @@ namespace SkyRoof
       }
 
       if (!evt.Final) SetStatus("DECODING...", TelemetryStatus.Decoding);
+      else if (evt.ValidRows > 0) LogReception(snapshot, "SSTV image");
 
       UpdateContent(node);
       UpdateContent(passNode);
@@ -404,6 +411,7 @@ namespace SkyRoof
         // this capture the tree followed it anyway — which is how a good picture was replaced on screen
         // by a blank rectangle at the exact instant it was written to disk. See TrackNewNode below.
         Tree.AddLeaf(passNode, node, track: false);
+        LogReception(snapshot, product.Text != null ? "text message" : "image");
         // from here on this pass's image fragments are filed under this node — see AddFrame. Set for the
         // SSDV and raw-JPEG families only: an SSTV image is built from audio and has no frames to adopt.
         txPassInfo.LastImageNode = node;
@@ -537,6 +545,7 @@ namespace SkyRoof
         node = new TelemetryNode();
         node.Tag = new VoiceMessageInfo(snapshot, product);
         voiceNodes[product.FirstNumber] = node;
+        LogReception(snapshot, "voice message");
         Tree.AddLeaf(passNode, node);
         // from here on this pass's voice sub-frames are filed under this node — see AddFrame
         txPassInfo.LastVoiceNode = node;
@@ -642,6 +651,7 @@ namespace SkyRoof
 
       // the same transmitter may be selected more than once during the pass, each time with a new decoder
       txPassInfo.FrameCount += report.PacketCount - info.CountedPackets;
+      LogReception(info.Snapshot, "Orbcomm packet", report.PacketCount - info.CountedPackets);
       info.CountedPackets = report.PacketCount;
       if (double.IsNaN(txPassInfo.MaxSnrDb) || report.SnrDb > txPassInfo.MaxSnrDb) txPassInfo.MaxSnrDb = report.SnrDb;
 

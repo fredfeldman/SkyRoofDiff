@@ -16,6 +16,7 @@ namespace SkyRoof
     public SdrSatellitePasses SdrPasses = null!;
     public AmsatStatusLoader AmsatStatusLoader = new();
     public LoggerInterface LoggerInterface = null!;
+    public ReceptionMonitor ReceptionMonitor = null!;
 
     // main window
     public MainWindow MainWindow = null!;
@@ -39,6 +40,7 @@ namespace SkyRoof
     public QsoSchedulerPanel? QsoSchedulerPanel;
     public TelemetryPanel? TelemetryPanel;
     public AutoSelectionPanel? AutoSelectionPanel;
+    public ReceptionLogPanel? ReceptionLogPanel;
 
     // devices
     public SoapySdrDevice? Sdr;
@@ -70,6 +72,7 @@ namespace SkyRoof
       QsoSchedulerPanel?.Close();
       TelemetryPanel?.Close();
       AutoSelectionPanel?.Close();
+      ReceptionLogPanel?.Close();
     }
   }
 }

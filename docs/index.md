@@ -51,6 +51,7 @@ The main features of SkyRoof are:
 - decoding and playback of the Codec2 voice messages that satellites transmit in their telemetry frames;
 - FT4 Console for making FT4 contacts through linear-transponder satellites, without an external program;
 - QSO logging with ADIF export, and a QSO Scheduler;
+- reception log that shows when and which satellites were received;
 - audio recording of satellite passes;
 - CAT control of an external transceiver;
 - antenna rotator control.

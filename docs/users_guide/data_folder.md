@@ -24,6 +24,8 @@ SkyRoof keeps all of its data in the **data folder**.
 
 - **cat_info.json** - lists the CAT capabilities of a generic simplex radio;
 
+- **ReceptionLog.csv** - the [reception log](reception_log_panel.md), all times are in UTC;
+
 - **wsjtx_wisdom.dat** - optimal FFT transform settings found by automatic testing.
 
 ## Folders

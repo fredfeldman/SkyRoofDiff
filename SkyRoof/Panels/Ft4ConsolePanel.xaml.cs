@@ -204,6 +204,8 @@ namespace SkyRoof
 
           // to file
           SaveMessageToFile(message);
+
+          ctx.ReceptionMonitor.AddDecoded("FT4 message");
         }
 
         MessageListWidget.UpdateItems();

@@ -78,6 +78,8 @@ namespace SkyRoof
       ctx.HamPasses = new(ctx);
       ctx.SdrPasses = new(ctx);
       ctx.LoggerInterface = new(ctx);
+      ctx.ReceptionMonitor = new(ctx);
+      ctx.ReceptionMonitor.Log.Load();
 
       timer.Interval = TimeSpan.FromMilliseconds(1000 / TICKS_PER_SECOND);
       timer.Tick += timer_Tick;
@@ -151,6 +153,7 @@ namespace SkyRoof
       // save settings
       StoreDockingLayout();
       ctx.ClosePanels();
+      ctx.ReceptionMonitor.Log.Save();
 
       StoreWindowPosition();
       ctx.Settings.Ui.ClockUtcMode = Clock.UtcMode;
@@ -302,6 +305,9 @@ namespace SkyRoof
     private void Slicer_IqDataAvailable(object? sender, DataEventArgs<Complex32> e)
     {
       if (ctx.RecorderPanel?.isPlayingBack == true) return;
+
+      // before the gain is applied, it may be zero
+      if (sender is Slicer slicer) ctx.ReceptionMonitor.ProcessSamples(e, slicer.Bandwidth);
 
       ApplyIqOutputStreamGainAndRoute(e.Data, e.Count);
       ctx.RecorderPanel?.AddIqSamples(e);
@@ -670,6 +676,7 @@ namespace SkyRoof
     private void SettingsMNU_Click(object sender, EventArgs e)
     {
       new SettingsDialog(ctx).ShowDialog();
+      ctx.ReceptionLogPanel?.ApplySettings();
     }
 
     private void WebsiteMNU_Click(object sender, EventArgs e)
@@ -1006,6 +1013,7 @@ namespace SkyRoof
       AddPane("QsoSchedulerPanel", "QSO Scheduler", "QSO _Scheduler", 600, 400, () => new QsoSchedulerPanel(ctx));
       AddPane("TelemetryPanel", "Telemetry", "Te_lemetry", 669, 572, () => new TelemetryPanel(ctx));
       AddPane("AutoSelectionPanel", "Auto Selection", "_Auto Selection", 600, 60, () => new AutoSelectionPanel(ctx));
+      AddPane("ReceptionLogPanel", "Reception Log", "Reception L_og", 900, 300, () => new ReceptionLogPanel(ctx));
     }
 
     private void AddPane(string id, string title, string menuText, int width, int height, Func<WpfPanel> createPanel)
@@ -1181,6 +1189,7 @@ namespace SkyRoof
       ctx.PassesPanel?.ShowPasses();
       ctx.WaterfallPanel?.ScaleControl?.BuildLabels();
       ctx.AmsatStatusLoader.OneMinuteTick();
+      ctx.ReceptionMonitor.Log.Save();
     }
 
     private void OneHourTick()
@@ -1204,6 +1213,7 @@ namespace SkyRoof
       ctx.PassesPanel?.RefreshTimes();
       ctx.TimelinePanel?.RefreshTimes();
       ctx.QsoSchedulerPanel?.RefreshTimes();
+      ctx.ReceptionLogPanel?.RefreshTimes();
       ctx.SkyViewPanel?.Refresh();
     }
 

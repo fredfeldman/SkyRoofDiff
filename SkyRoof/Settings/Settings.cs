@@ -30,6 +30,10 @@ namespace SkyRoof
     [TypeConverter(typeof(ExpandableObjectConverter))]
     public TelemetrySettings Telemetry { get; set; } = new();
 
+    [DisplayName("Reception Log")]
+    [TypeConverter(typeof(ExpandableObjectConverter))]
+    public ReceptionLogSettings ReceptionLog { get; set; } = new();
+
     [TypeConverter(typeof(ExpandableObjectConverter))]
     public AnnouncerSettings Announcements { get; set; } = new();
 
